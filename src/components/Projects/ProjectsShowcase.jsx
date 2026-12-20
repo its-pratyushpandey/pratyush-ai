@@ -27,7 +27,7 @@ if (typeof window !== 'undefined') {
    Exact signature typography & animation system from 05 / CREDENTIALS:
    - Word-by-word mask (overflow: hidden)
    - Vertical upward slide (y: "120%" -> "0%")
-   - Lens optical blur wipe (blur(8px) -> blur(0px))
+   - Lightweight vertical slide and opacity reveal
    - Refined cubic-bezier easing [0.22, 1, 0.36, 1]
    - Restrained gradient emphasis per project theme
    ========================================================================== */
@@ -81,11 +81,10 @@ function StaggeredWordReveal({
                 isGradient ? gradientClass : ''
               }`}
               variants={{
-                hidden: { y: '120%', opacity: 0, filter: 'blur(8px)' },
+                hidden: { y: '120%', opacity: 0 },
                 visible: {
                   y: '0%',
                   opacity: 1,
-                  filter: 'blur(0px)',
                   transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
                 },
               }}
@@ -107,11 +106,11 @@ const cogniviewProject = {
   titleLine2: 'AI Voice Interview Platform',
   gradientWords: ['Voice', 'Interview', 'Placement', 'Platform', 'AI'],
   kicker: 'Voice AI • Interview Practice',
-  subtitle: 'Next.js · TypeScript · Firebase · VAPI',
+  subtitle: 'Next.js · TypeScript · Firebase · Vapi · REST APIs · Vercel',
   description:
-    'An intelligent voice-led interview platform delivering real-time conversational practice, speech-to-text evaluation, automated scoring, and personalized placement dashboards.',
+    'Built with Next.js and Vapi to conduct voice-based mock interviews and deployed on Vercel — featuring an LLM-based scoring system that evaluates technical accuracy and communication skills with role-tailored feedback.',
   year: '2026',
-  tags: ['Next.js', 'TypeScript', 'Firebase', 'VAPI', 'Speech AI'],
+  tags: ['Next.js', 'TypeScript', 'Firebase', 'Vapi', 'REST APIs', 'Vercel'],
   accent: '#80e8e0',
   backdropImage: '/images/background.jpg',
   showcaseImage: '/images/projects/cogniview-showcase.png',
@@ -130,14 +129,14 @@ const nexthireProject = {
   number: '02.',
   name: 'NextHire',
   titleLine1: 'NextHire:',
-  titleLine2: 'AI Recruitment Workspace',
+  titleLine2: 'AI Job Portal',
   gradientWords: ['Job', 'Portal', 'Recruitment', 'Workspace', 'AI'],
-  kicker: 'AI Recruitment • Real-Time Systems',
-  subtitle: 'React · Node.js · MongoDB · WebSockets',
+  kicker: 'AI Job Portal • Real-Time Systems',
+  subtitle: 'React.js · Node.js · Express.js · MongoDB · JWT · WebSockets',
   description:
-    'A modern hiring platform connecting talent and employers with smart role discovery, real-time candidate pipelines, and intelligent matching.',
+    'Designed Express.js REST APIs with optimized MongoDB queries, JWT authentication, and RBAC for recruiters and applicants — plus a resume parser, semantic job search, and real-time WebSockets messaging.',
   year: '2025',
-  tags: ['React', 'Node.js', 'MongoDB', 'WebSockets', 'AI'],
+  tags: ['React.js', 'Express.js', 'MongoDB', 'JWT / RBAC', 'WebSockets'],
   accent: '#9b8cff',
   backdropImage: '/images/background2.jpg',
   showcaseImage: '/images/projects/nexthire-showcase.png',
@@ -159,14 +158,14 @@ const codesyncProject = {
   number: '03.',
   name: 'CodeSync',
   titleLine1: 'CodeSync:',
-  titleLine2: 'Collaborative AI Code Workspace',
+  titleLine2: 'Collaborative Code Editor',
   gradientWords: ['Collaborative', 'Code', 'Editor', 'Workspace', 'AI'],
   kicker: 'Collaborative Systems • AI Assistance',
-  subtitle: 'Python · Django · MongoDB · Socket.IO',
+  subtitle: 'Python · Django · MongoDB · Socket.IO · JWT',
   description:
-    'A shared coding workspace with synchronized editing, live collaboration, and an LLM copilot.',
+    'A Django-powered shared coding editor with JWT authentication and Socket.IO multi-browser synchronization — integrated with chat, video calls, and AI code suggestions inside the workspace.',
   year: '2025',
-  tags: ['Python', 'Django', 'Socket.IO', 'LLMs'],
+  tags: ['Python', 'Django', 'MongoDB', 'Socket.IO', 'JWT'],
   accent: '#43e8b3',
   backdropImage: '/images/myprofile.png',
   liveUrl: 'mailto:pratyush.me.ai@gmail.com?subject=CodeSync%20Demo%20Request',
@@ -211,17 +210,38 @@ export default function ProjectsShowcase() {
   // Footer CTA ref
   const viewMoreRef = useRef(null);
 
-  // 3D Tilt handlers (CSS Variables only - does not collide with GSAP)
+  // 3D Tilt handlers (CSS Variables + rAF throttle + cached bounds to avoid forced layout)
+  const tiltCacheRef = useRef({ rect: null, rafId: 0, target: null, x: 0, y: 0 });
   const handleMouseMove = (ref) => (e) => {
-    if (!ref.current || (typeof window !== 'undefined' && window.matchMedia('(max-width: 900px)').matches)) return;
-    const rect = ref.current.getBoundingClientRect();
-    const rotX = (0.5 - (e.clientY - rect.top) / rect.height) * 8;
-    const rotY = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
-    ref.current.style.setProperty('--tilt-x', `${rotX.toFixed(2)}deg`);
-    ref.current.style.setProperty('--tilt-y', `${rotY.toFixed(2)}deg`);
+    const el = ref.current;
+    if (!el || (typeof window !== 'undefined' && window.innerWidth <= 900)) return;
+    const cache = tiltCacheRef.current;
+    if (cache.target !== el || !cache.rect) {
+      cache.target = el;
+      cache.rect = el.getBoundingClientRect();
+    }
+    cache.x = e.clientX;
+    cache.y = e.clientY;
+    if (cache.rafId) return;
+    cache.rafId = requestAnimationFrame(() => {
+      cache.rafId = 0;
+      const rect = cache.rect;
+      if (!rect || !cache.target) return;
+      const rotX = (0.5 - (cache.y - rect.top) / rect.height) * 8;
+      const rotY = ((cache.x - rect.left) / rect.width - 0.5) * 8;
+      cache.target.style.setProperty('--tilt-x', `${rotX.toFixed(2)}deg`);
+      cache.target.style.setProperty('--tilt-y', `${rotY.toFixed(2)}deg`);
+    });
   };
 
   const handleMouseLeave = (ref) => () => {
+    const cache = tiltCacheRef.current;
+    if (cache.rafId) {
+      cancelAnimationFrame(cache.rafId);
+      cache.rafId = 0;
+    }
+    cache.rect = null;
+    cache.target = null;
     if (!ref.current) return;
     ref.current.style.setProperty('--tilt-x', '0deg');
     ref.current.style.setProperty('--tilt-y', '0deg');
@@ -276,6 +296,7 @@ export default function ProjectsShowcase() {
         if (desktopWindowRef.current) {
           gsap.to(desktopWindowRef.current, {
             y: -18,
+            force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: cogniviewCardRef.current,
@@ -288,6 +309,7 @@ export default function ProjectsShowcase() {
         if (dashboardWindowRef.current) {
           gsap.to(dashboardWindowRef.current, {
             y: -38,
+            force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: cogniviewCardRef.current,
@@ -300,6 +322,7 @@ export default function ProjectsShowcase() {
         if (mobileMockupRef.current) {
           gsap.to(mobileMockupRef.current, {
             y: -54,
+            force3D: true,
             ease: 'none',
             scrollTrigger: {
               trigger: cogniviewCardRef.current,
@@ -526,7 +549,7 @@ export default function ProjectsShowcase() {
           style={{ '--stage-accent': cogniviewProject.accent }}
         >
           {/* Big Screen Viewport with Clip-Path Wrap */}
-          <div ref={cogniviewViewportWrapRef} className={styles.bigScreenViewportWrap}>
+          <div ref={cogniviewViewportWrapRef} className={styles.bigScreenViewportWrap} data-cursor="view">
             <div
               ref={cogniviewViewportRef}
               className={styles.bigScreenViewport}
@@ -692,6 +715,7 @@ export default function ProjectsShowcase() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.actionBtnPrimary}
+                data-cursor="arrow"
                 aria-label={`View live demo of ${cogniviewProject.name}`}
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -704,6 +728,7 @@ export default function ProjectsShowcase() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.actionBtnOutline}
+                data-cursor="arrow"
                 aria-label={`GitHub source repository for ${cogniviewProject.name}`}
                 whileHover={{ y: -2, scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -726,7 +751,7 @@ export default function ProjectsShowcase() {
           <div className={styles.splitGrid}>
             {/* Visual Column (Left) */}
             <div className={styles.splitVisualCol}>
-              <div ref={nexthireViewportWrapRef} className={styles.splitViewportWrap}>
+              <div ref={nexthireViewportWrapRef} className={styles.splitViewportWrap} data-cursor="view">
                 <div
                   ref={nexthireViewportRef}
                   className={styles.splitViewport}
@@ -892,6 +917,7 @@ export default function ProjectsShowcase() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.actionBtnPrimary}
+                data-cursor="arrow"
                   aria-label={`View live demo of ${nexthireProject.name}`}
                   whileHover={{ y: -2, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -904,6 +930,7 @@ export default function ProjectsShowcase() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.actionBtnOutline}
+                data-cursor="arrow"
                   aria-label={`GitHub source repository for ${nexthireProject.name}`}
                   whileHover={{ y: -2, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -927,7 +954,7 @@ export default function ProjectsShowcase() {
           <div className={`${styles.splitGrid} ${styles.splitGridReversed}`}>
             {/* Visual Column (Right on desktop) */}
             <div className={styles.splitVisualCol}>
-              <div ref={ariseViewportWrapRef} className={styles.splitViewportWrap}>
+              <div ref={ariseViewportWrapRef} className={styles.splitViewportWrap} data-cursor="view">
                 <div
                   ref={ariseViewportRef}
                   className={styles.splitViewport}
@@ -1097,6 +1124,7 @@ export default function ProjectsShowcase() {
                 <motion.a
                   href={codesyncProject.liveUrl}
                   className={styles.actionBtnPrimary}
+                data-cursor="arrow"
                   aria-label={`Discuss ${codesyncProject.name}`}
                   whileHover={{ y: -2, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -1109,6 +1137,7 @@ export default function ProjectsShowcase() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={styles.actionBtnOutline}
+                data-cursor="arrow"
                   aria-label={`GitHub source for ${codesyncProject.name}`}
                   whileHover={{ y: -2, scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}

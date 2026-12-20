@@ -1,159 +1,212 @@
+/* ==========================================================================
+   CinematicHero — Minimal, Architectural, Animation-Rich Opening Stage
+   Color-harmonized with #f6f9fd -> #eef3f9 canvas & all portfolio sections
+   ========================================================================== */
+
 .cinematicHero {
+  --hero-spot-x: 50%;
+  --hero-spot-y: 38%;
+
   position: relative;
   width: 100%;
+  max-width: 100vw;
   min-height: 100vh;
   min-height: 100dvh;
   background-color: transparent;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   box-sizing: border-box;
-  color: #ffffff;
-  padding: 0;
-  margin: 0;
-  contain: paint;
+  color: #0d1329;
+  padding: clamp(84px, 9.5vh, 104px) clamp(20px, 5vw, 68px) clamp(18px, 2.5vh, 30px);
 }
 
 /* ==========================================================================
-   1. Atmospheric Canvas, Ambient Glow & Noise
+   1. Atmospheric Backdrop, Ghost Watermark & Architectural Grid
    ========================================================================== */
-.heroAtmosphere {
+.heroGridBackdrop {
   position: absolute;
   inset: 0;
+  background-image:
+    linear-gradient(rgba(32, 35, 100, 0.038) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(32, 35, 100, 0.038) 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: radial-gradient(ellipse 92% 84% at 50% 42%, black 22%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 92% 84% at 50% 42%, black 22%, transparent 88%);
   pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-  will-change: transform, opacity;
+  z-index: 0;
 }
 
-.particleCanvas {
+.heroWatermark {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-}
-
-.radialAuraIndigo {
-  position: absolute;
-  top: 35%;
-  left: 65%;
-  transform: translate(-50%, -50%);
-  width: clamp(600px, 60vw, 1200px);
-  height: clamp(600px, 60vw, 1200px);
-  background: radial-gradient(
-    circle,
-    rgba(99, 102, 241, 0.16) 0%,
-    rgba(139, 92, 246, 0.08) 35%,
-    transparent 70%
-  );
-  filter: blur(100px);
-  opacity: 0.8;
+  top: clamp(72px, 11vh, 120px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Plus Jakarta Sans', 'Syne', sans-serif;
+  font-size: clamp(72px, 15vw, 220px);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.88;
+  color: rgba(20, 23, 50, 0.028);
   pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 0;
+  will-change: transform;
 }
 
-.radialAuraCyan {
-  position: absolute;
-  bottom: 10%;
-  left: 20%;
-  transform: translate(-50%, -50%);
-  width: clamp(500px, 50vw, 900px);
-  height: clamp(500px, 50vw, 900px);
-  background: radial-gradient(
-    circle,
-    rgba(6, 182, 212, 0.10) 0%,
-    rgba(67, 232, 179, 0.04) 40%,
-    transparent 70%
-  );
-  filter: blur(90px);
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-.viewportVignette {
+.ambientSpotlight {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    ellipse at 50% 50%,
-    transparent 50%,
-    rgba(5, 5, 7, 0.45) 85%,
-    transparent 100%
+    640px circle at var(--hero-spot-x) var(--hero-spot-y),
+    rgba(79, 70, 229, 0.065),
+    rgba(2, 132, 199, 0.035) 38%,
+    transparent 72%
   );
+  pointer-events: none;
+  z-index: 0;
 }
 
-.filmGrainOverlay {
+.ambientOrbPrimary {
   position: absolute;
-  inset: -100px;
-  opacity: 0.025;
+  top: 8%;
+  left: 4%;
+  width: clamp(320px, 38vw, 620px);
+  height: clamp(320px, 38vw, 620px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.11) 0%, transparent 68%);
+  filter: blur(78px);
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
-  mix-blend-mode: screen;
+  z-index: 0;
+  animation: orbFloatA 16s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ambientOrbSecondary {
+  position: absolute;
+  bottom: 6%;
+  right: 4%;
+  width: clamp(340px, 42vw, 660px);
+  height: clamp(340px, 42vw, 660px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.1) 0%, transparent 68%);
+  filter: blur(84px);
+  pointer-events: none;
+  z-index: 0;
+  animation: orbFloatB 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ambientOrbRing {
+  position: absolute;
+  top: -16%;
+  right: -10%;
+  width: clamp(360px, 40vw, 600px);
+  height: clamp(360px, 40vw, 600px);
+  border-radius: 50%;
+  border: 1px dashed rgba(79, 70, 229, 0.09);
+  pointer-events: none;
+  z-index: 0;
+  animation: slowOrbitCW 48s linear infinite;
+}
+
+@keyframes orbFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(28px, -22px, 0) scale(1.06); }
+}
+
+@keyframes orbFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-26px, 20px, 0) scale(0.95); }
+}
+
+@keyframes slowOrbitCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes slowOrbitCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
 }
 
 /* ==========================================================================
-   2. Precision Blueprint Coordinate Header Line
+   2. Top Precision Blueprint Coordinate Bar
    ========================================================================== */
-.blueprintCoordBar {
+.topBlueprintBar {
   position: relative;
-  z-index: 5;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: clamp(86px, 11vh, 102px) clamp(24px, 5vw, 64px) 0;
-  color: rgba(255, 255, 255, 0.4);
   font-family: 'DM Mono', monospace;
   font-size: 10px;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
-  user-select: none;
+  color: #64748b;
+  padding-bottom: 14px;
+  margin-bottom: clamp(16px, 2.4vh, 30px);
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.coordGroupLeft,
-.coordGroupRight {
+.topBlueprintRule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(79, 70, 229, 0.22) 0%,
+    rgba(2, 132, 199, 0.12) 55%,
+    rgba(79, 70, 229, 0.04) 100%
+  );
+  transform-origin: left center;
+}
+
+.blueprintLeft,
+.blueprintRight {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .blueprintPlus {
-  color: rgba(99, 102, 241, 0.85);
+  color: #4f46e5;
   font-weight: 700;
   font-size: 12px;
 }
 
-.coordSep {
-  color: rgba(255, 255, 255, 0.18);
-}
-
-.blueprintParam {
-  color: rgba(99, 102, 241, 0.8);
-}
-
-.radarPulse {
+.statusRadar {
   position: relative;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
-.radarCore {
+.radarDot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background-color: #10b981;
-  box-shadow: 0 0 8px #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
 }
 
-.radarRing {
+.radarPulseRing {
   position: absolute;
   inset: -2px;
-  border: 1px solid rgba(16, 185, 129, 0.7);
+  border: 1px solid rgba(16, 185, 129, 0.65);
   border-radius: 50%;
   animation: radarPing 2.4s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
@@ -163,1479 +216,1394 @@
   100% { transform: scale(2.4); opacity: 0; }
 }
 
-.blueprintRule {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(255, 255, 255, 0.05) 50%,
-    rgba(255, 255, 255, 0.12) 100%
-  );
-}
-
-/* ==========================================================================
-   3. Dual Kinetic Typographic Velocity Ribbons (BEHIND ALL CONTENT)
-   ========================================================================== */
-.kineticRibbonContainer {
-  position: absolute;
-  top: 45%;
-  left: 0;
-  right: 0;
-  transform: translateY(-50%);
-  width: 100vw;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 2;
-  user-select: none;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  will-change: transform, opacity;
-}
-
-.kineticTrackTop,
-.kineticTrackBottom {
-  display: inline-flex;
+.availabilityTag {
+  color: #059669;
+  font-weight: 600;
   white-space: nowrap;
-  font-family: 'Syne', sans-serif;
-  font-size: clamp(60px, 9vw, 130px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.95;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.035);
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.06);
-  will-change: transform;
+}
+
+.blueprintIndex {
+  color: #0d1329;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.blueprintSep {
+  color: rgba(100, 116, 139, 0.35);
+}
+
+.locationNode {
+  color: #4f46e5;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.blueprintCity {
+  color: #475569;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.liveClockTag {
+  color: #0d1329;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
-   4. Two-Column Architectural Stage
+   3. Main Asymmetric Two-Column Stage Grid
    ========================================================================== */
-.mainStageGrid {
+.heroStageGrid {
   position: relative;
-  z-index: 4;
+  z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1.16fr) minmax(360px, 0.84fr);
-  gap: clamp(36px, 5vw, 68px);
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: clamp(28px, 4.5vw, 68px);
   align-items: center;
   max-width: 1440px;
   width: 100%;
   margin: 0 auto;
-  padding: clamp(20px, 3vh, 40px) clamp(24px, 5vw, 64px) clamp(20px, 3vh, 32px);
-  box-sizing: border-box;
-  min-width: 0;
-  will-change: transform, opacity;
+  flex: 1;
+
+  > * {
+    min-width: 0;
+  }
 }
 
 /* ==========================================================================
-   LEFT COLUMN: Editorial Typography, Matrix Role, Telemetry, CTAs
+   LEFT COLUMN: Minimal Editorial Command
    ========================================================================== */
-.leftContentCol {
+.leftCol {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  max-width: 720px;
+  width: 100%;
+  max-width: 660px;
+  min-width: 0;
 }
 
-/* Status Availability Pill */
-.availabilityPill {
+.heroEyebrow {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.28);
-  padding: 6px 14px;
-  border-radius: 9999px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  margin-bottom: 22px;
+  margin-bottom: clamp(12px, 1.8vh, 18px);
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4338ca;
+  max-width: 100%;
 }
 
-.pillRadarDot {
-  position: relative;
+.eyebrowDot {
   width: 7px;
   height: 7px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.pillCore {
-  width: 6px;
-  height: 6px;
-  background-color: #10b981;
   border-radius: 50%;
-  box-shadow: 0 0 10px #10b981;
+  background: #ff6848;
+  box-shadow: 0 0 10px rgba(255, 104, 72, 0.65);
+  flex-shrink: 0;
+  animation: eyebrowBeacon 2.2s ease-in-out infinite;
 }
 
-.pillRing {
-  position: absolute;
-  inset: -3px;
-  border: 1px solid rgba(16, 185, 129, 0.75);
-  border-radius: 50%;
-  animation: radarPing 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+@keyframes eyebrowBeacon {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.7; }
 }
 
-.pillText {
-  color: #34d399;
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.eyebrowText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.pillBadgeId {
-  color: rgba(255, 255, 255, 0.45);
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  border-left: 1px solid rgba(255, 255, 255, 0.16);
-  padding-left: 8px;
+.eyebrowRule {
+  width: 36px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.5), rgba(2, 132, 199, 0.15));
+  transform-origin: left center;
+  flex-shrink: 0;
 }
 
-/* Headline Block */
-.headlineBlock {
-  margin-bottom: 20px;
-}
-
-.headlineIndex {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: rgba(165, 180, 252, 0.85);
-  text-transform: uppercase;
-  margin-bottom: 10px;
-}
-
-.headlineIndex span:first-child {
-  color: #43e8b3;
-}
-
-.grandHeadline {
+/* Monumental Kinetic Display Headline */
+.heroHeadline {
   font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(48px, 6.6vw, 96px);
-  font-weight: 700;
-  line-height: 0.95;
-  letter-spacing: -0.045em;
-  color: #ffffff;
-  margin: 0 0 16px 0;
+  font-size: clamp(48px, 6.4vw, 96px);
+  font-weight: 800;
+  line-height: 0.93;
+  letter-spacing: -0.055em;
+  margin: 0 0 clamp(16px, 2.2vh, 24px) 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.26em;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+.headlineMask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  max-width: 100%;
+}
+
+.headlineWord {
+  display: inline-flex;
+  align-items: baseline;
+  will-change: transform, opacity, filter;
+}
+
+.headlineChar {
+  display: inline-block;
+  will-change: transform;
+  cursor: default;
 }
 
 .firstName {
-  color: #ffffff;
-  display: inline-flex;
+  color: #0d1329;
 }
 
 .lastName {
-  background: linear-gradient(135deg, #ffffff 30%, #c7d2fe 80%, #818cf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  display: inline-flex;
-}
-
-.interactiveChar {
-  display: inline-block;
-  cursor: pointer;
-  transform-origin: 50% 100%;
-  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), text-shadow 0.2s ease;
-  will-change: transform;
-
-  &:hover {
-    text-shadow: 0 0 20px rgba(99, 102, 241, 0.85);
+  .headlineChar {
+    background: linear-gradient(115deg, #141732 0%, #4338ca 42%, #0284c7 76%, #4f46e5 100%);
+    background-size: 220% 220%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: gradientFlow 8s ease-in-out infinite;
   }
 }
 
-/* Matrix Role Scrambler & Equalizer */
-.scrambleRoleWrapper {
+@keyframes gradientFlow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Minimal Kinetic Role Ticker */
+.roleTickerBtn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  padding: 9px 14px 10px;
+  border-radius: 12px;
+  margin-bottom: clamp(14px, 2vh, 22px);
+  box-shadow:
+    0 6px 20px rgba(20, 23, 50, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.94);
+    border-color: rgba(79, 70, 229, 0.35);
+    box-shadow: 0 10px 26px rgba(79, 70, 229, 0.09);
+
+    .roleCycleArrow {
+      transform: translateX(2px);
+      color: #4f46e5;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 2px;
+  }
+}
+
+.rolePrefix {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0284c7;
+  flex-shrink: 0;
+}
+
+.roleMaskWindow {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+}
+
+.roleAnimatedRow {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
-.roleCycleStatus {
-  align-items: center;
-  color: rgba(255, 255, 255, 0.42);
-  display: inline-flex;
-  font-family: 'DM Mono', monospace;
-  font-size: 8px;
-  gap: 8px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.roleCycleLabel {
-  color: rgba(165, 180, 252, 0.72);
-}
-
-.roleCycleTrack {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 999px;
-  height: 3px;
-  overflow: hidden;
-  width: 42px;
-}
-
-.roleCycleTrack span {
-  background: linear-gradient(90deg, #43e8b3, #55abf5);
-  border-radius: inherit;
-  display: block;
-  height: 100%;
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.roleCycleCount {
-  color: rgba(255, 255, 255, 0.58);
-}
-
-.scrambleTerminalTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  background: rgba(99, 102, 241, 0.1);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-family: 'DM Mono', monospace;
-  font-size: clamp(12px, 1.15vw, 15px);
-  color: #c7d2fe;
-  letter-spacing: 0.05em;
-  box-shadow: 0 4px 18px rgba(99, 102, 241, 0.15);
-}
-
-.scramblePrompt {
-  color: #38bdf8;
-  font-weight: 700;
-}
-
-.scrambleRole {
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.cursorBlink {
-  color: #6366f1;
-  font-weight: 700;
-  animation: cursorPulse 0.9s infinite;
-}
-
-@keyframes cursorPulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-/* Dynamic Soundwave Equalizer */
-.audioFrequencyMeter {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 24px;
-  padding: 0 6px;
-}
-
-.eqBar {
-  width: 2.5px;
-  background: linear-gradient(to top, #6366f1, #38bdf8);
-  border-radius: 2px;
-  height: 30%;
-  animation: eqBounce 1.4s ease-in-out infinite alternate;
-}
-
-@keyframes eqBounce {
-  0% { height: 20%; }
-  50% { height: var(--eq-height, 60%); }
-  100% { height: 35%; }
-}
-
-/* Editorial Narrative */
-.editorialNarrative {
+.roleActiveLabel {
   font-family: 'Manrope', sans-serif;
-  font-size: clamp(14px, 1.1vw, 16.5px);
-  font-weight: 400;
+  font-size: clamp(12.5px, 1.05vw, 14px);
+  font-weight: 700;
+  color: #141732;
+  letter-spacing: -0.01em;
+}
+
+.roleStackTag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: #4f46e5;
+  background: rgba(79, 70, 229, 0.07);
+  border: 1px solid rgba(79, 70, 229, 0.14);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.roleCycleArrow {
+  font-size: 14px;
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.roleProgressBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #4f46e5, #0284c7, #38bdf8);
+  transform-origin: left center;
+  animation: roleCountdown 3.8s linear forwards;
+  opacity: 0.72;
+}
+
+.roleProgressPaused {
+  animation-play-state: paused;
+}
+
+@keyframes roleCountdown {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Concise Editorial Bio */
+.heroNarrative {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(14.5px, 1.08vw, 16.5px);
+  font-weight: 450;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.72);
-  margin: 0 0 28px 0;
-  max-width: 580px;
+  color: #475569;
+  margin: 0 0 clamp(20px, 2.8vh, 28px) 0;
+  max-width: 575px;
 
   strong {
-    color: #ffffff;
-    font-weight: 600;
+    color: #0d1329;
+    font-weight: 700;
   }
 }
 
-.heroSignalLine {
-  align-items: center;
-  color: rgba(255, 255, 255, 0.42);
-  display: flex;
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  gap: 9px;
-  letter-spacing: 0.08em;
-  margin: -7px 0 26px;
-  text-transform: uppercase;
-}
-
-.signalLine {
-  background: linear-gradient(90deg, #43e8b3, rgba(67, 232, 179, 0));
-  height: 1px;
-  width: 34px;
-}
-
-/* Telemetry Metrics HUD Strip */
-.telemetryHUDGrid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
-  width: 100%;
-  max-width: 630px;
-  margin-bottom: 32px;
-}
-
-.telemetryCard {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: border-color 0.25s ease, background 0.25s ease;
-  cursor: default;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(99, 102, 241, 0.45);
-  }
-}
-
-.telemetryTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.telemetryVal {
-  font-family: 'Syne', sans-serif;
-  font-size: clamp(18px, 1.5vw, 23px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: #ffffff;
-}
-
-.telemetryIcon {
-  font-size: 14px;
-  color: #818cf8;
-}
-
-.telemetryLabel {
-  font-family: 'Manrope', sans-serif;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
-  line-height: 1.25;
-}
-
-.telemetrySub {
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.45);
-  letter-spacing: 0.02em;
-}
-
-/* Action Controls Group */
-.actionControlsGroup {
+/* Magnetic Action Row */
+.actionRow {
   display: flex;
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  margin-bottom: clamp(18px, 2.6vh, 28px);
+  width: 100%;
 }
 
-.primaryPillCTA {
+.primaryPill,
+.secondaryPill {
+  box-sizing: border-box;
+}
+
+.primaryPill {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
-  color: #06070a !important;
+  gap: 8px;
+  background: #0f172a;
+  color: #ffffff !important;
   padding: 13px 24px;
   border-radius: 9999px;
   font-family: 'Manrope', sans-serif;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.25), 0 0 15px rgba(255, 255, 255, 0.15);
   text-decoration: none;
   cursor: pointer;
-  transition: box-shadow 0.25s ease, transform 0.2s ease;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 22%,
+      rgba(99, 102, 241, 0.42) 50%,
+      transparent 78%
+    );
+    transform: translateX(-110%);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
   &:hover {
-    box-shadow: 0 6px 28px rgba(99, 102, 241, 0.45), 0 0 25px rgba(255, 255, 255, 0.3);
+    background: #1e1b4b;
+    box-shadow: 0 14px 32px rgba(79, 70, 229, 0.24);
 
-    .ctaArrow {
+    &::after {
+      transform: translateX(110%);
+    }
+
+    .btnArrow {
       transform: translate(2px, -2px);
     }
   }
 }
 
-.ctaArrow {
-  font-size: 15px;
-  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+.btnArrow {
+  font-size: 14px;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.secondaryPillCTA {
+.secondaryPill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #141732 !important;
+  border: 1px solid rgba(79, 70, 229, 0.2);
+  padding: 12px 21px;
+  border-radius: 9999px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 14px rgba(20, 23, 50, 0.04);
+  transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+
+  &:hover {
+    background: #ffffff;
+    border-color: rgba(79, 70, 229, 0.45);
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.1);
+  }
+}
+
+.btnLiveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+}
+
+.resumeLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 4px;
+  margin-left: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #475569;
+  text-decoration: none;
+  transition: color 0.22s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    height: 1.5px;
+    background: linear-gradient(90deg, #4f46e5, #0284c7);
+    transform: scaleX(0.35);
+    transform-origin: left center;
+    opacity: 0.55;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  }
+
+  &:hover {
+    color: #0d1329;
+
+    &::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+}
+
+/* Minimal Craft Index Row */
+.domainIndexRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(16px, 2.2vw, 28px);
+  padding-top: 12px;
+  border-top: 1px solid rgba(79, 70, 229, 0.09);
+  width: 100%;
+  max-width: 460px;
+}
+
+.domainIndexItem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  text-decoration: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #64748b;
+  transition: color 0.2s ease, transform 0.2s ease;
+
+  &:hover,
+  &.domainIndexItemActive {
+    color: #0d1329;
+
+    .domainIndexNum {
+      color: var(--item-accent, #4f46e5);
+    }
+
+    .domainIndexBar {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+}
+
+.domainIndexNum {
+  font-weight: 700;
+  color: #94a3b8;
+  transition: color 0.2s ease;
+}
+
+.domainIndexLabel {
+  font-weight: 600;
+}
+
+.domainIndexBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--item-accent, #4f46e5);
+  transform: scaleX(0);
+  transform-origin: left center;
+  opacity: 0;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+/* ==========================================================================
+   RIGHT COLUMN: Sculptural Architectural Systems Stage
+   ========================================================================== */
+.rightCol {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.stageAuraGlow {
+  position: absolute;
+  inset: -18px;
+  border-radius: 36px;
+  background: radial-gradient(
+    circle at 58% 40%,
+    var(--active-glow, rgba(79, 70, 229, 0.2)),
+    rgba(2, 132, 199, 0.08) 52%,
+    transparent 74%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 0;
+  transition: background 0.5s ease;
+}
+
+.architectStage {
+  --card-rx: 0deg;
+  --card-ry: 0deg;
+  --card-gx: 50%;
+  --card-gy: 16%;
+  --active-accent: #4f46e5;
+  --active-glow: rgba(79, 70, 229, 0.22);
+
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 530px;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(79, 70, 229, 0.13);
+  border-radius: 22px;
+  box-shadow:
+    0 24px 60px rgba(20, 23, 50, 0.08),
+    0 4px 14px rgba(20, 23, 50, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+
+  @media (hover: hover) and (pointer: fine) and (min-width: 1101px) {
+    transform: perspective(1200px) rotateX(var(--card-rx)) rotateY(var(--card-ry));
+  }
+}
+
+.stageAccentLine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--active-accent, #4f46e5) 50%,
+    transparent 100%
+  );
+  opacity: 0.85;
+  z-index: 4;
+  transition: background 0.4s ease;
+}
+
+.cardSpecularSheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    420px circle at var(--card-gx) var(--card-gy),
+    rgba(99, 102, 241, 0.07),
+    transparent 65%
+  );
+}
+
+/* Signature Architectural Corner Brackets */
+.cornerTL,
+.cornerTR,
+.cornerBL,
+.cornerBR {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.5;
+  transition: border-color 0.35s ease;
+}
+
+.cornerTL {
+  top: 10px;
+  left: 10px;
+  border-top: 1.5px solid var(--active-accent, #4f46e5);
+  border-left: 1.5px solid var(--active-accent, #4f46e5);
+  border-top-left-radius: 4px;
+}
+
+.cornerTR {
+  top: 10px;
+  right: 10px;
+  border-top: 1.5px solid var(--active-accent, #4f46e5);
+  border-right: 1.5px solid var(--active-accent, #4f46e5);
+  border-top-right-radius: 4px;
+}
+
+.cornerBL {
+  bottom: 10px;
+  left: 10px;
+  border-bottom: 1.5px solid var(--active-accent, #4f46e5);
+  border-left: 1.5px solid var(--active-accent, #4f46e5);
+  border-bottom-left-radius: 4px;
+}
+
+.cornerBR {
+  bottom: 10px;
+  right: 10px;
+  border-bottom: 1.5px solid var(--active-accent, #4f46e5);
+  border-right: 1.5px solid var(--active-accent, #4f46e5);
+  border-bottom-right-radius: 4px;
+}
+
+/* Stage Top Header */
+.stageHeader {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 20px;
+  background: rgba(246, 249, 253, 0.72);
+  border-bottom: 1px solid rgba(79, 70, 229, 0.08);
+}
+
+.stageIdentity {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.stageDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+  flex-shrink: 0;
+}
+
+.stageTitle {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.stageControls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.orbitToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  background: rgba(255, 255, 255, 0.85);
+  color: #475569;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    color: #0d1329;
+    border-color: rgba(79, 70, 229, 0.35);
+    background: #ffffff;
+  }
+}
+
+.stageCountPill {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--active-accent, #4f46e5);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(79, 70, 229, 0.14);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Interactive Orbital & Signal SVG Canvas */
+.orbitalCanvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  aspect-ratio: 420 / 245;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(238, 243, 249, 0.55) 0%,
+    rgba(255, 255, 255, 0.25) 70%
+  );
+  border-bottom: 1px solid rgba(79, 70, 229, 0.08);
+  overflow: hidden;
+}
+
+.orbitalSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.orbitRingOuter {
+  transform-origin: 210px 122px;
+  animation: slowOrbitCW 34s linear infinite;
+}
+
+.orbitRingInner {
+  transform-origin: 210px 122px;
+  animation: slowOrbitCCW 24s linear infinite;
+}
+
+/* Central PK Core Hub */
+.coreHub {
+  position: absolute;
+  left: 50%;
+  top: 49.8%;
+  transform: translate(-50%, -50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1.5px solid var(--active-accent, #4f46e5);
+  box-shadow:
+    0 8px 24px rgba(20, 23, 50, 0.1),
+    0 0 0 5px rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 3;
+  transition: border-color 0.35s ease;
+}
+
+.corePulseRing {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid var(--active-accent, #4f46e5);
+  opacity: 0.4;
+  animation: corePulse 2.6s ease-out infinite;
+}
+
+@keyframes corePulse {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  100% { transform: scale(1.42); opacity: 0; }
+}
+
+.coreMonogram {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #0d1329;
+}
+
+/* Interactive Orbital Domain Nodes */
+.orbitalNode {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  box-shadow: 0 6px 18px rgba(20, 23, 50, 0.06);
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+
+  &:hover {
+    transform: translate(-50%, calc(-50% - 2px));
+    border-color: var(--node-accent, #4f46e5);
+    box-shadow: 0 10px 24px var(--node-glow, rgba(79, 70, 229, 0.2));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--node-accent, #4f46e5);
+    outline-offset: 2px;
+  }
+}
+
+.orbitalNodeActive {
+  background: #0f172a;
+  border-color: var(--node-accent, #4f46e5);
+  box-shadow: 0 12px 28px var(--node-glow, rgba(79, 70, 229, 0.24));
+  transform: translate(-50%, calc(-50% - 2px)) scale(1.04);
+
+  .nodeIconWrap {
+    background: var(--node-accent, #4f46e5);
+    color: #ffffff;
+  }
+
+  .nodeIdx {
+    color: rgba(226, 232, 240, 0.72);
+  }
+
+  .nodeName {
+    color: #ffffff;
+  }
+}
+
+.nodeIconWrap {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(79, 70, 229, 0.08);
+  color: var(--node-accent, #4f46e5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.nodeMeta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.nodeIdx {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.nodeName {
+  font-family: 'Manrope', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #141732;
+  white-space: nowrap;
+}
+
+/* Active Domain Readout */
+.stageReadout {
+  position: relative;
+  z-index: 2;
+  padding: 16px 20px 15px;
+  min-height: 124px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.readoutInner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.readoutTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.readoutKicker {
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--active-accent, #4f46e5);
+}
+
+.readoutProjectLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #475569;
+  text-decoration: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(238, 243, 249, 0.85);
+  border: 1px solid rgba(79, 70, 229, 0.12);
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+
+  &:hover {
+    color: var(--active-accent, #4f46e5);
+    border-color: var(--active-accent, #4f46e5);
+    background: #ffffff;
+  }
+}
+
+.readoutSummary {
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.readoutTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.readoutTag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: #141732;
+  background: rgba(241, 245, 249, 0.9);
+  border: 1px solid rgba(79, 70, 229, 0.12);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+/* Stage Footer Metrics Strip */
+.stageFooter {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: rgba(246, 249, 253, 0.86);
+  border-top: 1px solid rgba(79, 70, 229, 0.08);
+}
+
+.metricItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 16px;
+  border-right: 1px solid rgba(79, 70, 229, 0.08);
+
+  &:last-child {
+    border-right: none;
+  }
+}
+
+.metricValue {
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #0d1329;
+  line-height: 1.1;
+}
+
+.metricLabel {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* Floating Depth Micro-Badge */
+.floatingBeacon {
+  position: absolute;
+  left: 16px;
+  bottom: -14px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  box-shadow: 0 12px 28px rgba(20, 23, 50, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: subtleFloat 4.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes subtleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.beaconDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+}
+
+.beaconText {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #141732;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   4. Bottom Footer & Scroll Cue Rail — Centered 3-Column Alignment
+   ========================================================================== */
+.heroFooterBar {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(79, 70, 229, 0.09);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #64748b;
+  width: 100%;
+  max-width: 1440px;
+  margin: clamp(16px, 2.4vh, 28px) auto 0;
+}
+
+.footerBarLeft {
+  display: flex;
+  align-items: center;
+}
+
+.footerCraftTag {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.scrollLink {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  padding: 12px 22px;
-  border-radius: 9999px;
-  font-family: 'Manrope', sans-serif;
-  font-size: 13.5px;
-  font-weight: 600;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  color: #475569;
   text-decoration: none;
-  cursor: pointer;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.35);
-  }
-}
-
-.ctaDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #3b82f6;
-  box-shadow: 0 0 8px #3b82f6;
-}
-
-.tertiaryPillCTA {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: transparent;
-  color: rgba(255, 255, 255, 0.7) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 12px 20px;
-  border-radius: 9999px;
-  font-family: 'Manrope', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
-
-  &:hover {
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.28);
-  }
-}
-
-/* ==========================================================================
-   RIGHT COLUMN: Interactive Architecture Cockpit & Live System Console
-   (100% IMAGE-FREE • PURE VECTOR, CODE & MOTION ENGINE)
-   ========================================================================== */
-.rightCockpitCol {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 0;
-  perspective: 1200px;
-}
-
-.cockpitCard {
-  position: relative;
-  width: 100%;
-  max-width: 530px;
-  background: rgba(13, 16, 26, 0.88);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 24px;
-  padding: 18px;
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  transform-style: preserve-3d;
-  transform: rotateX(var(--card-tilt-x, 0deg)) rotateY(var(--card-tilt-y, 0deg));
-  transition: transform 0.15s ease-out;
-  box-sizing: border-box;
-  min-width: 0;
-  will-change: transform;
-}
-
-/* Glare & Aura Backdrop */
-.cockpitGlare {
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  background: radial-gradient(
-    circle at var(--card-spot-x, 50%) var(--card-spot-y, 50%),
-    rgba(255, 255, 255, 0.12) 0%,
-    transparent 65%
-  );
-  pointer-events: none;
-  z-index: 6;
-}
-
-.cockpitAuraBackdrop {
-  position: absolute;
-  inset: -20px;
-  border-radius: 36px;
-  background: radial-gradient(
-    circle,
-    rgba(99, 102, 241, 0.22) 0%,
-    rgba(67, 232, 179, 0.08) 45%,
-    transparent 75%
-  );
-  filter: blur(35px);
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* Corner Precision Crosshairs */
-.crossTL,
-.crossTR,
-.crossBL,
-.crossBR {
-  position: absolute;
-  color: rgba(255, 255, 255, 0.35);
-  font-family: 'DM Mono', monospace;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  pointer-events: none;
-  z-index: 5;
-}
-
-.crossTL { top: 8px; left: 10px; }
-.crossTR { top: 8px; right: 10px; }
-.crossBL { bottom: 8px; left: 10px; }
-.crossBR { bottom: 8px; right: 10px; }
-
-/* Cockpit Header */
-.cockpitHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 14px;
-  position: relative;
-  z-index: 3;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.cockpitStatus {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.statusLiveOrb {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #10b981;
-  box-shadow: 0 0 8px #10b981;
-}
-
-.cockpitTitle {
-  font-family: 'DM Mono', monospace;
   font-size: 10px;
-  color: rgba(255, 255, 255, 0.6);
-  letter-spacing: 0.06em;
-}
-
-.cockpitLatency {
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: #38bdf8;
-  background: rgba(56, 189, 248, 0.12);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-/* Tab Buttons */
-.cockpitTabs {
-  display: flex;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 9999px;
-  padding: 3px;
-  gap: 2px;
-}
-
-.cockpitTabBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: transparent;
-  border: none;
-  color: rgba(255, 255, 255, 0.6);
-  padding: 5px 10px;
-  border-radius: 9999px;
-  font-family: 'Manrope', sans-serif;
-  font-size: 10.5px;
   font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.25s ease;
 
   &:hover {
-    color: #ffffff;
+    color: #4f46e5;
+
+    .scrollCapsule {
+      border-color: rgba(79, 70, 229, 0.55);
+    }
+
+    .scrollArrowIcon {
+      transform: translateY(2px);
+    }
   }
 }
 
-.tabActive {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+.scrollCapsule {
+  width: 15px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(79, 70, 229, 0.35);
+  background: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  justify-content: center;
+  padding-top: 4px;
+  box-sizing: border-box;
+  transition: border-color 0.25s ease;
 }
 
-.tabIcon {
+.scrollCapsuleDot {
+  width: 3px;
+  height: 6px;
+  border-radius: 999px;
+  background: #4f46e5;
+  animation: scrollCapsuleDot 1.8s ease-in-out infinite;
+}
+
+@keyframes scrollCapsuleDot {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(8px); opacity: 0.25; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.scrollText {
+  line-height: 1;
+}
+
+.scrollArrowIcon {
   font-size: 12px;
+  color: #4f46e5;
+  transition: transform 0.25s ease;
 }
 
-/* Cockpit Viewport Frame */
-.cockpitViewport {
-  position: relative;
-  width: 100%;
-  min-height: 430px;
-  border-radius: 18px;
-  background: #070910;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-sizing: border-box;
-  overflow: hidden;
-  min-width: 0;
-}
-
-/* ==========================================================================
-   VIEW 1: Interactive System Architecture Topology Graph
-   ========================================================================== */
-.topologyWrapper {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  height: 100%;
-  box-sizing: border-box;
-  min-width: 0;
-}
-
-.topologySubHeader {
+.footerBarRight {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.45);
-  letter-spacing: 0.06em;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-.packetBurstBtn {
+.socialIconBtn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  color: #c7d2fe;
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(79, 70, 229, 0.16);
+  border-radius: 50%;
+  color: #475569;
+  text-decoration: none;
+  font-size: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.2s ease;
 
   &:hover {
-    background: rgba(99, 102, 241, 0.3);
-    color: #ffffff;
-  }
-}
-
-.topologyNodeGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.topologyNodeCard {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-  position: relative;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: var(--node-accent, #6366f1);
+    color: #4f46e5;
+    border-color: rgba(79, 70, 229, 0.42);
+    background: #ffffff;
     transform: translateY(-2px);
   }
 }
 
-.nodeCardSelected {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--node-accent, #6366f1);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 12px var(--node-accent, #6366f1);
-}
-
-.nodeCardHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.nodeIcon {
-  font-size: 16px;
-  color: var(--node-accent, #6366f1);
-}
-
-.nodeLatencyBadge {
-  font-family: 'DM Mono', monospace;
-  font-size: 9px;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.nodeTitle {
-  font-family: 'Syne', sans-serif;
-  font-size: 13px;
-  color: #ffffff;
-  letter-spacing: -0.01em;
-}
-
-.nodeTech {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  color: var(--node-accent, #6366f1);
-}
-
-.nodeMeta {
-  font-family: 'Manrope', sans-serif;
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.5);
-  line-height: 1.3;
-}
-
-/* Bus Connector Line */
-.busConnector {
-  position: relative;
-  padding: 12px 4px 6px;
-}
-
-.busLine {
-  display: block;
-  width: 100%;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    #55abf5 0%,
-    #43e8b3 33%,
-    #9b8cff 66%,
-    #ff9671 100%
-  );
-  opacity: 0.6;
-}
-
-.busTravelingPacket {
-  position: absolute;
-  top: 11px;
-  left: 0;
-  width: 24px;
-  height: 4px;
-  border-radius: 2px;
-  background: #ffffff;
-  box-shadow: 0 0 10px #ffffff;
-  animation: busTravel 2.6s linear infinite;
-}
-
-.busBurstActive {
-  background: #38bdf8;
-  box-shadow: 0 0 18px #38bdf8;
-  animation-duration: 1.2s;
-}
-
-@keyframes busTravel {
-  0% { left: 0%; opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { left: calc(100% - 24px); opacity: 0; }
-}
-
-.busLabels {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
-  font-family: 'DM Mono', monospace;
-  font-size: 8.5px;
-  color: rgba(255, 255, 255, 0.4);
-}
-
-/* Node Inspector Banner */
-.nodeInspectorBanner {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-left: 3px solid var(--inspector-accent, #6366f1);
-  border-radius: 8px;
-  padding: 10px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 4px;
-}
-
-.inspectorLeft {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  strong {
-    font-family: 'Manrope', sans-serif;
-    font-size: 11.5px;
-    color: #ffffff;
-  }
-
-  p {
-    margin: 2px 0 0;
-    font-family: 'DM Mono', monospace;
-    font-size: 9.5px;
-    color: rgba(255, 255, 255, 0.55);
-  }
-}
-
-.inspectorStatusDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: var(--inspector-accent, #6366f1);
-}
-
-.inspectorLatencyTag {
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
-  padding: 3px 8px;
-  border-radius: 4px;
-}
-
 /* ==========================================================================
-   VIEW 2: Interactive Code Benchmark & Execution Runtime
+   5. Responsive Art Direction (Laptop -> Tablet -> Mobile -> Small Phones)
    ========================================================================== */
-.codeViewWrapper {
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  height: 100%;
-  box-sizing: border-box;
-}
+@media (max-width: 1180px) {
+  .heroStageGrid {
+    gap: 28px;
+  }
 
-.codeFileRibbon {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
+  .heroHeadline {
+    font-size: clamp(44px, 5.8vw, 76px);
+  }
+
+  .architectStage {
+    max-width: 490px;
   }
 }
 
-.fileTab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 5px 10px;
-  border-radius: 6px;
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.6);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-
-  &:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-
-.fileTabActive {
-  background: rgba(99, 102, 241, 0.16);
-  border-color: rgba(99, 102, 241, 0.4);
-  color: #ffffff;
-}
-
-.fileDot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background-color: #6366f1;
-}
-
-.codeContainer {
-  background: #04060a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 12px 14px;
-  overflow: auto;
-  max-height: 220px;
-}
-
-.codePre {
-  margin: 0;
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  line-height: 1.5;
-  color: #c7d2fe;
-
-  code {
-    font-family: inherit;
-  }
-}
-
-.codeFooterBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 4px;
-  flex-wrap: wrap;
-}
-
-.runBenchmarkBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  color: #c7d2fe;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  cursor: pointer;
-  transition: all 0.25s ease;
-
-  &:hover:not(:disabled) {
-    background: rgba(99, 102, 241, 0.28);
-    color: #ffffff;
-    border-color: rgba(99, 102, 241, 0.6);
+@media (max-width: 1024px) {
+  .cinematicHero {
+    min-height: auto;
+    padding-top: clamp(86px, 11vh, 104px);
   }
 
-  &:disabled {
-    opacity: 0.85;
-    cursor: wait;
-  }
-}
-
-.btnSuccess {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.4);
-  color: #34d399;
-}
-
-.spinIcon {
-  animation: spinSlow 1s linear infinite;
-}
-
-@keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.codeDescTag {
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.liveStdoutConsole {
-  background: rgba(0, 0, 0, 0.7);
-  border: 1px solid rgba(99, 102, 241, 0.25);
-  border-radius: 8px;
-  padding: 8px 12px;
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  color: #a5b4fc;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  max-height: 85px;
-  overflow-y: auto;
-}
-
-.stdoutLine {
-  line-height: 1.35;
-}
-
-/* ==========================================================================
-   VIEW 3: Kinetic 3D Gyroscope Digital Core (Canvas)
-   ========================================================================== */
-.coreViewWrapper {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  justify-content: space-between;
-  box-sizing: border-box;
-}
-
-.coreHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.45);
-  letter-spacing: 0.08em;
-}
-
-.gyroCanvasWrap {
-  width: 100%;
-  height: 270px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.gyroCanvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.coreFooterSpecs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 8px 12px;
-}
-
-.coreSpecItem {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-
-  span {
-    font-family: 'DM Mono', monospace;
-    font-size: 8.5px;
-    color: rgba(255, 255, 255, 0.45);
+  .heroStageGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 38px;
   }
 
-  strong {
-    font-family: 'Syne', sans-serif;
-    font-size: 11px;
-    color: #ffffff;
-  }
-}
-
-/* ==========================================================================
-   VIEW 4: Real-Time Cluster Telemetry Gauges
-   ========================================================================== */
-.metricsViewWrapper {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.metricsHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.45);
-  letter-spacing: 0.08em;
-}
-
-.liveTag {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
-  padding: 2px 7px;
-  border-radius: 4px;
-}
-
-.metricsDetailGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.metricGaugeCard {
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.gaugeHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.gaugePulse {
-  font-family: 'DM Mono', monospace;
-  font-size: 8.5px;
-  color: #34d399;
-  letter-spacing: 0.04em;
-}
-
-.gaugeLabel {
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.gaugeVal {
-  font-family: 'Syne', sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  color: #ffffff;
-}
-
-.gaugeBar {
-  width: 100%;
-  height: 3px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 2px;
-  overflow: hidden;
-
-  span {
-    display: block;
-    height: 100%;
-    background: linear-gradient(90deg, #6366f1, #38bdf8);
-    border-radius: 2px;
-  }
-}
-
-.clusterLiveLogs {
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 8px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-/* Cockpit Footer */
-.cockpitFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  margin-top: 12px;
-  font-family: 'DM Mono', monospace;
-  font-size: 9.5px;
-  color: rgba(255, 255, 255, 0.4);
-  letter-spacing: 0.04em;
-  position: relative;
-  z-index: 3;
-  min-width: 0;
-}
-
-.cockpitFooterLeft {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-
-.cockpitFooterLeft span:last-child,
-.cockpitFooterRight {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.cockpitFooterRight {
-  flex-shrink: 1;
-  min-width: 0;
-  text-align: right;
-}
-
-.footDot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background-color: #6366f1;
-}
-
-/* ==========================================================================
-   5. Bottom Architectural Navigation & Telemetry Bar
-   ========================================================================== */
-.heroFooterBar {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(24px, 5vw, 64px) clamp(20px, 3vh, 36px);
-  color: rgba(255, 255, 255, 0.55);
-  font-family: 'DM Mono', monospace;
-  font-size: 11px;
-  will-change: transform, opacity;
-}
-
-.footerLeft,
-.footerRight {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.footerClockWrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.clockPulseDot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background-color: #10b981;
-}
-
-.footerLocation {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.footerDivider {
-  color: rgba(255, 255, 255, 0.25);
-}
-
-.footerTime {
-  color: #a5b4fc;
-}
-
-.scrollIndicatorLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: rgba(255, 255, 255, 0.45);
-  text-decoration: none;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  transition: color 0.25s ease;
-  cursor: pointer;
-
-  &:hover {
-    color: #ffffff;
-  }
-}
-
-.scrollArrow {
-  display: inline-flex;
-  align-items: center;
-  color: #818cf8;
-}
-
-.socialQuickLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: rgba(255, 255, 255, 0.5);
-  text-decoration: none;
-  font-size: 11px;
-  transition: color 0.25s ease;
-
-  &:hover {
-    color: #ffffff;
-  }
-}
-
-/* ==========================================================================
-   Responsive Art Direction & Viewport Adaptations
-   ========================================================================== */
-@media (max-width: 1140px) {
-  .mainStageGrid {
-    grid-template-columns: 1fr;
-    gap: 44px;
-    padding-top: 16px;
-    padding-bottom: 24px;
-  }
-
-  .leftContentCol {
+  .leftCol {
     max-width: 100%;
-    align-items: center;
-    text-align: center;
   }
 
-  .grandHeadline {
-    justify-content: center;
+  .rightCol {
+    justify-content: flex-start;
   }
 
-  .scrambleRoleWrapper {
-    justify-content: center;
-  }
-
-  .editorialNarrative {
-    text-align: center;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .telemetryHUDGrid {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .actionControlsGroup {
-    justify-content: center;
-  }
-
-  .rightCockpitCol {
-    width: 100%;
-  }
-
-  .cockpitCard {
-    max-width: 600px;
+  .architectStage {
+    max-width: 640px;
   }
 }
 
 @media (max-width: 768px) {
-  .blueprintCoordBar {
+  .cinematicHero {
+    padding: 82px 18px 26px;
+  }
+
+  .heroWatermark {
+    top: 72px;
+    font-size: clamp(54px, 18vw, 110px);
+  }
+
+  .topBlueprintBar {
+    font-size: 9.5px;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+
+  .hideOnMobile {
     display: none;
   }
 
-  .mainStageGrid {
-    padding-top: 86px;
-    padding-bottom: 20px;
-    gap: 32px;
+  .heroHeadline {
+    font-size: clamp(42px, 11.5vw, 64px);
+    margin-bottom: 16px;
   }
 
-  .grandHeadline {
-    font-size: clamp(38px, 11vw, 56px);
+  .heroNarrative {
+    margin-bottom: 22px;
   }
 
-  .telemetryHUDGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .cockpitCard {
-    max-width: 100%;
-    padding: 14px;
-  }
-
-  .cockpitFooter,
-  .cockpitFooterLeft {
-    max-width: 100%;
-    overflow: hidden;
-  }
-
-  .cockpitFooterRight {
+  .floatingBeacon {
     display: none;
-  }
-
-  .cockpitViewport {
-    min-height: 460px;
-    height: auto;
-  }
-
-  .gyroCanvasWrap {
-    height: 230px;
-  }
-
-  .coreFooterSpecs {
-    gap: 6px;
-    padding: 6px 8px;
   }
 
   .heroFooterBar {
-    flex-direction: column;
-    gap: 14px;
-    text-align: center;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    margin-top: 26px;
   }
 
-  .footerLeft,
-  .footerRight {
-    justify-content: center;
+  .footerBarLeft {
+    display: none;
+  }
+
+  .scrollLink {
+    justify-content: flex-start;
   }
 }
 
 @media (max-width: 480px) {
-  .primaryPillCTA,
-  .secondaryPillCTA,
-  .tertiaryPillCTA {
-    width: 100%;
-    justify-content: center;
+  .cinematicHero {
+    padding: 80px 16px 24px;
   }
 
-  .actionControlsGroup {
-    flex-direction: column;
+  .heroEyebrow {
+    font-size: 9.5px;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .eyebrowRule {
+    width: 22px;
+  }
+
+  .heroHeadline {
+    font-size: clamp(38px, 12vw, 48px);
+  }
+
+  .roleTickerBtn {
     width: 100%;
+    padding: 8px 12px 10px;
+    gap: 8px;
+  }
+
+  .roleStackTag {
+    display: none;
+  }
+
+  .actionRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+    margin-bottom: 18px;
   }
 
-  .topologyNodeGrid {
-    grid-template-columns: 1fr;
+  .actionRow > :first-child {
+    grid-column: 1 / -1;
   }
 
-  .cockpitTabs {
+  .primaryPill,
+  .secondaryPill {
     width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-      display: none;
-    }
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    padding: 3px 4px;
+    padding: 12px 14px;
+    font-size: 12.5px;
   }
 
-  .cockpitTabBtn {
-    padding: 6px 9px;
+  .resumeLink {
+    justify-content: center;
+    margin-left: 0;
+  }
+
+  .domainIndexRow {
+    gap: 16px;
+  }
+
+  .architectStage {
+    border-radius: 18px;
+  }
+
+  .stageHeader {
+    padding: 11px 14px;
+  }
+
+  .orbitalCanvas {
+    min-height: 0;
+  }
+
+  .coreHub {
+    width: 40px;
+    height: 40px;
+  }
+
+  .coreMonogram {
+    font-size: 11px;
+  }
+
+  .orbitalNode {
+    padding: 4px 9px 4px 5px;
+    gap: 5px;
+  }
+
+  .nodeIconWrap {
+    width: 20px;
+    height: 20px;
     font-size: 10px;
-    white-space: nowrap;
-    flex-shrink: 0;
   }
 
-  .metricsDetailGrid {
-    grid-template-columns: 1fr;
+  .nodeIdx {
+    display: none;
+  }
+
+  .nodeName {
+    font-size: 10.5px;
+  }
+
+  .stageReadout {
+    padding: 14px;
+    min-height: 0;
+  }
+
+  .metricItem {
+    padding: 10px 10px;
+  }
+
+  .metricValue {
+    font-size: 15px;
+  }
+
+  .metricLabel {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambientOrbPrimary,
+  .ambientOrbSecondary,
+  .ambientOrbRing,
+  .radarPulseRing,
+  .eyebrowDot,
+  .lastName .headlineChar,
+  .roleProgressBar,
+  .orbitRingOuter,
+  .orbitRingInner,
+  .corePulseRing,
+  .floatingBeacon,
+  .scrollCapsuleDot {
+    animation: none !important;
+  }
+
+  .architectStage {
+    transform: none !important;
   }
 }

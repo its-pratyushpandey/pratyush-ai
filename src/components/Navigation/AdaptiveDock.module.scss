@@ -1,0 +1,302 @@
+.dockWrap {
+  position: fixed;
+  top: 14px;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.dock {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    color 0.35s ease;
+}
+
+/* Light frosted polarity (About, Skills, Journey, Credentials, Contact) */
+.light .dock {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(20, 23, 50, 0.1);
+  box-shadow: 0 10px 30px rgba(20, 23, 50, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #141732;
+}
+
+.light .dockMark {
+  background: #141732;
+  color: #ffffff;
+}
+
+.light .dockLink {
+  color: #475569;
+
+  &:hover {
+    color: #141732;
+  }
+}
+
+.light .dockLinkActive {
+  color: #141732;
+}
+
+.light .dockActivePill {
+  background: rgba(79, 70, 229, 0.11);
+  border: 1px solid rgba(79, 70, 229, 0.22);
+}
+
+.light .mobileSectionBadge {
+  color: #334155;
+}
+
+.light .dockTalk {
+  background: linear-gradient(110deg, #4f46e5 0%, #6366f1 100%);
+  color: #ffffff;
+
+  &:hover {
+    background: linear-gradient(110deg, #4338ca 0%, #0ea5e9 100%);
+  }
+}
+
+.light .dockMenuBtn {
+  border-color: rgba(20, 23, 50, 0.14);
+  background: rgba(20, 23, 50, 0.04);
+
+  i {
+    background: #141732;
+  }
+
+  &:hover {
+    background: rgba(79, 70, 229, 0.1);
+    border-color: rgba(79, 70, 229, 0.35);
+
+    .nodeA,
+    .nodeD {
+      background: #4f46e5;
+    }
+
+    .nodeB,
+    .nodeC {
+      background: #0ea5e9;
+    }
+  }
+}
+
+/* Dark obsidian polarity (Work / dark transitions) */
+.dark .dock {
+  background: rgba(14, 16, 22, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #f6f7fb;
+}
+
+.dark .dockMark {
+  background: linear-gradient(135deg, #55abf5, #818cf8);
+  color: #08090b;
+}
+
+.dark .dockLink {
+  color: rgba(203, 213, 225, 0.72);
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+.dark .dockLinkActive {
+  color: #ffffff;
+}
+
+.dark .dockActivePill {
+  background: rgba(128, 232, 224, 0.14);
+  border: 1px solid rgba(128, 232, 224, 0.32);
+}
+
+.dark .mobileSectionBadge {
+  color: #80e8e0;
+}
+
+.dark .dockTalk {
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.42) 0%, rgba(99, 102, 241, 0.28) 60%, rgba(56, 189, 248, 0.26) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.62);
+  color: #ffffff;
+
+  &:hover {
+    background: linear-gradient(110deg, #4f46e5 0%, #6366f1 55%, #0ea5e9 100%);
+    border-color: rgba(165, 180, 252, 0.85);
+  }
+}
+
+.dark .dockMenuBtn {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+
+  i {
+    background: #f6f7fb;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(129, 140, 248, 0.55);
+
+    .nodeA,
+    .nodeD {
+      background: #818cf8;
+    }
+
+    .nodeB,
+    .nodeC {
+      background: #80e8e0;
+    }
+  }
+}
+
+/* Inner dock items */
+.dockBrand {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.dockMark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: transform 0.25s ease, background-color 0.3s ease;
+
+  &:hover {
+    transform: scale(1.06);
+  }
+}
+
+.dockLinks {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+}
+
+.dockLink {
+  position: relative;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.22s ease;
+}
+
+.dockActivePill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  z-index: 0;
+}
+
+.dockLinkText {
+  position: relative;
+  z-index: 1;
+}
+
+.mobileSectionBadge {
+  display: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.dockRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dockTalk {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Original 2×2 Neural-Node Matrix Trigger */
+.dockMenuBtn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+
+  &:hover .nodeGrid {
+    transform: rotate(45deg) scale(1.06);
+  }
+}
+
+.nodeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 4px);
+  grid-template-rows: repeat(2, 4px);
+  gap: 4px;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+
+  i {
+    display: block;
+    width: 4px;
+    height: 4px;
+    border-radius: 1.5px;
+    transition: background-color 0.28s ease;
+  }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .dockLinks {
+    display: none;
+  }
+
+  .mobileSectionBadge {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .dockTalk {
+    display: none;
+  }
+}

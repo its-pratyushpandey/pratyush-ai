@@ -4,9 +4,20 @@ import { NextResponse } from "next/server";
 const rateLimitMap = new Map();
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_REQUESTS_PER_WINDOW = 5;
+const RATE_LIMIT_CLEANUP_INTERVAL_MS = 5 * 60 * 1000;
+let nextRateLimitCleanupAt = 0;
 
 function checkRateLimit(ip) {
   const now = Date.now();
+  if (now >= nextRateLimitCleanupAt) {
+    for (const [storedIp, record] of rateLimitMap.entries()) {
+      if (now > record.expiresAt) {
+        rateLimitMap.delete(storedIp);
+      }
+    }
+    nextRateLimitCleanupAt = now + RATE_LIMIT_CLEANUP_INTERVAL_MS;
+  }
+
   const record = rateLimitMap.get(ip);
 
   if (!record || now > record.expiresAt) {
@@ -20,18 +31,6 @@ function checkRateLimit(ip) {
 
   record.count += 1;
   return { allowed: true };
-}
-
-// Clean up stale rate limit entries periodically
-if (typeof setInterval !== "undefined") {
-  setInterval(() => {
-    const now = Date.now();
-    for (const [ip, record] of rateLimitMap.entries()) {
-      if (now > record.expiresAt) {
-        rateLimitMap.delete(ip);
-      }
-    }
-  }, 5 * 60 * 1000);
 }
 
 export async function POST(request) {
@@ -52,7 +51,15 @@ export async function POST(request) {
       );
     }
 
-    const body = await request.json();
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "Please submit a valid form." },
+        { status: 400 }
+      );
+    }
     const { name, email, message, hp_company } = body || {};
 
     // 1. Honeypot check for spam bots

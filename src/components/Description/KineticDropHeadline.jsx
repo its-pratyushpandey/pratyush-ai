@@ -20,6 +20,7 @@ function KineticWord({
   letterIndexStart,
 }) {
   const wordRef = useRef(null);
+  const wordRectRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
   const quickX = useRef(null);
   const quickY = useRef(null);
@@ -29,16 +30,19 @@ function KineticWord({
     if (!wordRef.current) return;
     quickX.current = gsap.quickTo(wordRef.current, "x", { duration: 0.38, ease: "power2.out" });
     quickY.current = gsap.quickTo(wordRef.current, "y", { duration: 0.38, ease: "power2.out" });
-    quickRot.current = gsap.quickTo(wordRef.current, "rotate", { duration: 0.38, ease: "power2.out" });
+    quickRot.current = gsap.quickTo(wordRef.current, "rotation", { duration: 0.38, ease: "power2.out" });
   }, []);
 
   const handleMouseEnter = () => {
     setIsHovered(true);
+    if (wordRef.current) {
+      wordRectRef.current = wordRef.current.getBoundingClientRect();
+    }
   };
 
   const handleMouseMove = (e) => {
-    if (!wordRef.current || !quickX.current) return;
-    const rect = wordRef.current.getBoundingClientRect();
+    const rect = wordRectRef.current;
+    if (!rect || !quickX.current) return;
     const relX = e.clientX - (rect.left + rect.width / 2);
     const relY = e.clientY - (rect.top + rect.height / 2);
 
@@ -49,6 +53,7 @@ function KineticWord({
 
   const handleMouseLeave = () => {
     setIsHovered(false);
+    wordRectRef.current = null;
     if (quickX.current) quickX.current(0);
     if (quickY.current) quickY.current(0);
     if (quickRot.current) quickRot.current(0);
@@ -316,6 +321,7 @@ export default function KineticDropHeadline({
             rotateX: rotX,
             scale: 0.44, // Perfectly sized for ample spacing across shelves
             opacity: 0.95, // Clearly visible on shelf
+            force3D: true,
             ease,
             duration,
           },

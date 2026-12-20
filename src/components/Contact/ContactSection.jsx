@@ -101,11 +101,10 @@ function StaggeredWordReveal({
                 isHighlight ? pageStyles.wordHighlight : ""
               } ${isGradient ? pageStyles.wordGradient : ""}`}
               variants={{
-                hidden: { y: "120%", opacity: 0, filter: "blur(8px)" },
+                hidden: { y: "120%", opacity: 0 },
                 visible: {
                   y: "0%",
                   opacity: 1,
-                  filter: "blur(0px)",
                   transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
                 },
               }}
@@ -133,38 +132,10 @@ const DEFAULT_PROFILE = {
   maps: "https://maps.app.goo.gl/dPjAwKErtBJW6kRo9",
 };
 
-const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PROFILE }, ref) {
-  const sectionRef = useRef(null);
-  useImperativeHandle(ref, () => sectionRef.current);
-
-  // GSAP animation targets
-  const watermarkRef = useRef(null);
-  const bridgeLineLeftRef = useRef(null);
-  const bridgeLineRightRef = useRef(null);
-  const bridgePillRef = useRef(null);
-  const cardsWrapRef = useRef(null);
-  const formRef = useRef(null);
-  const directoryRef = useRef(null);
-  const bottomBarRef = useRef(null);
-
-  // Local Time State (Asia/Kolkata)
+/** Isolated local clock so the 30s tick never re-renders the Contact form or footer links. */
+const ContactLocalClock = React.memo(function ContactLocalClock() {
   const [localTime, setLocalTime] = useState("");
 
-  // Copy Email State: 'idle' | 'copied' | 'error'
-  const [copyStatus, setCopyStatus] = useState("idle");
-  const copyTimerRef = useRef(null);
-
-  // Form State
-  const [formState, setFormState] = useState({
-    name: "",
-    email: "",
-    message: "",
-    hp_company: "",
-  });
-  const [formStatus, setFormStatus] = useState({ type: "idle", message: "" });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // 1. Timezone Clock (Asia/Kolkata), updating every 30 seconds
   useEffect(() => {
     const updateTime = () => {
       try {
@@ -184,6 +155,42 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
     const interval = setInterval(updateTime, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  return (
+    <span className={styles.liveClockBadge} suppressHydrationWarning>
+      <span className={styles.liveClockDot} />
+      {localTime || "--:--"} IST
+    </span>
+  );
+});
+
+const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PROFILE }, ref) {
+  const sectionRef = useRef(null);
+  useImperativeHandle(ref, () => sectionRef.current);
+
+  // GSAP animation targets
+  const watermarkRef = useRef(null);
+  const bridgeLineLeftRef = useRef(null);
+  const bridgeLineRightRef = useRef(null);
+  const bridgePillRef = useRef(null);
+  const cardsWrapRef = useRef(null);
+  const formRef = useRef(null);
+  const directoryRef = useRef(null);
+  const bottomBarRef = useRef(null);
+
+  // Copy Email State: 'idle' | 'copied' | 'error'
+  const [copyStatus, setCopyStatus] = useState("idle");
+  const copyTimerRef = useRef(null);
+
+  // Form State
+  const [formState, setFormState] = useState({
+    name: "",
+    email: "",
+    message: "",
+    hp_company: "",
+  });
+  const [formStatus, setFormStatus] = useState({ type: "idle", message: "" });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Cleanup copy timer on unmount
   useEffect(() => {
@@ -413,16 +420,7 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
           </div>
 
           {/* Eyebrow Badge with Glowing Dot */}
-          <motion.div
-            className={pageStyles.editorialEyebrow}
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className={pageStyles.editorialEyebrowDot} />
-            <span>06 / GET IN TOUCH</span>
-          </motion.div>
+         
 
           {/* Staggered Multi-Line Animated Headline */}
           <h2 id="contact-heading" className={pageStyles.editorialHeadline}>
@@ -461,6 +459,7 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
             <a
               href={`mailto:${userEmail}`}
               className={pageStyles.contactCta}
+              data-cursor="arrow"
               aria-label="Start a conversation via direct email"
             >
               Start a conversation <FiArrowUpRight />
@@ -486,6 +485,7 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
               <button
                 type="button"
                 onClick={handleCopyEmail}
+                data-cursor="copy"
                 className={`${styles.copyButton} ${
                   copyStatus === "copied"
                     ? styles.copySuccess
@@ -566,7 +566,7 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
           {/* Local Time Card */}
           <div
             className={styles.contactCard}
-            aria-label={`Current local time in Vijayawada, India: ${localTime || "16:30"} IST`}
+            aria-label="Current local time in Vijayawada, India (IST)"
           >
             <div className={styles.cardIcon}>
               <FiClock aria-hidden="true" />
@@ -574,10 +574,7 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
             <div className={styles.cardBody}>
               <span className={styles.cardLabel}>Local Time</span>
               <strong className={styles.cardValue}>
-                <span className={styles.liveClockBadge}>
-                  <span className={styles.liveClockDot} />
-                  {localTime || "--:--"} IST
-                </span>
+                <ContactLocalClock />
               </strong>
               <span className={styles.cardSubtitle}>Asia/Kolkata (UTC +05:30)</span>
             </div>
@@ -681,6 +678,7 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
                     target="_blank"
                     rel="noopener noreferrer"
                     className={styles.directoryLink}
+                    data-cursor="arrow"
                   >
                     <span>{link.label}</span>
                     <FiArrowUpRight className={styles.linkArrow} aria-hidden="true" />

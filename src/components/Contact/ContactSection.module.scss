@@ -39,27 +39,25 @@
 
 .orbViolet {
   animation: orbShift1 18s ease-in-out infinite;
-  background: radial-gradient(circle, rgba(107, 94, 232, 0.14) 0%, rgba(107, 94, 232, 0) 70%);
+  background: radial-gradient(circle, rgba(107, 94, 232, 0.14) 0%, rgba(107, 94, 232, 0.045) 38%, rgba(107, 94, 232, 0) 70%);
   border-radius: 50%;
-  filter: blur(32px);
-  height: min(480px, 45vw);
-  left: 4%;
+  height: min(560px, 50vw);
+  left: 2%;
   position: absolute;
-  top: 15%;
-  width: min(480px, 45vw);
+  top: 12%;
+  width: min(560px, 50vw);
   will-change: transform;
 }
 
 .orbMint {
   animation: orbShift2 22s ease-in-out -6s infinite;
-  background: radial-gradient(circle, rgba(67, 232, 179, 0.12) 0%, rgba(67, 232, 179, 0) 70%);
+  background: radial-gradient(circle, rgba(67, 232, 179, 0.12) 0%, rgba(67, 232, 179, 0.04) 38%, rgba(67, 232, 179, 0) 70%);
   border-radius: 50%;
-  filter: blur(36px);
-  height: min(440px, 40vw);
+  height: min(520px, 46vw);
   position: absolute;
-  right: 6%;
-  top: 30%;
-  width: min(440px, 40vw);
+  right: 4%;
+  top: 26%;
+  width: min(520px, 46vw);
   will-change: transform;
 }
 
@@ -983,3 +981,4 @@
     gap: 10px;
   }
 }
+

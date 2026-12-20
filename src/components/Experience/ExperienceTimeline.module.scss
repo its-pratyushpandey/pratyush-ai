@@ -45,8 +45,7 @@
     height: 112%;
     opacity: 0;
     transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-    transform: scale(1.06);
-    filter: blur(45px) saturate(1.4);
+    transform: scale(1.02);
 
     &.ambientStageActive {
       opacity: 0.28;
@@ -370,7 +369,8 @@
   &.waveOffset3 { transform: translateY(-28px); }
   &.waveOffset4 { transform: translateY(30px); }
   &.waveOffset5 { transform: translateY(-22px); }
-  &.waveOffset6 { transform: translateY(10px); }
+  &.waveOffset6 { transform: translateY(24px); }
+  &.waveOffset7 { transform: translateY(10px); }
 
   &.stationActive {
     .cordLine {
@@ -514,8 +514,8 @@
   justify-content: space-between;
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   max-height: calc(100vh - clamp(210px, 26vh, 260px));
   overflow-y: auto;
   box-sizing: border-box;
@@ -523,11 +523,7 @@
   /* Cinema transition: smooth interpolation as card enters from the right */
   transition:
     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.5s ease,
-    box-shadow 0.5s ease,
-    border-color 0.5s ease;
-  will-change: transform, opacity, filter;
+    opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 
   &::-webkit-scrollbar {
     width: 4px;
@@ -544,7 +540,6 @@
   &.cardUpcoming {
     opacity: 0;
     transform: translateX(160px) scale(0.86) rotateY(-7deg);
-    filter: blur(14px);
     pointer-events: none;
     visibility: hidden;
   }
@@ -553,10 +548,10 @@
   &.cardActive {
     opacity: 1;
     transform: translateX(0px) scale(1.02) rotateY(0deg);
-    filter: blur(0px);
     pointer-events: auto;
     visibility: visible;
     border-color: rgba(107, 94, 232, 0.6);
+    will-change: transform, opacity;
     box-shadow:
       0 0 0 2px rgba(107, 94, 232, 0.38),
       0 38px 95px -12px rgba(32, 60, 140, 0.32),
@@ -594,7 +589,6 @@
   &.cardPassed {
     opacity: 0;
     transform: translateX(-160px) scale(0.86) rotateY(7deg);
-    filter: blur(14px);
     pointer-events: none;
     visibility: hidden;
   }
@@ -648,8 +642,8 @@
     rgba(5, 8, 20, 0.95) 85%,
     rgba(3, 6, 16, 0.98) 100%
   );
-  backdrop-filter: blur(2.5px);
-  -webkit-backdrop-filter: blur(2.5px);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
   transition: opacity 0.4s ease;
 }
 
@@ -1389,9 +1383,9 @@
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: all 0.35s ease;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: border-color 0.35s ease;
 
   &.mobileCardActive {
     border-color: rgba(107, 94, 232, 0.5);

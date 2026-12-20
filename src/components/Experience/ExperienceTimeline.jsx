@@ -22,16 +22,19 @@ if (typeof window !== "undefined") {
 
 const JOURNEY_STATION_COLORS = {
   0: "#eef3f8", // Intro: Ice Platinum Slate
-  1: "#e1effe", // Calibo: Cool Azure Ice Blue
-  2: "#daf5ed", // EtharaAI: Refreshing Seafoam Aqua Mint
-  3: "#fff7ed", // Smart India Hackathon: Saffron & Warm Amber Glow
-  4: "#fff1f2", // Adobe Hackathon: Adobe Crimson & Rose Quartz
-  5: "#eef2ff", // HackVega Hackathon: Cosmic Cobalt & Electric Indigo
-  6: "#eff2f7", // Outro: Platinum Frost Silver
+  1: "#fef9ee", // Calibo AI Mini Hackathon (Runner-Up): Warm Champagne Gold
+  2: "#e1effe", // Calibo: Cool Azure Ice Blue
+  3: "#daf5ed", // EtharaAI: Refreshing Seafoam Aqua Mint
+  4: "#fff7ed", // Smart India Hackathon: Saffron & Warm Amber Glow
+  5: "#fff1f2", // Adobe Hackathon: Adobe Crimson & Rose Quartz
+  6: "#eef2ff", // HackVega Hackathon: Cosmic Cobalt & Electric Indigo
+  7: "#eff2f7", // Outro: Platinum Frost Silver
 };
 
 export default function ExperienceTimeline({ experience = [] }) {
-  // activeStation: 0 = Intro, 1..5 = Milestones 01..05, 6 = Outro
+  const milestoneCount = experience.length;
+  const outroStation = milestoneCount + 1;
+  // activeStation: 0 = Intro, 1..milestoneCount = Milestones, outroStation = Outro
   const [activeStation, setActiveStation] = useState(0);
   const [ropePathD, setRopePathD] = useState("");
   const [svgDimensions, setSvgDimensions] = useState({ width: 7000, height: 750 });
@@ -70,6 +73,13 @@ export default function ExperienceTimeline({ experience = [] }) {
 
   const lastStationRef = useRef(-1);
   const lastMobileStationRef = useRef(-1);
+  const snapZoneElRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      snapZoneElRef.current = document.querySelector("[data-snap-theme]");
+    }
+  }, []);
 
   // Check prefers-reduced-motion
   useEffect(() => {
@@ -142,13 +152,19 @@ export default function ExperienceTimeline({ experience = [] }) {
       d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
     }
 
-    setRopePathD(d);
+    setRopePathD((currentPath) => currentPath === d ? currentPath : d);
     const actualWidth = Math.max(track.scrollWidth, track.offsetWidth, points[points.length - 1].x + 200);
     const actualHeight = Math.max(track.scrollHeight, track.offsetHeight, 720);
-    setSvgDimensions({
+    const nextDimensions = {
       width: Math.ceil(actualWidth),
       height: Math.ceil(actualHeight),
-    });
+    };
+    setSvgDimensions((currentDimensions) =>
+      currentDimensions.width === nextDimensions.width &&
+      currentDimensions.height === nextDimensions.height
+        ? currentDimensions
+        : nextDimensions
+    );
   }, []);
 
   // 2. Mobile: Compute vertical curvy SVG path flowing through vertical grommets
@@ -186,8 +202,9 @@ export default function ExperienceTimeline({ experience = [] }) {
       d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
     }
 
-    setMobileRopePathD(d);
-    setMobileSvgHeight(container.scrollHeight);
+    setMobileRopePathD((currentPath) => currentPath === d ? currentPath : d);
+    const nextHeight = container.scrollHeight;
+    setMobileSvgHeight((currentHeight) => currentHeight === nextHeight ? currentHeight : nextHeight);
   }, []);
 
   // Resize and layout watchers (throttled)
@@ -352,20 +369,18 @@ export default function ExperienceTimeline({ experience = [] }) {
           if (closestIdx !== lastStationRef.current) {
             lastStationRef.current = closestIdx;
             setActiveStation(closestIdx);
-            if (typeof document !== "undefined") {
-              const snapZone = document.querySelector("[data-snap-theme]");
-              if (snapZone) {
-                snapZone.setAttribute("data-snap-theme", "journey");
-                snapZone.setAttribute("data-journey-station", String(closestIdx));
-                const targetColor = JOURNEY_STATION_COLORS[closestIdx] || "#eef3f8";
-                snapZone.style.setProperty("--snap-canvas-bg", targetColor);
-                gsap.to(snapZone, {
-                  backgroundColor: targetColor,
-                  duration: 0.65,
-                  ease: "power2.out",
-                  overwrite: "auto",
-                });
-              }
+            const snapZone = snapZoneElRef.current;
+            if (snapZone) {
+              snapZone.setAttribute("data-snap-theme", "journey");
+              snapZone.setAttribute("data-journey-station", String(closestIdx));
+              const targetColor = JOURNEY_STATION_COLORS[closestIdx] || "#eef3f8";
+              snapZone.style.setProperty("--snap-canvas-bg", targetColor);
+              gsap.to(snapZone, {
+                backgroundColor: targetColor,
+                duration: 0.65,
+                ease: "power2.out",
+                overwrite: "auto",
+              });
             }
           }
 
@@ -435,20 +450,18 @@ export default function ExperienceTimeline({ experience = [] }) {
                 if (closestMobile !== lastMobileStationRef.current) {
                   lastMobileStationRef.current = closestMobile;
                   setActiveMobileIndex(closestMobile);
-                  if (typeof document !== "undefined") {
-                    const snapZone = document.querySelector("[data-snap-theme]");
-                    if (snapZone) {
-                      snapZone.setAttribute("data-snap-theme", "journey");
-                      snapZone.setAttribute("data-journey-station", String(closestMobile));
-                      const targetColor = JOURNEY_STATION_COLORS[closestMobile] || "#eef3f8";
-                      snapZone.style.setProperty("--snap-canvas-bg", targetColor);
-                      gsap.to(snapZone, {
-                        backgroundColor: targetColor,
-                        duration: 0.65,
-                        ease: "power2.out",
-                        overwrite: "auto",
-                      });
-                    }
+                  const snapZone = snapZoneElRef.current;
+                  if (snapZone) {
+                    snapZone.setAttribute("data-snap-theme", "journey");
+                    snapZone.setAttribute("data-journey-station", String(closestMobile));
+                    const targetColor = JOURNEY_STATION_COLORS[closestMobile] || "#eef3f8";
+                    snapZone.style.setProperty("--snap-canvas-bg", targetColor);
+                    gsap.to(snapZone, {
+                      backgroundColor: targetColor,
+                      duration: 0.65,
+                      ease: "power2.out",
+                      overwrite: "auto",
+                    });
                   }
                 }
               }
@@ -506,20 +519,20 @@ export default function ExperienceTimeline({ experience = [] }) {
         {/* Dynamic Ambient Stage Backdrop: Atmospheric environment responding to active milestone */}
         <div className={styles.ambientStageBackdrop} aria-hidden="true">
           {experience.map((item, idx) => {
-            if (!item.bgImage) return null;
             const isTarget = activeStation === idx + 1;
+            if (!item.bgImage || !isTarget) return null;
             return (
               <div
                 key={`ambient-${item.company}`}
-                className={`${styles.ambientStageLayer} ${
-                  isTarget ? styles.ambientStageActive : ""
-                }`}
+                className={`${styles.ambientStageLayer} ${styles.ambientStageActive}`}
               >
                 <Image
                   src={item.bgImage}
                   alt=""
                   fill
+                  quality={70}
                   className={styles.ambientStageImg}
+                  style={item.bgPosition ? { objectPosition: item.bgPosition } : undefined}
                   sizes="100vw"
                 />
                 <div className={styles.ambientStageScrim} />
@@ -632,11 +645,6 @@ export default function ExperienceTimeline({ experience = [] }) {
                     <stop offset="100%" stopColor="#6b5ee8" />
                   </linearGradient>
 
-                  <filter id="ropeGlowFilter" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="4" result="glow" />
-                    <feComposite in="SourceGraphic" in2="glow" operator="over" />
-                  </filter>
-
                   <radialGradient id="sparkLight">
                     <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
                     <stop offset="45%" stopColor="#80e8e0" stopOpacity="0.85" />
@@ -673,7 +681,6 @@ export default function ExperienceTimeline({ experience = [] }) {
                   stroke="url(#ropeGradient)"
                   strokeWidth="4"
                   strokeLinecap="round"
-                  filter="url(#ropeGlowFilter)"
                 />
 
                 {/* Layer 4: Traveling Spark */}
@@ -716,7 +723,7 @@ export default function ExperienceTimeline({ experience = [] }) {
                   <h3 className={styles.stationTitle}>Where Ideas Met Execution</h3>
                   <div className={styles.stationPeriod}>2023 — 2026 Journey</div>
                   <p className={styles.stationDesc}>
-                    5 engineering milestones connected along an evolving path. From
+                    {milestoneCount} engineering milestones connected along an evolving path. From
                     national hackathon architectures to production AI pipelines and distributed
                     cloud microservices.
                   </p>
@@ -782,6 +789,7 @@ export default function ExperienceTimeline({ experience = [] }) {
                           alt={`${item.company} workplace`}
                           fill
                           className={styles.cardBgImg}
+                          style={item.bgPosition ? { objectPosition: item.bgPosition } : undefined}
                           sizes="(max-width: 860px) 100vw, 540px"
                         />
                         <div className={styles.cardBgOverlay} />
@@ -804,6 +812,7 @@ export default function ExperienceTimeline({ experience = [] }) {
                             <button
                               type="button"
                               className={styles.workplacePhotoBtn}
+                              data-cursor="view"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setActivePhotoModal(item);
@@ -899,19 +908,19 @@ export default function ExperienceTimeline({ experience = [] }) {
               );
             })}
 
-            {/* Station 06 (Outro Stage) */}
-            <div className={`${styles.stationWrapper} ${styles.waveOffset6}`}>
+            {/* Outro Station */}
+            <div className={`${styles.stationWrapper} ${styles[`waveOffset${outroStation}`] || styles.waveOffset6}`}>
               <div className={styles.anchorHookWrap}>
                 <button
                   type="button"
                   className={`${styles.ropeGrommet} ${
-                    reachedNodes[experience.length + 1] ? styles.grommetReached : ""
-                  } ${activeStation === 6 ? styles.grommetActive : ""}`}
-                  onClick={() => scrollToStation(6)}
+                    reachedNodes[outroStation] ? styles.grommetReached : ""
+                  } ${activeStation === outroStation ? styles.grommetActive : ""}`}
+                  onClick={() => scrollToStation(outroStation)}
                   aria-label="Next Section: Credentials"
                 >
-                  <span className={styles.grommetNumber}>06</span>
-                  {activeStation === 6 && !reducedMotion && (
+                  <span className={styles.grommetNumber}>0{outroStation}</span>
+                  {activeStation === outroStation && !reducedMotion && (
                     <span className={styles.grommetPulseRing} aria-hidden="true" />
                   )}
                 </button>
@@ -922,7 +931,7 @@ export default function ExperienceTimeline({ experience = [] }) {
               </div>
 
               <article
-                className={`${styles.outroStationCard} ${getCardAppearanceClass(6)}`}
+                className={`${styles.outroStationCard} ${getCardAppearanceClass(outroStation)}`}
               >
                 <div>
                   <span className={styles.stationKicker}>05 // UP NEXT</span>
@@ -956,7 +965,7 @@ export default function ExperienceTimeline({ experience = [] }) {
             <span className={styles.activeCompanyKicker}>
               {activeStation === 0
                 ? "Intro: Chronology"
-                : activeStation === 6
+                : activeStation === outroStation
                 ? "Next: Credentials"
                 : `Active: ${currentExperienceItem?.company}`}
             </span>
@@ -964,7 +973,7 @@ export default function ExperienceTimeline({ experience = [] }) {
               {"// "}
               {activeStation === 0
                 ? "2023 — 2026 Journey"
-                : activeStation === 6
+                : activeStation === outroStation
                 ? "Certifications & Standards"
                 : currentExperienceItem?.role}
             </span>
@@ -974,9 +983,9 @@ export default function ExperienceTimeline({ experience = [] }) {
             <span className={styles.stageIndicator}>
               {activeStation === 0
                 ? "00 // Start"
-                : activeStation === 6
-                ? "06 // End"
-                : `0${activeStation} of 05`}
+                : activeStation === outroStation
+                ? `0${outroStation} // End`
+                : `0${activeStation} of 0${milestoneCount}`}
             </span>
             <span className={styles.progressPct} ref={progressTextRef}>
               0% Explored
@@ -993,7 +1002,7 @@ export default function ExperienceTimeline({ experience = [] }) {
               <button
                 type="button"
                 className={styles.navPillBtn}
-                onClick={() => scrollToStation(Math.min(activeStation + 1, 6))}
+                onClick={() => scrollToStation(Math.min(activeStation + 1, outroStation))}
                 aria-label="Next milestone"
               >
                 <FiArrowRight size={14} />
@@ -1114,7 +1123,7 @@ export default function ExperienceTimeline({ experience = [] }) {
                 <h3 className={styles.cardCompanyTitle}>Where Ideas Met Execution</h3>
                 <div className={styles.stationPeriod}>2023 — 2026 Journey</div>
                 <p className={styles.cardOverview}>
-                  5 engineering milestones connected along an evolving path. From
+                  {milestoneCount} engineering milestones connected along an evolving path. From
                   national hackathon architectures to production AI pipelines and distributed
                   cloud microservices.
                 </p>
@@ -1158,6 +1167,7 @@ export default function ExperienceTimeline({ experience = [] }) {
                           alt={`${item.company} workplace`}
                           fill
                           className={styles.cardBgImg}
+                          style={item.bgPosition ? { objectPosition: item.bgPosition } : undefined}
                           sizes="(max-width: 860px) 100vw, 420px"
                         />
                         <div className={styles.cardBgOverlay} />
@@ -1180,6 +1190,7 @@ export default function ExperienceTimeline({ experience = [] }) {
                             <button
                               type="button"
                               className={styles.workplacePhotoBtn}
+                              data-cursor="view"
                               onClick={() => setActivePhotoModal(item)}
                               title={`View ${item.company} workplace photo`}
                               aria-label={`View ${item.company} workplace photo`}
@@ -1343,6 +1354,11 @@ export default function ExperienceTimeline({ experience = [] }) {
                   alt={`${activePhotoModal.company} workplace`}
                   fill
                   className={styles.modalImage}
+                  style={
+                    activePhotoModal.bgPosition
+                      ? { objectPosition: activePhotoModal.bgPosition }
+                      : undefined
+                  }
                   sizes="(max-width: 860px) 92vw, 840px"
                   priority
                 />

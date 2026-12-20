@@ -1,0 +1,394 @@
+/* ==========================================================================
+   Compact Horizontal Semi-Circle Arc Navigator (ORBIT // NAV)
+   ========================================================================== */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14px 12px 0;
+  background: rgba(0, 0, 0, 0.44);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dome {
+  position: relative;
+  width: min(700px, calc(100vw - 24px));
+  padding: 14px 28px 26px;
+  border-radius: 26px 26px 360px 360px / 26px 26px 148px 148px;
+  background: rgba(6, 7, 12, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(128, 232, 224, 0.2);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  color: #f6f7fb;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  transform-origin: top center;
+  overflow: hidden;
+}
+
+.domeGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 65% at 50% 0%,
+    rgba(99, 102, 241, 0.18) 0%,
+    rgba(128, 232, 224, 0.08) 44%,
+    transparent 76%
+  );
+}
+
+.rimArc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+/* Top Compact Bar */
+.topRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #101423 0%, #171e35 100%);
+  border: 1px solid rgba(165, 180, 252, 0.34);
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 600;
+  color: #e0e7ff;
+}
+
+.metaLabel {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: rgba(228, 228, 231, 0.8);
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.escKey {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: rgba(203, 213, 225, 0.78);
+}
+
+.closeBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform 0.24s ease, border-color 0.22s ease, background-color 0.22s ease;
+
+  &:hover {
+    transform: rotate(90deg);
+    border-color: rgba(128, 232, 224, 0.65);
+    background: rgba(128, 232, 224, 0.12);
+  }
+}
+
+/* 6 Horizontal Section Pills in a Shallow Semi-Circle Arc */
+.arcNav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 7px;
+  padding: 2px 0 8px;
+}
+
+.arcPill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(244, 244, 245, 0.88);
+  font-family: 'Manrope', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.22s ease, color 0.22s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(165, 180, 252, 0.42);
+
+    .pillCode {
+      color: #80e8e0;
+    }
+  }
+}
+
+.arcPillCurrent {
+  border-color: rgba(128, 232, 224, 0.5);
+  background: rgba(128, 232, 224, 0.1);
+  color: #ffffff;
+
+  .pillCode {
+    color: #80e8e0;
+  }
+}
+
+.arcPillHoverBg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, rgba(99, 102, 241, 0.28), rgba(128, 232, 224, 0.18));
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  z-index: 0;
+}
+
+.pillCode,
+.pillLabel {
+  position: relative;
+  z-index: 1;
+}
+
+.pillCode {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  color: rgba(148, 163, 184, 0.78);
+  transition: color 0.2s ease;
+}
+
+/* Shallow symmetric arc vertical curve echoing the dome bottom */
+.arc0 { margin-top: 0; }
+.arc1 { margin-top: 10px; }
+.arc2 { margin-top: 18px; }
+.arc3 { margin-top: 18px; }
+.arc4 { margin-top: 10px; }
+.arc5 { margin-top: 0; }
+
+/* Live 1-line Contextual Preview */
+.previewLine {
+  position: relative;
+  z-index: 2;
+  margin: 2px 0 13px;
+  min-height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: rgba(203, 213, 225, 0.78);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.previewCode {
+  color: #80e8e0;
+  font-weight: 500;
+}
+
+.previewSep {
+  color: rgba(148, 163, 184, 0.45);
+}
+
+/* Compact Nested Bottom Action Row */
+.actionRow {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.microChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  color: rgba(244, 244, 245, 0.88);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(128, 232, 224, 0.52);
+    background: rgba(128, 232, 224, 0.1);
+  }
+}
+
+.microChipCopied {
+  color: #a7f3d0;
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.15);
+
+  &:hover {
+    color: #a7f3d0;
+    border-color: rgba(52, 211, 153, 0.7);
+    background: rgba(52, 211, 153, 0.2);
+  }
+}
+
+.chipDivider {
+  width: 1px;
+  height: 15px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 0 2px;
+}
+
+.miniSocials {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(244, 244, 245, 0.85);
+    font-size: 12px;
+    text-decoration: none;
+    transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+
+    &:hover {
+      color: #ffffff;
+      border-color: rgba(129, 140, 248, 0.58);
+      background: rgba(129, 140, 248, 0.14);
+    }
+  }
+}
+
+/* ==========================================================================
+   Responsive Mobile Semi-Circle Dome (390×844)
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .backdrop {
+    padding: 10px 10px 0;
+  }
+
+  .dome {
+    width: calc(100vw - 20px);
+    padding: 13px 14px 20px;
+    border-radius: 22px 22px 86px 86px / 22px 22px 44px 44px;
+  }
+
+  .topRow {
+    margin-bottom: 11px;
+  }
+
+  .escKey {
+    display: none;
+  }
+
+  .arcNav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 0 10px;
+  }
+
+  .arcPill {
+    justify-content: center;
+    padding: 7px 6px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+
+  .pillCode {
+    display: none;
+  }
+
+  .arc0,
+  .arc1,
+  .arc2,
+  .arc3,
+  .arc4,
+  .arc5 {
+    margin-top: 0;
+  }
+
+  .rimArc,
+  .previewLine {
+    display: none;
+  }
+
+  .actionRow {
+    margin-top: 8px;
+    gap: 6px;
+  }
+
+  .chipDivider {
+    display: none;
+  }
+
+  .microChip {
+    height: 26px;
+    padding: 0 9px;
+    font-size: 9.5px;
+  }
+}

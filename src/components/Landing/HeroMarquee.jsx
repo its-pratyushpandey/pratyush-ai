@@ -39,13 +39,11 @@ const entranceVariants = {
     y: 110,
     opacity: 0,
     scale: 0.95,
-    filter: 'blur(12px)',
   },
   visible: {
     y: 0,
     opacity: 1,
     scale: 1,
-    filter: 'blur(0px)',
     transition: {
       duration: 1.25,
       ease: [0.16, 1, 0.3, 1],

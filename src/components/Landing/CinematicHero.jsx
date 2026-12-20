@@ -1,38 +1,23 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import {
-  FiActivity,
   FiArrowDown,
   FiArrowUpRight,
-  FiCheckCircle,
+  FiChevronRight,
+  FiCloud,
   FiCode,
-  FiCompass,
   FiCpu,
-  FiDatabase,
   FiDownload,
-  FiExternalLink,
-  FiEye,
-  FiFastForward,
   FiGithub,
-  FiHardDrive,
   FiLayers,
   FiLinkedin,
-  FiMaximize2,
+  FiPause,
   FiPlay,
-  FiRadio,
-  FiRefreshCw,
-  FiSend,
-  FiServer,
-  FiShield,
-  FiTerminal,
-  FiTrendingUp,
-  FiZap,
 } from 'react-icons/fi';
-import { SiNextdotjs, SiPython, SiReact, SiTypescript } from 'react-icons/si';
 import Magnetic from '../../common/Magnetic';
 import styles from './CinematicHero.module.scss';
 
@@ -40,287 +25,167 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const ROLES = [
-  'AI & LLM SYSTEMS ENGINEER',
-  'FULL-STACK DEVELOPER (NEXT.JS & NODE)',
-  'RAG & MODEL EVALUATION SPECIALIST',
-  'DATA PIPELINES & APIS ARCHITECT',
-  'COLLABORATIVE SOFTWARE BUILDER',
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+
+const SPECIALIZATIONS = [
+  {
+    label: 'Production AI & RAG Systems',
+    tag: 'LLMs · Agents · Python',
+  },
+  {
+    label: 'Full-Stack Next.js & Spring Boot',
+    tag: 'TypeScript · Java · APIs',
+  },
+  {
+    label: 'Interactive Web & Motion Systems',
+    tag: 'GSAP · Framer · UI Craft',
+  },
+  {
+    label: 'Cloud-Native Data & Architecture',
+    tag: 'MongoDB · Docker · AWS/Azure',
+  },
 ];
 
-const CODE_SNIPPETS = {
-  python: {
-    filename: 'model_evaluation.py',
-    lang: 'python',
-    desc: 'LLM Response Evaluation & RAG Pipeline',
-    code: `import asyncio
-from typing import Dict, Any
-from rag_engine import VectorStore, LLMClient, evaluate_quality
-
-async def evaluate_response(query: str, ground_truth: str) -> Dict[str, Any]:
-    # 1. Semantic top-k context retrieval via VectorStore
-    context = await VectorStore.similarity_search(query, top_k=5)
-    
-    # 2. Dynamic prompt enrichment and streaming generation
-    response = await LLMClient.generate(prompt=query, context=context)
-    
-    # 3. Model evaluation: accuracy, relevance & instruction following
-    metrics = evaluate_quality(response, ground_truth)
-    return {"metrics": metrics, "latency_ms": 38, "status": "VERIFIED"}`,
-  },
-  ai: {
-    filename: 'AgenticRAGPipeline.ts',
-    lang: 'typescript',
-    desc: 'Multi-Agent Semantic Vector Retrieval Swarm',
-    code: `import { GeminiPro, VectorStore } from '@enterprise/ai';
-
-export async function executeAgentWorkflow(query: string) {
-  const embedding = await VectorStore.embed(query);
-  const context = await VectorStore.search(embedding, { topK: 5 });
-  
-  const swarm = new AgentSwarm({
-    tools: [schemaValidator, restExecutor, testAuditor],
-    inference: 'stream-sse'
-  });
-  
-  return swarm.streamResponse(query, context); // Latency: <38ms
-}`,
-  },
-  cluster: {
-    filename: 'docker-compose.yml',
-    lang: 'yaml',
-    desc: 'Docker & Multi-Container Microservices Topology',
-    code: `version: '3.8'
-services:
-  api-service:
-    image: pratyush/ai-service:latest
-    ports: ["8000:8000"]
-    environment:
-      - MODEL_EVALUATION=active
-      - DB_URI=mongodb://mongo:27017/cogniview
-    deploy:
-      resources:
-        limits: { cpus: '2.0', memory: '4G' }
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
-      interval: 10s`,
-  },
-};
-
-const ARCHITECTURE_NODES = [
+const DOMAINS = [
   {
-    id: 'client',
-    title: 'Client Tier',
-    tech: 'Next.js 14 / React 18',
-    meta: 'SSR + Streaming SSE • Port :3000',
-    latency: '12ms',
-    throughput: '3.4k req/s',
-    status: 'OPTIMAL',
-    icon: SiNextdotjs,
-    color: '#55abf5',
+    id: 'build',
+    index: '01',
+    label: 'Build',
+    title: 'Full-Stack Systems',
+    short: 'Next.js · Java · Spring Boot',
+    summary: 'Fault-tolerant web apps, microservices, and fluid interfaces.',
+    tags: ['Next.js', 'TypeScript', 'Java', 'Spring Boot'],
+    accent: '#0284c7',
+    glow: 'rgba(2, 132, 199, 0.22)',
+    href: '#domain-build',
+    icon: FiLayers,
+    project: 'NextHire · Real-Time Hiring',
+    nodeCoord: { xPct: 18.1, yPct: 25.3 },
+    pathD: 'M 210 122 C 155 118, 120 82, 76 62',
   },
   {
-    id: 'gateway',
-    title: 'API & Real-Time Gateway',
-    tech: 'Python FastAPI / Node.js & Sockets',
-    meta: 'JWT Auth, RBAC & Socket.IO • Port :8000',
-    latency: '18ms',
-    throughput: '8.2k req/s',
-    status: 'ACTIVE',
-    icon: SiPython,
-    color: '#43e8b3',
-  },
-  {
-    id: 'ai',
-    title: 'AI Swarm',
-    tech: 'Gemini 1.5 & Agentic RAG',
-    meta: 'Tool-Calling Multi-Agent Swarm',
-    latency: '38ms',
-    throughput: '1.1k tokens/s',
-    status: 'STREAMING',
+    id: 'think',
+    index: '02',
+    label: 'Think',
+    title: 'Applied AI & RAG',
+    short: 'Python · LLMs · Agents',
+    summary: 'Context-grounded RAG pipelines, voice AI, and autonomous workflows.',
+    tags: ['Python', 'LLMs', 'RAG', 'Gemini AI'],
+    accent: '#4f46e5',
+    glow: 'rgba(79, 70, 229, 0.22)',
+    href: '#domain-think',
     icon: FiCpu,
-    color: '#9b8cff',
+    project: 'Cogniview · AI Voice Interviews',
+    nodeCoord: { xPct: 81.9, yPct: 25.3 },
+    pathD: 'M 210 122 C 265 118, 300 82, 344 62',
   },
   {
-    id: 'data',
-    title: 'Data Tier',
-    tech: 'MongoDB Atlas & Redis 7',
-    meta: 'ACID Sharded + Cache Layer • Port :6379',
-    latency: '3.8ms',
-    throughput: '14.5k ops/s',
-    status: 'SYNCHRONIZED',
-    icon: FiDatabase,
-    color: '#ff9671',
+    id: 'ship',
+    index: '03',
+    label: 'Ship',
+    title: 'Data, Cloud & Scale',
+    short: 'MongoDB · Docker · AWS',
+    summary: 'Polyglot schemas, containerized CI/CD, and cloud deployments.',
+    tags: ['MongoDB', 'Redis', 'Docker', 'AWS & Azure'],
+    accent: '#059669',
+    glow: 'rgba(5, 150, 105, 0.22)',
+    href: '#domain-ship',
+    icon: FiCloud,
+    project: 'CodeSync · Collab Workspace',
+    nodeCoord: { xPct: 50, yPct: 84.1 },
+    pathD: 'M 210 122 C 228 158, 224 182, 210 206',
   },
 ];
 
-const METRICS_HUD = [
-  { value: '04+', label: 'Years Dev Craft', sub: 'Python, TypeScript, SQL', icon: FiCode },
-  { value: '10+', label: 'Production Apps', sub: 'Full-Stack & Applied AI', icon: FiLayers },
-  { value: '<38ms', label: 'P95 API Latency', sub: 'FastAPI & Next.js Endpoints', icon: FiZap },
-  { value: '99.9%', label: 'Uptime Standard', sub: 'Fault-Tolerant Architectures', icon: FiShield },
+const HERO_METRICS = [
+  { value: '12+', label: 'Systems Shipped' },
+  { value: '14+', label: 'Verified Certs' },
+  { value: '02', label: 'AI Internships' },
 ];
-
-const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_#@%&*+=~/';
 
 const entranceVariants = {
-  hidden: { opacity: 0, y: 32, filter: 'blur(8px)' },
+  hidden: { opacity: 0, y: 18 },
   visible: (i = 0) => ({
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: {
-      duration: 0.85,
-      delay: 0.15 + i * 0.1,
-      ease: [0.22, 1, 0.36, 1],
+      duration: 0.65,
+      delay: 0.05 + i * 0.065,
+      ease: EASE_EDITORIAL,
     },
   }),
 };
 
-const characterRevealVariants = {
-  hidden: { opacity: 0, y: '110%', rotateX: -80, filter: 'blur(10px)' },
+const headlineMaskVariants = {
+  hidden: {
+    y: '115%',
+    opacity: 0,
+    filter: 'blur(6px)',
+  },
   visible: (i = 0) => ({
+    y: '0%',
     opacity: 1,
-    y: 0,
-    rotateX: 0,
     filter: 'blur(0px)',
     transition: {
       duration: 0.8,
-      delay: 0.35 + i * 0.045,
-      ease: [0.22, 1, 0.36, 1],
+      delay: 0.1 + i * 0.1,
+      ease: EASE_EDITORIAL,
     },
   }),
 };
 
-function DigitalCoreCanvas() {
-  const canvasRef = useRef(null);
+/**
+ * Masked editorial name line with subtle GSAP elastic character micro-lift on hover.
+ */
+function KineticNameLine({
+  word,
+  className = '',
+  delayIndex = 0,
+  isLoading = false,
+  reducedMotion = false,
+}) {
+  const letters = useMemo(() => word.split(''), [word]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId = null;
-    let angle = 0;
-    let width = 400;
-    let height = 260;
-    let isInViewport = false;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const drawGyro = () => {
-      const cx = width / 2;
-      const cy = height / 2;
-
-      const rings = [
-        { radius: Math.min(115, width * 0.28), rotSpeed: angle * 1.0, color: '#55abf5', tilt: 0.55 },
-        { radius: Math.min(85, width * 0.21), rotSpeed: -angle * 1.35, color: '#9b8cff', tilt: -0.45 },
-        { radius: Math.min(58, width * 0.14), rotSpeed: angle * 1.8, color: '#43e8b3', tilt: 0.8 },
-      ];
-
-      ctx.clearRect(0, 0, width, height);
-      rings.forEach((ring) => {
-        ctx.save();
-        ctx.translate(cx, cy);
-
-        ctx.beginPath();
-        const steps = 60;
-        for (let i = 0; i <= steps; i++) {
-          const theta = (i / steps) * Math.PI * 2;
-          const x = ring.radius * Math.cos(theta + ring.rotSpeed);
-          const y = ring.radius * Math.sin(theta + ring.rotSpeed) * Math.cos(ring.tilt);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+  const handleCharEnter = useCallback(
+    (e) => {
+      if (reducedMotion || typeof window === 'undefined') return;
+      if (window.matchMedia('(pointer: coarse)').matches) return;
+      gsap.fromTo(
+        e.currentTarget,
+        { y: -7, scale: 1.09 },
+        {
+          y: 0,
+          scale: 1,
+          duration: 0.55,
+          ease: 'elastic.out(1.2, 0.38)',
+          overwrite: 'auto',
         }
-        ctx.strokeStyle = ring.color;
-        ctx.lineWidth = 1.5;
-        ctx.shadowColor = ring.color;
-        ctx.shadowBlur = 12;
-        ctx.stroke();
+      );
+    },
+    [reducedMotion]
+  );
 
-        // Data node traveling on ring
-        const nodeTheta = ring.rotSpeed * 2.2;
-        const nx = ring.radius * Math.cos(nodeTheta);
-        const ny = ring.radius * Math.sin(nodeTheta) * Math.cos(ring.tilt);
-        ctx.beginPath();
-        ctx.arc(nx, ny, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#ffffff';
-        ctx.shadowColor = '#ffffff';
-        ctx.shadowBlur = 8;
-        ctx.fill();
-
-        ctx.restore();
-      });
-
-      // Core pulsing center
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, 14 + Math.sin(angle * 4) * 3, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.shadowColor = '#6366f1';
-      ctx.shadowBlur = 24;
-      ctx.fill();
-      ctx.restore();
-    };
-
-    const renderGyro = () => {
-      animId = null;
-      if (!isInViewport || document.hidden || prefersReducedMotion) return;
-      angle += 0.018;
-      drawGyro();
-      animId = requestAnimationFrame(renderGyro);
-    };
-
-    const syncAnimation = () => {
-      const shouldAnimate = isInViewport && !document.hidden && !prefersReducedMotion;
-      if (shouldAnimate && animId === null) {
-        animId = requestAnimationFrame(renderGyro);
-      } else if (!shouldAnimate && animId !== null) {
-        cancelAnimationFrame(animId);
-        animId = null;
-      }
-
-      if (isInViewport && !document.hidden && prefersReducedMotion) {
-        drawGyro();
-      }
-    };
-
-    const setCanvasSize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = rect.width || 400;
-      height = rect.height || 260;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      syncAnimation();
-    };
-
-    const observer = typeof IntersectionObserver !== 'undefined'
-      ? new IntersectionObserver(([entry]) => {
-          isInViewport = entry.isIntersecting;
-          syncAnimation();
-        })
-      : null;
-
-    setCanvasSize();
-    observer?.observe(canvas);
-    if (!observer) {
-      isInViewport = true;
-      syncAnimation();
-    }
-    window.addEventListener('resize', setCanvasSize);
-    document.addEventListener('visibilitychange', syncAnimation);
-
-    return () => {
-      if (animId !== null) cancelAnimationFrame(animId);
-      observer?.disconnect();
-      window.removeEventListener('resize', setCanvasSize);
-      document.removeEventListener('visibilitychange', syncAnimation);
-    };
-  }, []);
-
-  return <canvas ref={canvasRef} className={styles.gyroCanvas} />;
+  return (
+    <span className={styles.headlineMask} aria-hidden="true">
+      <motion.span
+        className={`${styles.headlineWord} ${className}`}
+        variants={headlineMaskVariants}
+        initial="hidden"
+        animate={isLoading ? 'hidden' : 'visible'}
+        custom={delayIndex}
+      >
+        {letters.map((char, idx) => (
+          <span
+            key={`${word}-${idx}`}
+            className={styles.headlineChar}
+            onMouseEnter={handleCharEnter}
+          >
+            {char}
+          </span>
+        ))}
+      </motion.span>
+    </span>
+  );
 }
 
 export default function CinematicHero({
@@ -329,367 +194,162 @@ export default function CinematicHero({
   heroSectionRef,
 }) {
   const containerRef = useRef(null);
-  const canvasRef = useRef(null);
+  const watermarkRef = useRef(null);
+  const stageRef = useRef(null);
+  const leftColRef = useRef(null);
+  const rightColRef = useRef(null);
   const cardRef = useRef(null);
-  const track1Ref = useRef(null);
-  const track2Ref = useRef(null);
-  const atmosphereRef = useRef(null);
-  const stageGridRef = useRef(null);
-  const ribbonContainerRef = useRef(null);
+  const floatingBadgeRef = useRef(null);
   const footerBarRef = useRef(null);
-  const isInViewportRef = useRef(false);
-  const animationControlsRef = useRef(new Set());
 
-  // Dynamic UI States
-  const [roleText, setRoleText] = useState(ROLES[0]);
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [activeTab, setActiveTab] = useState('topology'); // 'topology' | 'code' | 'core' | 'metrics'
-  const [activeCodeKey, setActiveCodeKey] = useState('python');
-  const [activeNode, setActiveNode] = useState(ARCHITECTURE_NODES[0]);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [liveClock, setLiveClock] = useState('');
-  const [packetBurst, setPacketBurst] = useState(false);
-  const [benchmarkStatus, setBenchmarkStatus] = useState('idle'); // 'idle' | 'running' | 'success'
-  const [terminalLogs, setTerminalLogs] = useState([]);
 
-  // Bind external hero ref
-  const setContainerRef = (el) => {
-    containerRef.current = el;
-    if (heroSectionRef) {
-      if (typeof heroSectionRef === 'function') {
-        heroSectionRef(el);
-      } else {
-        heroSectionRef.current = el;
+  // Left role ticker state
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [rolePaused, setRolePaused] = useState(false);
+
+  // Right architectural stage state (default 01 = Think / Applied AI)
+  const [activeDomainIdx, setActiveDomainIdx] = useState(1);
+  const [stageAutoPlay, setStageAutoPlay] = useState(true);
+  const [isStageHovered, setIsStageHovered] = useState(false);
+
+  const setContainerRef = useCallback(
+    (el) => {
+      containerRef.current = el;
+      if (heroSectionRef) {
+        if (typeof heroSectionRef === 'function') {
+          heroSectionRef(el);
+        } else {
+          heroSectionRef.current = el;
+        }
       }
-    }
-  };
+    },
+    [heroSectionRef]
+  );
 
-  // Viewport intersection observer to pause animations when Hero is off-screen
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const handleVisibilityChange = () => {
-      animationControlsRef.current.forEach((syncAnimation) => syncAnimation());
-    };
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    if (typeof IntersectionObserver === 'undefined') {
-      isInViewportRef.current = true;
-      handleVisibilityChange();
-      return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isInViewportRef.current = entry.isIntersecting;
-        handleVisibilityChange();
-      },
-      { threshold: 0.05 }
-    );
-    observer.observe(el);
-
-    return () => {
-      observer.disconnect();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
+  const scrollToSection = useCallback((selector, block = 'start') => {
+    if (typeof document === 'undefined') return;
+    document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth', block });
   }, []);
 
-  // 1. Live Indian Standard Time (IST) Ticker
+  // Track prefers-reduced-motion dynamically
   useEffect(() => {
-    const updateTime = () => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (e) => setReducedMotion(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  // Live IST clock (Asia/Kolkata)
+  useEffect(() => {
+    const updateClock = () => {
       try {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString('en-US', {
+        const formatted = new Date().toLocaleTimeString('en-US', {
           timeZone: 'Asia/Kolkata',
           hour12: false,
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit',
         });
-        setLiveClock(`${timeStr} IST`);
-      } catch (e) {
-        setLiveClock('00:00:00 IST');
+        setLiveClock(`${formatted} IST`);
+      } catch (err) {
+        setLiveClock('IST');
       }
     };
-    updateTime();
-    const interval = setInterval(updateTime, 1000);
-    return () => clearInterval(interval);
+    updateClock();
+    const timer = setInterval(updateClock, 1000);
+    return () => clearInterval(timer);
   }, []);
 
-  // 2. High-Tech Matrix Scramble Effect for Roles
-  const scrambleTo = useCallback((targetText) => {
-    let iteration = 0;
-    const maxIterations = targetText.length * 2.5;
-
-    const timer = setInterval(() => {
-      setRoleText(() =>
-        targetText
-          .split('')
-          .map((letter, index) => {
-            if (index < iteration / 2.5) {
-              return targetText[index];
-            }
-            if (letter === ' ' || letter === '/' || letter === '&') return letter;
-            return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
-          })
-          .join('')
-      );
-
-      iteration += 1;
-      if (iteration >= maxIterations) {
-        clearInterval(timer);
-        setRoleText(targetText);
-      }
-    }, 28);
+  // Auto-cycle specializations ticker
+  const cycleRole = useCallback(() => {
+    setRoleIndex((prev) => (prev + 1) % SPECIALIZATIONS.length);
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setRoleIndex((prev) => {
-        const nextIdx = (prev + 1) % ROLES.length;
-        scrambleTo(ROLES[nextIdx]);
-        return nextIdx;
-      });
-    }, 4200);
-    return () => clearInterval(interval);
-  }, [scrambleTo]);
+    if (rolePaused || isLoading || reducedMotion) return;
+    const timer = setInterval(cycleRole, 3800);
+    return () => clearInterval(timer);
+  }, [cycleRole, rolePaused, isLoading, reducedMotion]);
 
-  // 3. 3D Card Interactive Perspective Tilt
-  const handleMouseMove = (e) => {
+  // Auto-orbit active architectural domain
+  useEffect(() => {
+    if (!stageAutoPlay || isStageHovered || isLoading || reducedMotion) return;
+    const timer = setInterval(() => {
+      setActiveDomainIdx((prev) => (prev + 1) % DOMAINS.length);
+    }, 3800);
+    return () => clearInterval(timer);
+  }, [stageAutoPlay, isStageHovered, isLoading, reducedMotion]);
+
+  // Hardware-accelerated ambient spotlight (CSS variables only)
+  const handleHeroPointerMove = useCallback((e) => {
+    const hero = containerRef.current;
+    if (
+      !hero ||
+      (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches)
+    ) {
+      return;
+    }
+    const rect = hero.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    hero.style.setProperty('--hero-spot-x', `${x.toFixed(1)}%`);
+    hero.style.setProperty('--hero-spot-y', `${y.toFixed(1)}%`);
+  }, []);
+
+  // Subtle 3D tilt + specular sheen on architectural stage card (CSS variables only)
+  const handleCardPointerMove = useCallback((e) => {
     const card = cardRef.current;
-    if (!card || (typeof window !== 'undefined' && window.matchMedia('(max-width: 992px)').matches)) return;
+    if (
+      !card ||
+      (typeof window !== 'undefined' &&
+        (window.matchMedia('(max-width: 1100px)').matches ||
+          window.matchMedia('(pointer: coarse)').matches))
+    ) {
+      return;
+    }
     const rect = card.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width;
-    const y = (e.clientY - rect.top) / rect.height;
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    card.style.setProperty('--card-rx', `${((0.5 - py) * 4.5).toFixed(2)}deg`);
+    card.style.setProperty('--card-ry', `${((px - 0.5) * 5.2).toFixed(2)}deg`);
+    card.style.setProperty('--card-gx', `${(px * 100).toFixed(1)}%`);
+    card.style.setProperty('--card-gy', `${(py * 100).toFixed(1)}%`);
+  }, []);
 
-    const tiltX = (0.5 - y) * 14;
-    const tiltY = (x - 0.5) * 16;
-
-    card.style.setProperty('--card-tilt-x', `${tiltX}deg`);
-    card.style.setProperty('--card-tilt-y', `${tiltY}deg`);
-    card.style.setProperty('--card-spot-x', `${x * 100}%`);
-    card.style.setProperty('--card-spot-y', `${y * 100}%`);
-  };
-
-  const handleMouseLeave = () => {
+  const handleCardPointerLeave = useCallback(() => {
     const card = cardRef.current;
     if (!card) return;
-    card.style.setProperty('--card-tilt-x', '0deg');
-    card.style.setProperty('--card-tilt-y', '0deg');
-    card.style.setProperty('--card-spot-x', '50%');
-    card.style.setProperty('--card-spot-y', '50%');
-  };
-
-  // 4. Interactive Code Execution Simulator
-  const runCodeBenchmark = () => {
-    if (benchmarkStatus === 'running') return;
-    setBenchmarkStatus('running');
-    setTerminalLogs([
-      '⚡ [SYS.INIT] Initializing Python 3.11 & FastAPI async worker pool...',
-      '🚀 [MODEL_EVAL] Loading evaluation datasets & test rubrics...',
-      '📡 [DISPATCH] Streaming test prompts through RAG pipeline...',
-    ]);
-
-    setTimeout(() => {
-      setTerminalLogs((prev) => [
-        ...prev,
-        '⚡ [CACHE] Redis hit ratio: 99.4% (Latency: 1.8ms)',
-        '🤖 [EVALUATION] Response accuracy: 98.7% | Hallucination: 0.0%',
-        '✔ [RESULT] Status: 200 OK | P95 Latency: 38ms | Instruction-Following: 100% [OPTIMAL]',
-      ]);
-      setBenchmarkStatus('success');
-
-      setTimeout(() => {
-        setBenchmarkStatus('idle');
-      }, 5000);
-    }, 1200);
-  };
-
-  // 5. Trigger Packet Burst in Topology
-  const triggerPacketBurst = () => {
-    setPacketBurst(true);
-    setTimeout(() => setPacketBurst(false), 2400);
-  };
-
-  // 6. Interactive Background Particle Mesh (Canvas)
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId = null;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const onResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    };
-    window.addEventListener('resize', onResize);
-
-    const isMobile = window.innerWidth < 768;
-    const isCoarse = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    const particleCount = isMobile || isCoarse ? 18 : 65;
-    const particles = [];
-
-    let mouseX = -1000;
-    let mouseY = -1000;
-    const animationControls = animationControlsRef.current;
-
-    const onPointerMove = (e) => {
-      if (isCoarse) return; // Skip mouse attraction on touch devices
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    };
-    if (!isCoarse) {
-      window.addEventListener('pointermove', onPointerMove, { passive: true });
-    }
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: (Math.random() - 0.5) * 0.45,
-        radius: Math.random() * 1.6 + 0.8,
-        color:
-          i % 3 === 0
-            ? 'rgba(99, 102, 241, '
-            : i % 3 === 1
-            ? 'rgba(67, 232, 179, '
-            : 'rgba(85, 171, 245, ',
-        baseAlpha: Math.random() * 0.35 + 0.2,
-      });
-    }
-
-    const render = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Update and draw particles
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-
-        // Mouse gravity / magnetic attraction (desktop only)
-        if (!isCoarse) {
-          const dx = mouseX - p.x;
-          const dy = mouseY - p.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 190 && dist > 0) {
-            const force = (190 - dist) / 190;
-            p.x += (dx / dist) * force * 0.9;
-            p.y += (dy / dist) * force * 0.9;
-          }
-        }
-
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
-        if (p.y < 0) p.y = height;
-        if (p.y > height) p.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `${p.color}${p.baseAlpha})`;
-        ctx.fill();
-
-        // Connect nearby particles on desktop only to eliminate O(N^2) overhead on mobile
-        if (!isCoarse && !isMobile) {
-          for (let j = i + 1; j < particles.length; j++) {
-            const p2 = particles[j];
-            const distBetween = Math.hypot(p.x - p2.x, p.y - p2.y);
-            if (distBetween < 115) {
-              const lineAlpha = (1 - distBetween / 115) * 0.15;
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(p2.x, p2.y);
-              ctx.strokeStyle = `rgba(165, 180, 252, ${lineAlpha})`;
-              ctx.lineWidth = 0.8;
-              ctx.stroke();
-            }
-          }
-        }
-      }
-
-      animId = requestAnimationFrame(render);
-    };
-
-    const syncAnimation = () => {
-      if (isInViewportRef.current && !document.hidden && animId === null) {
-        animId = requestAnimationFrame(render);
-      } else if ((!isInViewportRef.current || document.hidden) && animId !== null) {
-        cancelAnimationFrame(animId);
-        animId = null;
-      }
-    };
-
-    animationControls.add(syncAnimation);
-    syncAnimation();
-
-    return () => {
-      animationControls.delete(syncAnimation);
-      if (animId !== null) cancelAnimationFrame(animId);
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('pointermove', onPointerMove);
-    };
+    card.style.setProperty('--card-rx', '0deg');
+    card.style.setProperty('--card-ry', '0deg');
+    card.style.setProperty('--card-gx', '50%');
+    card.style.setProperty('--card-gy', '16%');
   }, []);
 
-  // 7. Kinetic Opposing Typography Ribbons with Scroll Momentum
+  // GSAP ScrollTrigger Exit Choreography into Section 01 / ABOUT ME
   useEffect(() => {
-    let animId = null;
-    let offset1 = 0;
-    let offset2 = 0;
-    let lastScroll = window.scrollY;
-    const animationControls = animationControlsRef.current;
-
-    const loop = () => {
-      const currentScroll = window.scrollY;
-      const scrollDiff = currentScroll - lastScroll;
-      lastScroll = currentScroll;
-
-      offset1 -= 0.65 + scrollDiff * 0.15;
-      offset2 += 0.85 + scrollDiff * 0.2;
-
-      if (track1Ref.current) {
-        track1Ref.current.style.transform = `translateX(${offset1 % 2000}px)`;
-      }
-      if (track2Ref.current) {
-        track2Ref.current.style.transform = `translateX(${offset2 % 2000}px)`;
-      }
-
-      animId = requestAnimationFrame(loop);
-    };
-
-    const syncAnimation = () => {
-      if (isInViewportRef.current && !document.hidden && animId === null) {
-        animId = requestAnimationFrame(loop);
-      } else if ((!isInViewportRef.current || document.hidden) && animId !== null) {
-        cancelAnimationFrame(animId);
-        animId = null;
-      }
-    };
-
-    animationControls.add(syncAnimation);
-    syncAnimation();
-    return () => {
-      animationControls.delete(syncAnimation);
-      if (animId !== null) cancelAnimationFrame(animId);
-    };
-  }, []);
-
-  // 9. Coordinated Cinematic Parallax & Fade Exit into Section 01 / ABOUT ME
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || reducedMotion) return;
     const heroEl = containerRef.current;
     if (!heroEl) return;
 
-    const prefersReducedMotion =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
-
     const ctx = gsap.context(() => {
+      if (watermarkRef.current) {
+        gsap.to(watermarkRef.current, {
+          yPercent: 22,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroEl,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.75,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+
       const exitTl = gsap.timeline({
         scrollTrigger: {
           trigger: heroEl,
@@ -700,263 +360,229 @@ export default function CinematicHero({
         },
       });
 
-      // Atmospheric canvas & glows smoothly dissolve into the light canvas
-      if (atmosphereRef.current) {
-        exitTl.to(atmosphereRef.current, { opacity: 0.12, ease: 'none' }, 0);
+      if (leftColRef.current) {
+        exitTl.to(leftColRef.current, { y: 44, opacity: 0.18, ease: 'none' }, 0);
       }
 
-      // Parallax upward drift with subtle scale & depth for the stage content
-      if (stageGridRef.current) {
+      if (rightColRef.current) {
         exitTl.to(
-          stageGridRef.current,
-          { y: 55, opacity: 0.22, scale: 0.985, ease: 'none' },
+          rightColRef.current,
+          { y: 72, opacity: 0.16, scale: 0.975, ease: 'none' },
           0
         );
       }
 
-      // Kinetic typography ribbons parallax separation
-      if (ribbonContainerRef.current) {
-        exitTl.to(
-          ribbonContainerRef.current,
-          { y: 35, opacity: 0.15, ease: 'none' },
-          0
-        );
+      if (floatingBadgeRef.current) {
+        exitTl.to(floatingBadgeRef.current, { y: -28, opacity: 0, ease: 'none' }, 0);
       }
 
-      // Bottom footer telemetry bar fades smoothly early
       if (footerBarRef.current) {
-        exitTl.to(footerBarRef.current, { y: 20, opacity: 0, ease: 'none' }, 0);
+        exitTl.to(footerBarRef.current, { y: 18, opacity: 0, ease: 'none' }, 0);
       }
     }, heroEl);
 
     return () => ctx.revert();
-  }, []);
+  }, [reducedMotion]);
 
   const animationState = isLoading ? 'hidden' : 'visible';
+  const activeRole = SPECIALIZATIONS[roleIndex] || SPECIALIZATIONS[0];
+  const activeDomain = DOMAINS[activeDomainIdx] || DOMAINS[0];
 
   return (
     <section
       id="home"
       ref={setContainerRef}
       className={styles.cinematicHero}
+      onPointerMove={handleHeroPointerMove}
       aria-label="Developer Portfolio Hero — Pratyush Kumar Pandey"
     >
-      {/* 1. Atmospheric Canvas, Ambient Glow & Noise */}
-      <div ref={atmosphereRef} className={styles.heroAtmosphere} aria-hidden="true">
-        <canvas ref={canvasRef} className={styles.particleCanvas} />
-        <div className={styles.radialAuraIndigo} />
-        <div className={styles.radialAuraCyan} />
-        <div className={styles.filmGrainOverlay} />
-        <div className={styles.viewportVignette} />
+      {/* 1. Atmospheric Backdrop & Architectural Blueprint Layer */}
+      <div className={styles.heroGridBackdrop} aria-hidden="true" />
+      <div ref={watermarkRef} className={styles.heroWatermark} aria-hidden="true">
+        PRATYUSH
       </div>
+      <div className={styles.ambientSpotlight} aria-hidden="true" />
+      <div className={styles.ambientOrbPrimary} aria-hidden="true" />
+      <div className={styles.ambientOrbSecondary} aria-hidden="true" />
+      <div className={styles.ambientOrbRing} aria-hidden="true" />
 
-      {/* 2. Precision Blueprint Coordinate Header Line */}
+      {/* 2. Top Precision Blueprint Coordinate Bar */}
       <motion.div
-        className={styles.blueprintCoordBar}
+        className={styles.topBlueprintBar}
         variants={entranceVariants}
         initial="hidden"
         animate={animationState}
         custom={0}
       >
-        <div className={styles.coordGroupLeft}>
-          <span className={styles.blueprintPlus}>+</span>
-          
-          <span className={styles.coordSep}>/</span>
-          <span className={styles.blueprintParam}>BUILD 2026.11</span>
-        </div>
-        <span className={styles.blueprintRule} />
-        <div className={styles.coordGroupRight}>
-          <span className={styles.radarPulse}>
-            <span className={styles.radarCore} />
-            <span className={styles.radarRing} />
+        <div className={styles.blueprintLeft}>
+          <span className={styles.blueprintPlus} aria-hidden="true">
+            +
           </span>
-          <span>NODE: VIJAYAWADA, IN</span>
-          <span className={styles.coordSep}>/</span>
-          <span className={styles.blueprintParam}>LIVE {liveClock || '--:--:-- IST'}</span>
+          <span className={styles.statusRadar} aria-hidden="true">
+            <span className={styles.radarDot} />
+            <span className={styles.radarPulseRing} />
+          </span>
+          <span className={styles.availabilityTag}>AVAILABLE FOR 2026</span>
+          <span className={styles.blueprintSep} aria-hidden="true">
+            /
+          </span>
+          <span className={styles.blueprintIndex}>00 // PORTFOLIO</span>
+          <span className={`${styles.blueprintSep} ${styles.hideOnMobile}`} aria-hidden="true">
+            /
+          </span>
+          <span className={`${styles.locationNode} ${styles.hideOnMobile}`}>
+            KL UNIVERSITY CSE &apos;26
+          </span>
         </div>
+
+        <div className={styles.blueprintRight}>
+          <span className={`${styles.blueprintCity} ${styles.hideOnMobile}`}>
+            VIJAYAWADA, INDIA
+          </span>
+          <span className={`${styles.blueprintSep} ${styles.hideOnMobile}`} aria-hidden="true">
+            /
+          </span>
+          <span className={styles.liveClockTag}>{liveClock || 'IST'}</span>
+        </div>
+
+        <motion.span
+          className={styles.topBlueprintRule}
+          initial={{ scaleX: 0 }}
+          animate={isLoading ? { scaleX: 0 } : { scaleX: 1 }}
+          transition={{ duration: 0.9, delay: 0.12, ease: EASE_EDITORIAL }}
+          aria-hidden="true"
+        />
       </motion.div>
 
-      {/* 3. Dual Kinetic Typographic Velocity Ribbons (BEHIND ALL CONTENT) */}
-      <div ref={ribbonContainerRef} className={styles.kineticRibbonContainer} aria-hidden="true">
-        <div ref={track1Ref} className={styles.kineticTrackTop}>
-          <span>AI SYSTEMS &bull; LARGE LANGUAGE MODELS &bull; NEXT.JS 14 &bull; PYTHON &bull; RAG PIPELINES &bull; MODEL EVALUATION &bull; FULL-STACK DEVELOPER &bull; NEXT.JS 14 &bull; PYTHON &bull; </span>
-        </div>
-        <div ref={track2Ref} className={styles.kineticTrackBottom}>
-          <span>REACTIVE INTERFACES &bull; DATA PIPELINES &bull; REST APIS &bull; FAULT TOLERANCE &bull; CLOUD DEVOPS &bull; DOCKER CI/CD &bull; REACTIVE INTERFACES &bull; WEBSOCKETS &bull; </span>
-        </div>
-      </div>
-
-      {/* 4. Two-Column Architectural Stage */}
-      <div ref={stageGridRef} className={styles.mainStageGrid}>
-        {/* =========================================================================
-            LEFT COLUMN: Editorial Typography, Matrix Scramble Role, Telemetry, CTAs
-            ========================================================================= */}
-        <div className={styles.leftContentCol}>
-         
-
-          {/* Grand Staggered Master Headline with Interactive Letters */}
-          <div className={styles.headlineBlock}>
-            <motion.div
-              className={styles.headlineIndex}
-              variants={entranceVariants}
-              initial="hidden"
-              animate={animationState}
-              custom={2}
-            >
-              <span>+ [00]</span>
-              <span>ENGINEERING PORTFOLIO</span>
-            </motion.div>
-
-            <motion.h1
-              className={styles.grandHeadline}
-              variants={entranceVariants}
-              initial="hidden"
-              animate={animationState}
-              custom={3}
-            >
-              <span className={styles.firstName}>
-                {'Pratyush'.split('').map((char, cIdx) => (
-                  <motion.span
-                    key={`fn-${cIdx}`}
-                    className={styles.interactiveChar}
-                    variants={characterRevealVariants}
-                    initial="hidden"
-                    animate={animationState}
-                    custom={cIdx}
-                    whileHover={{ y: -6, color: '#c7d2fe', scale: 1.05 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-                  >
-                    {char}
-                  </motion.span>
-                ))}
-              </span>
-              <span className={styles.lastName}>
-                {'Pandey'.split('').map((char, cIdx) => (
-                  <motion.span
-                    key={`ln-${cIdx}`}
-                    className={styles.interactiveChar}
-                    variants={characterRevealVariants}
-                    initial="hidden"
-                    animate={animationState}
-                    custom={cIdx + 8}
-                    whileHover={{ y: -6, scale: 1.05 }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 15 }}
-                  >
-                    {char}
-                  </motion.span>
-                ))}
-              </span>
-            </motion.h1>
-
-            {/* Matrix Decoding Role Badge & Interactive Audio Equalizer */}
-            <motion.div
-              className={styles.scrambleRoleWrapper}
-              variants={entranceVariants}
-              initial="hidden"
-              animate={animationState}
-              custom={4}
-            >
-              <div className={styles.scrambleTerminalTag}>
-                <span className={styles.scramblePrompt}>&gt;</span>
-                <span className={styles.scrambleRole}>{roleText}</span>
-                <span className={styles.cursorBlink}>_</span>
-              </div>
-              <span className={styles.roleCycleStatus} aria-label={`Role ${roleIndex + 1} of ${ROLES.length}`}>
-                <span className={styles.roleCycleLabel}>PROFILE SIGNAL</span>
-                <span className={styles.roleCycleTrack}>
-                  <span style={{ width: `${((roleIndex + 1) / ROLES.length) * 100}%` }} />
-                </span>
-                <span className={styles.roleCycleCount}>0{roleIndex + 1}/0{ROLES.length}</span>
-              </span>
-
-              {/* Dynamic Soundwave Equalizer */}
-              <div className={styles.audioFrequencyMeter} aria-hidden="true">
-                {[40, 75, 55, 90, 60, 85, 45, 95, 70, 50, 80, 65].map((h, i) => (
-                  <span
-                    key={i}
-                    className={styles.eqBar}
-                    style={{
-                      '--eq-height': `${h}%`,
-                      animationDelay: `${i * 0.08}s`,
-                    }}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Editorial Philosophy Narrative */}
-          <motion.p
-            className={styles.editorialNarrative}
-            variants={entranceVariants}
-            initial="hidden"
-            animate={animationState}
-            custom={5}
-          >
-            Specializing in AI model evaluation, data preparation, scalable RAG pipelines,
-            and production-grade full-stack architectures from foundational database schemas
-            to fluid reactive interfaces with <strong>Python, Next.js, React, Node.js, SQL, and LLMs</strong>.
-          </motion.p>
+      {/* 3. Main Asymmetric Two-Column Stage */}
+      <div ref={stageRef} className={styles.heroStageGrid}>
+        {/* =========================================================
+            LEFT COLUMN: Minimal Editorial Command
+            ========================================================= */}
+        <div ref={leftColRef} className={styles.leftCol}>
+          {/* Signature Eyebrow with Pulsing Coral Spark */}
           <motion.div
-            className={styles.heroSignalLine}
+            className={styles.heroEyebrow}
             variants={entranceVariants}
             initial="hidden"
             animate={animationState}
-            custom={5.5}
+            custom={1}
           >
-            <span className={styles.signalLine} />
-            <span>Turning complex systems into clear, useful products</span>
+            <span className={styles.eyebrowDot} aria-hidden="true" />
+            <span className={styles.eyebrowText}>
+              00 / AI ENGINEER &amp; FULL-STACK DEVELOPER
+            </span>
+            <motion.span
+              className={styles.eyebrowRule}
+              initial={{ scaleX: 0 }}
+              animate={isLoading ? { scaleX: 0 } : { scaleX: 1 }}
+              transition={{ duration: 0.75, delay: 0.2, ease: EASE_EDITORIAL }}
+              aria-hidden="true"
+            />
           </motion.div>
 
-          {/* Live Telemetry Metrics HUD Strip */}
-          <motion.div
-            className={styles.telemetryHUDGrid}
+          {/* Monumental Kinetic Display Headline */}
+          <h1 className={styles.heroHeadline} aria-label="Pratyush Kumar Pandey">
+            <KineticNameLine
+              word="Pratyush"
+              className={styles.firstName}
+              delayIndex={0}
+              isLoading={isLoading}
+              reducedMotion={reducedMotion}
+            />
+            <KineticNameLine
+              word="Pandey"
+              className={styles.lastName}
+              delayIndex={1}
+              isLoading={isLoading}
+              reducedMotion={reducedMotion}
+            />
+          </h1>
+
+          {/* Minimal Kinetic Vertical Masked Role Ticker */}
+          <motion.button
+            type="button"
+            className={styles.roleTickerBtn}
             variants={entranceVariants}
             initial="hidden"
             animate={animationState}
-            custom={6}
+            custom={2}
+            onClick={cycleRole}
+            onMouseEnter={() => setRolePaused(true)}
+            onMouseLeave={() => setRolePaused(false)}
+            aria-label={`Current specialization: ${activeRole.label}. Click to cycle specializations.`}
+            title="Click to cycle engineering specializations"
           >
-            {METRICS_HUD.map((m) => {
-              const Icon = m.icon;
-              return (
-                <motion.div
-                  key={m.label}
-                  className={styles.telemetryCard}
-                  whileHover={{ y: -5, scale: 1.04 }}
-                  transition={{ type: 'spring', stiffness: 350, damping: 20 }}
+            <span className={styles.rolePrefix} aria-hidden="true">
+              //
+            </span>
+            <div className={styles.roleMaskWindow}>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={roleIndex}
+                  className={styles.roleAnimatedRow}
+                  initial={
+                    reducedMotion
+                      ? { opacity: 0 }
+                      : { y: 16, opacity: 0, filter: 'blur(4px)' }
+                  }
+                  animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+                  exit={
+                    reducedMotion
+                      ? { opacity: 0 }
+                      : { y: -16, opacity: 0, filter: 'blur(4px)' }
+                  }
+                  transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
                 >
-                  <div className={styles.telemetryTop}>
-                    <span className={styles.telemetryVal}>{m.value}</span>
-                    <span className={styles.telemetryIcon}>
-                      <Icon />
-                    </span>
-                  </div>
-                  <span className={styles.telemetryLabel}>{m.label}</span>
-                  <span className={styles.telemetrySub}>{m.sub}</span>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+                  <span className={styles.roleActiveLabel}>{activeRole.label}</span>
+                  <span className={styles.roleStackTag}>{activeRole.tag}</span>
+                </motion.span>
+              </AnimatePresence>
+            </div>
+            <FiChevronRight className={styles.roleCycleArrow} aria-hidden="true" />
+            <span
+              key={`prog-${roleIndex}`}
+              className={`${styles.roleProgressBar} ${
+                rolePaused || reducedMotion ? styles.roleProgressPaused : ''
+              }`}
+              aria-hidden="true"
+            />
+          </motion.button>
 
-          {/* Magnetic Action Controls */}
-          <motion.div
-            className={styles.actionControlsGroup}
+          {/* Concise Editorial Narrative */}
+          <motion.p
+            className={styles.heroNarrative}
             variants={entranceVariants}
             initial="hidden"
             animate={animationState}
-            custom={7}
+            custom={3}
+          >
+            Designing and shipping production{' '}
+            <strong>AI applications</strong>, grounded{' '}
+            <strong>RAG agent workflows</strong>, and resilient{' '}
+            <strong>full-stack platforms</strong>—bridging Python, Next.js,
+            TypeScript, and Java Spring Boot from clean schemas to fluid UI.
+          </motion.p>
+
+          {/* Magnetic Action Row (2 pills + 1 clean minimal link) */}
+          <motion.div
+            className={styles.actionRow}
+            variants={entranceVariants}
+            initial="hidden"
+            animate={animationState}
+            custom={4}
           >
             <Magnetic>
               <a
                 href="#work"
                 onClick={(e) => {
                   e.preventDefault();
-                  document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+                  scrollToSection('#work');
                 }}
-                className={styles.primaryPillCTA}
+                className={styles.primaryPill}
               >
                 <span>Explore Selected Work</span>
-                <FiArrowUpRight className={styles.ctaArrow} aria-hidden="true" />
+                <FiArrowUpRight className={styles.btnArrow} aria-hidden="true" />
               </a>
             </Magnetic>
 
@@ -965,440 +591,424 @@ export default function CinematicHero({
                 href="#contact"
                 onClick={(e) => {
                   e.preventDefault();
-                  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                  scrollToSection('#contact');
                 }}
-                className={styles.secondaryPillCTA}
+                className={styles.secondaryPill}
               >
-                <span>Initialize Conversation</span>
-                <span className={styles.ctaDot} />
+                <span className={styles.btnLiveDot} aria-hidden="true" />
+                <span>Get in Touch</span>
               </a>
             </Magnetic>
 
-            <Magnetic>
-              <a
-                href={profile.resume || 'https://dev.pratyushpandey.me/presume.pdf'}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.tertiaryPillCTA}
-                aria-label="Download Technical Résumé"
-              >
-                <FiDownload aria-hidden="true" />
-                <span>Résumé</span>
-              </a>
-            </Magnetic>
+            <a
+              href={profile.resume || '/presume.pdf'}
+              target="_blank"
+              rel="noreferrer"
+              className={styles.resumeLink}
+              aria-label="Open Technical Résumé PDF"
+            >
+              <FiDownload aria-hidden="true" />
+              <span>View Résumé</span>
+            </a>
+          </motion.div>
+
+          {/* Minimal Portfolio-Synced Craft Index */}
+          <motion.div
+            className={styles.domainIndexRow}
+            variants={entranceVariants}
+            initial="hidden"
+            animate={animationState}
+            custom={5}
+            aria-label="Core capability domains"
+          >
+            {DOMAINS.map((domain, idx) => {
+              const isSelected = activeDomainIdx === idx;
+              return (
+                <a
+                  key={domain.id}
+                  href={domain.href}
+                  style={{ '--item-accent': domain.accent }}
+                  className={`${styles.domainIndexItem} ${
+                    isSelected ? styles.domainIndexItemActive : ''
+                  }`}
+                  onMouseEnter={() => {
+                    setActiveDomainIdx(idx);
+                    setIsStageHovered(true);
+                  }}
+                  onMouseLeave={() => setIsStageHovered(false)}
+                  onFocus={() => setActiveDomainIdx(idx)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(domain.href);
+                  }}
+                >
+                  <span className={styles.domainIndexNum}>{domain.index}</span>
+                  <span className={styles.domainIndexLabel}>{domain.label}</span>
+                  <span className={styles.domainIndexBar} aria-hidden="true" />
+                </a>
+              );
+            })}
           </motion.div>
         </div>
 
-        {/* =========================================================================
-            RIGHT COLUMN: Interactive Architecture Cockpit & Live System Console
-            (100% IMAGE-FREE • PURE VECTOR, CODE & MOTION ENGINE)
-            ========================================================================= */}
+        {/* =========================================================
+            RIGHT COLUMN: Sculptural Architectural Systems Stage
+            ========================================================= */}
         <motion.div
-          className={styles.rightCockpitCol}
+          ref={rightColRef}
+          className={styles.rightCol}
           variants={entranceVariants}
           initial="hidden"
           animate={animationState}
-          custom={4}
+          custom={3}
         >
           <div
+            className={styles.stageAuraGlow}
+            style={{ '--active-glow': activeDomain.glow }}
+            aria-hidden="true"
+          />
+
+          <div
             ref={cardRef}
-            className={styles.cockpitCard}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={handleMouseLeave}
+            className={styles.architectStage}
+            style={{
+              '--active-accent': activeDomain.accent,
+              '--active-glow': activeDomain.glow,
+            }}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
+            onMouseEnter={() => setIsStageHovered(true)}
+            onMouseLeave={() => setIsStageHovered(false)}
           >
-            {/* Dynamic Glass Specular Light Flare */}
-            <div className={styles.cockpitGlare} aria-hidden="true" />
-            <div className={styles.cockpitAuraBackdrop} aria-hidden="true" />
+            {/* Dynamic Top Accent Hairline & Specular Sheen */}
+            <span className={styles.stageAccentLine} aria-hidden="true" />
+            <div className={styles.cardSpecularSheen} aria-hidden="true" />
 
-            {/* Corner Precision Crosshairs */}
-            <span className={styles.crossTL}>+</span>
-            <span className={styles.crossTR}>+</span>
-            <span className={styles.crossBL}>+</span>
-            <span className={styles.crossBR}>+</span>
+            {/* Signature Architectural Corner Brackets */}
+            <span className={styles.cornerTL} aria-hidden="true" />
+            <span className={styles.cornerTR} aria-hidden="true" />
+            <span className={styles.cornerBL} aria-hidden="true" />
+            <span className={styles.cornerBR} aria-hidden="true" />
 
-            {/* Cockpit Terminal Header */}
-            <div className={styles.cockpitHeader}>
-              <div className={styles.cockpitStatus}>
-                <span className={styles.statusLiveOrb} />
-                <span className={styles.cockpitTitle}>SYS.COCKPIT // LIVE RUNTIME</span>
-                <span className={styles.cockpitLatency}>&lt;38ms P95</span>
+            {/* Stage Top Header */}
+            <div className={styles.stageHeader}>
+              <div className={styles.stageIdentity}>
+                <span className={styles.stageDot} aria-hidden="true" />
+                <span className={styles.stageTitle}>SYSTEMS // ARCHITECTURE</span>
               </div>
 
-              {/* View Selector Tabs */}
-              <div className={styles.cockpitTabs}>
+              <div className={styles.stageControls}>
                 <button
                   type="button"
-                  className={`${styles.cockpitTabBtn} ${activeTab === 'topology' ? styles.tabActive : ''}`}
-                  onClick={() => setActiveTab('topology')}
+                  onClick={() => setStageAutoPlay((prev) => !prev)}
+                  className={styles.orbitToggleBtn}
+                  aria-label={
+                    stageAutoPlay
+                      ? 'Pause architectural orbit'
+                      : 'Resume architectural orbit'
+                  }
+                  title={stageAutoPlay ? 'Pause orbit' : 'Play orbit'}
                 >
-                  <FiLayers className={styles.tabIcon} />
-                  <span>Architecture</span>
+                  {stageAutoPlay ? (
+                    <FiPause aria-hidden="true" />
+                  ) : (
+                    <FiPlay aria-hidden="true" />
+                  )}
+                  <span>{stageAutoPlay ? 'LIVE' : 'PAUSED'}</span>
                 </button>
-                <button
-                  type="button"
-                  className={`${styles.cockpitTabBtn} ${activeTab === 'code' ? styles.tabActive : ''}`}
-                  onClick={() => setActiveTab('code')}
-                >
-                  <FiCode className={styles.tabIcon} />
-                  <span>Code Runtime</span>
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.cockpitTabBtn} ${activeTab === 'core' ? styles.tabActive : ''}`}
-                  onClick={() => setActiveTab('core')}
-                >
-                  <FiCpu className={styles.tabIcon} />
-                  <span>Digital Core</span>
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.cockpitTabBtn} ${activeTab === 'metrics' ? styles.tabActive : ''}`}
-                  onClick={() => setActiveTab('metrics')}
-                >
-                  <FiTrendingUp className={styles.tabIcon} />
-                  <span>Telemetry</span>
-                </button>
+                <span className={styles.stageCountPill}>
+                  {activeDomain.index} / 03
+                </span>
               </div>
             </div>
 
-            {/* Cockpit Interactive Viewport */}
-            <div className={styles.cockpitViewport}>
+            {/* Interactive Orbital & Signal SVG Canvas */}
+            <div className={styles.orbitalCanvas}>
+              <svg
+                className={styles.orbitalSvg}
+                viewBox="0 0 420 245"
+                fill="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <filter
+                    id="heroSparkGlow"
+                    x="-60%"
+                    y="-60%"
+                    width="220%"
+                    height="220%"
+                  >
+                    <feGaussianBlur stdDeviation="3.2" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                {/* Subtle Blueprint Crosshair */}
+                <line
+                  x1="210"
+                  y1="14"
+                  x2="210"
+                  y2="232"
+                  stroke="rgba(79, 70, 229, 0.09)"
+                  strokeDasharray="3 5"
+                />
+                <line
+                  x1="24"
+                  y1="122"
+                  x2="396"
+                  y2="122"
+                  stroke="rgba(79, 70, 229, 0.09)"
+                  strokeDasharray="3 5"
+                />
+
+                {/* Counter-Rotating Dashed Orbital Rings */}
+                <g className={styles.orbitRingOuter}>
+                  <circle
+                    cx="210"
+                    cy="122"
+                    r="96"
+                    stroke="rgba(79, 70, 229, 0.13)"
+                    strokeWidth="1"
+                    strokeDasharray="5 6"
+                  />
+                </g>
+                <g className={styles.orbitRingInner}>
+                  <circle
+                    cx="210"
+                    cy="122"
+                    r="56"
+                    stroke="rgba(2, 132, 199, 0.16)"
+                    strokeWidth="1"
+                    strokeDasharray="3 5"
+                  />
+                </g>
+
+                {/* Signal Paths + Traveling Spark on Active Path */}
+                {DOMAINS.map((domain, idx) => {
+                  const isActive = activeDomainIdx === idx;
+                  return (
+                    <g key={domain.id}>
+                      {/* Base Subtle Guide Path */}
+                      <motion.path
+                        d={domain.pathD}
+                        stroke="rgba(100, 116, 139, 0.22)"
+                        strokeWidth="1.25"
+                        strokeDasharray="4 4"
+                        strokeLinecap="round"
+                        initial={{ pathLength: 0, opacity: 0 }}
+                        animate={
+                          isLoading
+                            ? { pathLength: 0, opacity: 0 }
+                            : { pathLength: 1, opacity: 1 }
+                        }
+                        transition={{
+                          duration: 0.9,
+                          delay: 0.25 + idx * 0.1,
+                          ease: EASE_EDITORIAL,
+                        }}
+                      />
+
+                      {/* Active Highlighted Path + Animated Traveling Signal Spark */}
+                      {isActive && (
+                        <>
+                          <motion.path
+                            d={domain.pathD}
+                            stroke={domain.accent}
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                            initial={{ pathLength: 0, opacity: 0.35 }}
+                            animate={{ pathLength: 1, opacity: 1 }}
+                            transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+                          />
+                          {!reducedMotion && (
+                            <circle
+                              key={`spark-${domain.id}`}
+                              r="4"
+                              fill={domain.accent}
+                              filter="url(#heroSparkGlow)"
+                            >
+                              <animateMotion
+                                dur="2.2s"
+                                repeatCount="indefinite"
+                                path={domain.pathD}
+                              />
+                            </circle>
+                          )}
+                        </>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+
+              {/* Central PK Core Hub */}
+              <div className={styles.coreHub} aria-hidden="true">
+                <span className={styles.corePulseRing} />
+                <span className={styles.coreMonogram}>PK</span>
+              </div>
+
+              {/* Interactive Domain Nodes */}
+              {DOMAINS.map((domain, idx) => {
+                const Icon = domain.icon;
+                const isActive = activeDomainIdx === idx;
+                return (
+                  <button
+                    key={domain.id}
+                    type="button"
+                    className={`${styles.orbitalNode} ${
+                      isActive ? styles.orbitalNodeActive : ''
+                    }`}
+                    style={{
+                      left: `${domain.nodeCoord.xPct}%`,
+                      top: `${domain.nodeCoord.yPct}%`,
+                      '--node-accent': domain.accent,
+                      '--node-glow': domain.glow,
+                    }}
+                    onClick={() => {
+                      setActiveDomainIdx(idx);
+                      setStageAutoPlay(false);
+                    }}
+                    onMouseEnter={() => setActiveDomainIdx(idx)}
+                    aria-pressed={isActive}
+                    aria-label={`${domain.index} ${domain.label}: ${domain.title}`}
+                  >
+                    <span className={styles.nodeIconWrap} aria-hidden="true">
+                      <Icon />
+                    </span>
+                    <span className={styles.nodeMeta}>
+                      <span className={styles.nodeIdx}>{domain.index}</span>
+                      <span className={styles.nodeName}>{domain.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Domain Readout (Crossfade Slide) */}
+            <div className={styles.stageReadout}>
               <AnimatePresence mode="wait">
-                {activeTab === 'topology' && (
-                  /* ========================================================
-                     VIEW 1: Interactive System Architecture Topology Graph
-                     ======================================================== */
-                  <motion.div
-                    key="view-topology"
-                    className={styles.topologyWrapper}
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className={styles.topologySubHeader}>
-                      <span>END-TO-END DISTRIBUTED PIPELINE</span>
-                      <button
-                        type="button"
-                        className={styles.packetBurstBtn}
-                        onClick={triggerPacketBurst}
-                        aria-label="Trigger Data Packet Surge"
-                      >
-                        <FiZap />
-                        <span>Inject Load Packet</span>
-                      </button>
-                    </div>
+                <motion.div
+                  key={activeDomain.id}
+                  initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
+                  className={styles.readoutInner}
+                >
+                  <div className={styles.readoutTop}>
+                    <span className={styles.readoutKicker}>
+                      {activeDomain.index} // {activeDomain.title}
+                    </span>
+                    <a
+                      href="#work"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToSection('#work');
+                      }}
+                      className={styles.readoutProjectLink}
+                    >
+                      <span>{activeDomain.project}</span>
+                      <FiArrowUpRight aria-hidden="true" />
+                    </a>
+                  </div>
 
-                    {/* Interactive Node Cards */}
-                    <div className={styles.topologyNodeGrid}>
-                      {ARCHITECTURE_NODES.map((node) => {
-                        const Icon = node.icon;
-                        const isSelected = activeNode.id === node.id;
-                        return (
-                          <div
-                            key={node.id}
-                            className={`${styles.topologyNodeCard} ${isSelected ? styles.nodeCardSelected : ''}`}
-                            onClick={() => setActiveNode(node)}
-                            style={{ '--node-accent': node.color }}
-                          >
-                            <div className={styles.nodeCardHeader}>
-                              <span className={styles.nodeIcon}>
-                                <Icon />
-                              </span>
-                              <span className={styles.nodeLatencyBadge}>{node.latency}</span>
-                            </div>
-                            <strong className={styles.nodeTitle}>{node.title}</strong>
-                            <span className={styles.nodeTech}>{node.tech}</span>
-                            <span className={styles.nodeMeta}>{node.meta}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
+                  <p className={styles.readoutSummary}>{activeDomain.summary}</p>
 
-                    {/* Animated Data Bus Connector Graphic */}
-                    <div className={styles.busConnector}>
-                      <span className={styles.busLine} />
-                      <span className={`${styles.busTravelingPacket} ${packetBurst ? styles.busBurstActive : ''}`} />
-                      <div className={styles.busLabels}>
-                        <span>01 CLIENT</span>
-                        <span>02 GATEWAY</span>
-                        <span>03 AI SWARM</span>
-                        <span>04 STORAGE</span>
-                      </div>
-                    </div>
-
-                    {/* Selected Node Inspector Detail Banner */}
-                    <div className={styles.nodeInspectorBanner} style={{ '--inspector-accent': activeNode.color }}>
-                      <div className={styles.inspectorLeft}>
-                        <span className={styles.inspectorStatusDot} />
-                        <div>
-                          <strong>{activeNode.title} &bull; {activeNode.tech}</strong>
-                          <p>{activeNode.meta} &bull; Throughput: {activeNode.throughput}</p>
-                        </div>
-                      </div>
-                      <span className={styles.inspectorLatencyTag}>{activeNode.latency} P95</span>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activeTab === 'code' && (
-                  /* ========================================================
-                     VIEW 2: Interactive Code Benchmark & Execution Runtime
-                     ======================================================== */
-                  <motion.div
-                    key="view-code"
-                    className={styles.codeViewWrapper}
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    {/* File Selector Ribbon */}
-                    <div className={styles.codeFileRibbon}>
-                      {Object.keys(CODE_SNIPPETS).map((key) => {
-                        const file = CODE_SNIPPETS[key];
-                        const isSelected = activeCodeKey === key;
-                        return (
-                          <button
-                            key={key}
-                            type="button"
-                            className={`${styles.fileTab} ${isSelected ? styles.fileTabActive : ''}`}
-                            onClick={() => setActiveCodeKey(key)}
-                          >
-                            <span className={styles.fileDot} />
-                            <span>{file.filename}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Syntax Highlighted Code Viewer */}
-                    <div className={styles.codeContainer}>
-                      <pre className={styles.codePre}>
-                        <code>{(CODE_SNIPPETS[activeCodeKey] || CODE_SNIPPETS.python).code}</code>
-                      </pre>
-                    </div>
-
-                    {/* Terminal Execution Trigger & Log Display */}
-                    <div className={styles.codeFooterBar}>
-                      <button
-                        type="button"
-                        className={`${styles.runBenchmarkBtn} ${benchmarkStatus === 'success' ? styles.btnSuccess : ''}`}
-                        onClick={runCodeBenchmark}
-                        disabled={benchmarkStatus === 'running'}
-                      >
-                        {benchmarkStatus === 'running' ? (
-                          <>
-                            <FiRefreshCw className={styles.spinIcon} />
-                            <span>Dispatching Load Test...</span>
-                          </>
-                        ) : benchmarkStatus === 'success' ? (
-                          <>
-                            <FiCheckCircle />
-                            <span>38ms Verified (100% OK)</span>
-                          </>
-                        ) : (
-                          <>
-                            <FiPlay />
-                            <span>Execute Benchmark</span>
-                          </>
-                        )}
-                      </button>
-
-                      <span className={styles.codeDescTag}>
-                        {(CODE_SNIPPETS[activeCodeKey] || CODE_SNIPPETS.python).desc}
+                  <div className={styles.readoutTags}>
+                    {activeDomain.tags.map((tag) => (
+                      <span key={tag} className={styles.readoutTag}>
+                        {tag}
                       </span>
-                    </div>
-
-                    {/* Live Output Log Dropdown when executed */}
-                    {terminalLogs.length > 0 && (
-                      <div className={styles.liveStdoutConsole}>
-                        {terminalLogs.map((log, idx) => (
-                          <div key={idx} className={styles.stdoutLine}>
-                            {log}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-
-                {activeTab === 'core' && (
-                  /* ========================================================
-                     VIEW 3: Kinetic 3D Gyroscope Digital Core (Canvas)
-                     ======================================================== */
-                  <motion.div
-                    key="view-core"
-                    className={styles.coreViewWrapper}
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className={styles.coreHeader}>
-                      <span>KINETIC COMPUTATION MATRIX // 60 FPS</span>
-                      <span>ORBITAL DATA CORE</span>
-                    </div>
-
-                    <div className={styles.gyroCanvasWrap}>
-                      <DigitalCoreCanvas />
-                    </div>
-
-                    <div className={styles.coreFooterSpecs}>
-                      <div className={styles.coreSpecItem}>
-                        <span>THREAD POOL</span>
-                        <strong>16 CORES ACTIVE</strong>
-                      </div>
-                      <div className={styles.coreSpecItem}>
-                        <span>EVENT LOOP</span>
-                        <strong>0.4ms LAG</strong>
-                      </div>
-                      <div className={styles.coreSpecItem}>
-                        <span>INTEGRITY</span>
-                        <strong>100% SYNCHRONIZED</strong>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-
-                {activeTab === 'metrics' && (
-                  /* ========================================================
-                     VIEW 4: Real-Time Cluster Telemetry Gauges
-                     ======================================================== */
-                  <motion.div
-                    key="view-metrics"
-                    className={styles.metricsViewWrapper}
-                    initial={{ opacity: 0, scale: 0.97 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className={styles.metricsHeader}>
-                      <span>CLUSTER HEALTH MONITOR</span>
-                      <span className={styles.liveTag}>LIVE TELEMETRY</span>
-                    </div>
-
-                    <div className={styles.metricsDetailGrid}>
-                      <div className={styles.metricGaugeCard}>
-                        <div className={styles.gaugeHeader}>
-                          <span className={styles.gaugeLabel}>Redis Cache Hit Rate</span>
-                          <span className={styles.gaugePulse}>● 1.8ms</span>
-                        </div>
-                        <strong className={styles.gaugeVal}>99.4%</strong>
-                        <div className={styles.gaugeBar}><span style={{ width: '99.4%' }} /></div>
-                      </div>
-                      <div className={styles.metricGaugeCard}>
-                        <div className={styles.gaugeHeader}>
-                          <span className={styles.gaugeLabel}>Python / FastAPI Heap</span>
-                          <span className={styles.gaugePulse}>● NORMAL</span>
-                        </div>
-                        <strong className={styles.gaugeVal}>28.4%</strong>
-                        <div className={styles.gaugeBar}><span style={{ width: '28.4%' }} /></div>
-                      </div>
-                      <div className={styles.metricGaugeCard}>
-                        <div className={styles.gaugeHeader}>
-                          <span className={styles.gaugeLabel}>HTTP/2 P95 Latency</span>
-                          <span className={styles.gaugePulse}>● OPTIMAL</span>
-                        </div>
-                        <strong className={styles.gaugeVal}>38ms</strong>
-                        <div className={styles.gaugeBar}><span style={{ width: '85%' }} /></div>
-                      </div>
-                      <div className={styles.metricGaugeCard}>
-                        <div className={styles.gaugeHeader}>
-                          <span className={styles.gaugeLabel}>Service Availability</span>
-                          <span className={styles.gaugePulse}>● 4 AZs</span>
-                        </div>
-                        <strong className={styles.gaugeVal}>99.98%</strong>
-                        <div className={styles.gaugeBar}><span style={{ width: '99.98%' }} /></div>
-                      </div>
-                    </div>
-
-                    <div className={styles.clusterLiveLogs}>
-                      <span>&bull; [AUTOSCALER] 4 pods active across availability zones (Python &amp; Node)</span>
-                      <span>&bull; [SECURITY] TLS 1.3 mutual handshake verified (Port :8000 &amp; :3000)</span>
-                      <span>&bull; [AI_EVAL] RAG pipeline evaluation latency &lt;38ms (Model Evaluation Active)</span>
-                    </div>
-                  </motion.div>
-                )}
+                    ))}
+                  </div>
+                </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Cockpit Footer Status Coordinates */}
-            <div className={styles.cockpitFooter}>
-              <div className={styles.cockpitFooterLeft}>
-                <span className={styles.footDot} />
-                <span>ENVIRONMENT: PRODUCTION // MULTI-CLOUD</span>
-              </div>
-              <div className={styles.cockpitFooterRight}>
-                <span>SECURED HTTP/2 &bull; TLS 1.3</span>
-              </div>
+            {/* Minimal Proof Metrics Strip */}
+            <div className={styles.stageFooter}>
+              {HERO_METRICS.map((metric) => (
+                <div key={metric.label} className={styles.metricItem}>
+                  <strong className={styles.metricValue}>{metric.value}</strong>
+                  <span className={styles.metricLabel}>{metric.label}</span>
+                </div>
+              ))}
             </div>
+          </div>
+
+          {/* Subtle Floating Depth Micro-Badge */}
+          <div ref={floatingBadgeRef} className={styles.floatingBeacon} aria-hidden="true">
+            <span className={styles.beaconDot} />
+            <span className={styles.beaconText}>CALIBO · ETHARA AI</span>
           </div>
         </motion.div>
       </div>
 
-      {/* 5. Bottom Architectural Navigation & Telemetry Bar */}
+      {/* 4. Bottom Navigation & Scroll Cue Rail */}
       <motion.div
         ref={footerBarRef}
         className={styles.heroFooterBar}
-        aria-label="Hero status and navigation"
+        aria-label="Hero navigation and social links"
         variants={entranceVariants}
         initial="hidden"
         animate={animationState}
-        custom={8}
+        custom={6}
       >
-        <div className={styles.footerLeft}>
-          <div className={styles.footerClockWrap}>
-            <span className={styles.clockPulseDot} />
-            <span className={styles.footerLocation}>Vijayawada, India</span>
-            <span className={styles.footerDivider}>&bull;</span>
-            <span className={styles.footerTime}>{liveClock}</span>
-          </div>
+        <div className={styles.footerBarLeft}>
+          <span className={styles.footerCraftTag}>
+            APPLIED AI · FULL-STACK SYSTEMS
+          </span>
         </div>
 
-        {/* Center Animated Scroll Cue */}
-        <div className={styles.footerCenter}>
-          <a
-            href="#about"
-            onClick={(e) => {
-              e.preventDefault();
-              document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className={styles.scrollIndicatorLink}
-            aria-label="Scroll to explore About section"
-          >
-            <span className={styles.scrollText}>SCROLL TO INITIALIZE ARCHITECTURE</span>
-            <motion.span
-              className={styles.scrollArrow}
-              animate={{ y: [0, 4, 0] }}
-              transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-            >
-              <FiArrowDown aria-hidden="true" />
-            </motion.span>
-          </a>
-        </div>
+        <a
+          href="#about"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToSection('#about');
+          }}
+          className={styles.scrollLink}
+          aria-label="Scroll to Section 01 About"
+        >
+          <span className={styles.scrollCapsule} aria-hidden="true">
+            <span className={styles.scrollCapsuleDot} />
+          </span>
+          <span className={styles.scrollText}>SCROLL TO ABOUT</span>
+          <FiArrowDown className={styles.scrollArrowIcon} aria-hidden="true" />
+        </a>
 
-        {/* Right Quick Social Badges */}
-        <div className={styles.footerRight}>
+        <div className={styles.footerBarRight}>
           <a
             href={profile.github || 'https://github.com/its-pratyushpandey'}
             target="_blank"
             rel="noreferrer"
-            className={styles.socialQuickLink}
+            className={styles.socialIconBtn}
             aria-label="GitHub Profile"
+            title="GitHub"
           >
             <FiGithub aria-hidden="true" />
-            <span>GitHub</span>
           </a>
           <a
             href={profile.linkedin || 'https://www.linkedin.com/in/pratyush-pandey1/'}
             target="_blank"
             rel="noreferrer"
-            className={styles.socialQuickLink}
+            className={styles.socialIconBtn}
             aria-label="LinkedIn Profile"
+            title="LinkedIn"
           >
             <FiLinkedin aria-hidden="true" />
-            <span>LinkedIn</span>
+          </a>
+          <a
+            href={profile.leetcode || 'https://leetcode.com/u/mNJTujizno3/'}
+            target="_blank"
+            rel="noreferrer"
+            className={styles.socialIconBtn}
+            aria-label="LeetCode Profile"
+            title="LeetCode"
+          >
+            <FiCode aria-hidden="true" />
           </a>
         </div>
       </motion.div>

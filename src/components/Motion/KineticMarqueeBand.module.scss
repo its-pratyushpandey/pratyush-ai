@@ -1,0 +1,114 @@
+.band {
+  position: relative;
+  width: 100%;
+  padding: clamp(44px, 6.5vw, 88px) 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vw, 18px);
+  border-top: 1px solid rgba(30, 41, 89, 0.08);
+  border-bottom: 1px solid rgba(30, 41, 89, 0.08);
+  user-select: none;
+}
+
+.rowWrap {
+  width: 100%;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.left {
+  animation: marqueeLeft var(--marquee-speed, 30s) linear infinite;
+}
+
+.right {
+  animation: marqueeRight var(--marquee-speed, 34s) linear infinite;
+}
+
+.paused .track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeLeft {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marqueeRight {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.word {
+  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-size: clamp(38px, 6.2vw, 92px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  color: rgba(18, 24, 54, 0.86);
+  white-space: nowrap;
+}
+
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(18, 24, 54, 0.28);
+}
+
+.accent_indigo {
+  color: #4f46e5;
+}
+
+.accent_coral {
+  color: #ff6848;
+}
+
+.accent_emerald {
+  color: #059669;
+}
+
+.dot {
+  width: clamp(7px, 0.9vw, 12px);
+  height: clamp(7px, 0.9vw, 12px);
+  border-radius: 50%;
+  margin: 0 clamp(18px, 2.8vw, 42px);
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.dot_indigo { background: #4f46e5; }
+.dot_coral { background: #ff6848; }
+.dot_emerald { background: #059669; }
+
+@media (max-width: 640px) {
+  .word {
+    font-size: clamp(32px, 10vw, 44px);
+  }
+
+  .outline {
+    -webkit-text-stroke: 1px rgba(18, 24, 54, 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none !important;
+  }
+}

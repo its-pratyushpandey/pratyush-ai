@@ -19,14 +19,12 @@ import {
   FiLinkedin,
   FiLayers,
   FiMapPin,
-  FiMenu,
   FiMessageCircle,
   FiMoon,
   FiRefreshCw,
   FiSend,
   FiSun,
   FiTarget,
-  FiX,
   FiZap,
 } from "react-icons/fi";
 import { SiMongodb, SiNextdotjs, SiSpringboot, SiTypescript } from "react-icons/si";
@@ -35,7 +33,11 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import styles from "./page.module.scss";
 import Preloader from "../components/Preloader";
-import CinematicHero from "../components/Landing/CinematicHero";
+import NovaHero from "../components/Landing/NovaHero";
+import AdaptiveDock from "../components/Navigation/AdaptiveDock";
+import InteractiveCursor from "../components/Motion/InteractiveCursor";
+import PhilosophyInterlude from "../components/Motion/PhilosophyInterlude";
+import KineticMarqueeBand from "../components/Motion/KineticMarqueeBand";
 import ProjectsShowcase from "../components/Projects/ProjectsShowcase";
 import ExperienceTimeline from "../components/Experience/ExperienceTimeline";
 import CredentialsSection from "../components/Credentials/CredentialsSection";
@@ -68,14 +70,12 @@ const wordChild = {
   hidden: {
     y: "120%",
     opacity: 0,
-    filter: "blur(10px)",
   },
   visible: {
     y: "0%",
     opacity: 1,
-    filter: "blur(0px)",
     transition: {
-      duration: 0.85,
+      duration: 0.72,
       ease: [0.22, 1, 0.36, 1],
     },
   },
@@ -115,12 +115,11 @@ function StaggeredWordReveal({
             <motion.span
               className={`${styles.wordInner} ${isHighlight ? styles.wordHighlight : ""} ${isGradient ? styles.wordGradient : ""}`}
               variants={{
-                hidden: { y: "120%", opacity: 0, filter: "blur(8px)" },
+                hidden: { y: "120%", opacity: 0 },
                 visible: {
                   y: "0%",
                   opacity: 1,
-                  filter: "blur(0px)",
-                  transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
+                  transition: { duration: 0.68, ease: [0.22, 1, 0.36, 1] },
                 },
               }}
             >
@@ -134,19 +133,28 @@ function StaggeredWordReveal({
   );
 }
 
-function AnimatedCounter({ target, prefix = "", suffix = "", duration = 1.8, className = "" }) {
+function AnimatedCounter({
+  target,
+  prefix = "",
+  suffix = "",
+  duration = 1.6,
+  decimals = 0,
+  formatComma = false,
+  className = "",
+}) {
   const [displayValue, setDisplayValue] = useState(0);
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.3 });
 
   useEffect(() => {
     if (!isInView) return;
-    const numericTarget = typeof target === "number" ? target : parseInt(target, 10);
+    const numericTarget = typeof target === "number" ? target : parseFloat(target);
     if (isNaN(numericTarget)) {
       setDisplayValue(target);
       return;
     }
 
+    let rafId = 0;
     const startTime = performance.now();
     const durationMs = duration * 1000;
 
@@ -154,27 +162,42 @@ function AnimatedCounter({ target, prefix = "", suffix = "", duration = 1.8, cla
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / durationMs, 1);
       const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      const current = Math.round(numericTarget * ease);
+      const raw = numericTarget * ease;
+      const current =
+        decimals > 0 ? Number(raw.toFixed(decimals)) : Math.round(raw);
       setDisplayValue(current);
 
       if (progress < 1) {
-        requestAnimationFrame(step);
+        rafId = requestAnimationFrame(step);
       } else {
         setDisplayValue(numericTarget);
       }
     };
 
-    requestAnimationFrame(step);
-  }, [isInView, target, duration]);
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [isInView, target, duration, decimals]);
 
-  const formattedNumber =
-    prefix && displayValue < 10 && displayValue >= 0
-      ? `${prefix}${displayValue}`
-      : displayValue;
+  let formattedNumber;
+  if (typeof displayValue === "number") {
+    if (decimals > 0) {
+      formattedNumber = displayValue.toFixed(decimals);
+    } else if (formatComma) {
+      formattedNumber = displayValue.toLocaleString("en-US");
+    } else if (prefix && displayValue < 10 && displayValue >= 0) {
+      formattedNumber = `${prefix}${displayValue}`;
+    } else {
+      formattedNumber = String(displayValue);
+    }
+  } else {
+    formattedNumber = displayValue;
+  }
 
   return (
     <span ref={ref} className={`${styles.aboutStatNumber} ${className}`}>
-      {isInView ? `${formattedNumber}${suffix}` : `${prefix}0${suffix}`}
+      {isInView
+        ? `${formattedNumber}${suffix}`
+        : `${decimals > 0 ? (0).toFixed(decimals) : `${prefix}0`}${suffix}`}
     </span>
   );
 }
@@ -245,7 +268,18 @@ const skillGroups = [
         badge: "Backend",
       },
     ],
-    skills: ["React", "Next.js", "TypeScript", "Node.js", "Java", "Spring Boot", "Tailwind CSS"],
+    skills: [
+      "React.js",
+      "Next.js",
+      "TypeScript",
+      "JavaScript",
+      "Node.js",
+      "Express.js",
+      "Java",
+      "Spring Boot",
+      "WebSockets",
+      "RESTful APIs",
+    ],
     icon: "layers",
     console: {
       type: "code",
@@ -289,7 +323,17 @@ public class DeliverableController {
         badge: "Agents",
       },
     ],
-    skills: ["Python", "Machine Learning", "LLMs", "RAG", "AI Agents", "Prompt Engineering", "GSAP"],
+    skills: [
+      "Python",
+      "Generative AI",
+      "Prompt Engineering",
+      "LLM Evaluation",
+      "RAG",
+      "AI Agents",
+      "Pandas",
+      "NumPy",
+      "GSAP",
+    ],
     icon: "zap",
     console: {
       type: "flow",
@@ -331,7 +375,19 @@ public class DeliverableController {
         badge: "DevOps",
       },
     ],
-    skills: ["MongoDB", "MySQL", "REST APIs", "AWS", "Azure", "Docker", "Git", "Linux"],
+    skills: [
+      "SQL",
+      "MySQL",
+      "MongoDB",
+      "Firebase",
+      "JWT / RBAC",
+      "AWS",
+      "Docker",
+      "CI/CD",
+      "API Testing",
+      "Git & GitHub",
+      "SDLC",
+    ],
     icon: "target",
     console: {
       type: "pipeline",
@@ -397,6 +453,32 @@ const certificates = [
 ];
 
 const experience = [
+  {
+    id: "01",
+    company: "Calibo AI Mini Hackathon",
+    role: "Runner-Up — Applied AI Challenge",
+    period: "2026",
+    location: "India",
+    countryCode: "RUNNER-UP",
+    type: "Hackathon Award // Calibo AI",
+    bgImage: "/images/experience/calibo-hackathon-bg.jpg",
+    bgPosition: "48% 42%",
+    workplaceLabel: "Manthan Award",
+    workplaceSubtitle: "Calibo AI Academy — Manthan Mini AI Hackathon (Runner-Up)",
+    accentGradient: "linear-gradient(135deg, #fde68a 0%, #f59e0b 100%)",
+    tech: ["Python", "Generative AI", "LLMs", "RAG", "Prompt Engineering"],
+    overview:
+      "Secured the runner-up position in the Calibo AI Mini Hackathon — building and presenting a practical AI-powered prototype focused on grounded reasoning, rapid execution, and real-world impact.",
+    bullets: [
+      "Secured the runner-up finish in the Calibo AI Hackathon against competing engineering teams.",
+      "Designed and shipped an end-to-end AI workflow prototype under tight hackathon sprint timelines.",
+      "Focused on prompt engineering, response quality evaluation, and reliable user-facing delivery.",
+    ],
+    achievements: [
+      "Awarded Runner-Up at the Calibo AI Mini Hackathon for applied AI engineering & execution",
+      "Delivered a live, working LLM prototype with clear evaluation criteria and clean UX",
+    ],
+  },
   {
     id: "01",
     company: "Calibo",
@@ -764,8 +846,16 @@ function DomainStage({ group, index, totalDomains = 3 }) {
 
 function AboutPortrait() {
   const cardRef = useRef(null);
+  const boundsRef = useRef(null);
+  const rafRef = useRef(0);
+  const pendingRef = useRef(null);
 
   const resetTilt = () => {
+    boundsRef.current = null;
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
     const card = cardRef.current;
     if (!card) return;
     card.style.setProperty("--tilt-x", "0deg");
@@ -774,16 +864,30 @@ function AboutPortrait() {
     card.style.setProperty("--spot-y", "50%");
   };
 
+  const handleEnter = () => {
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches) return;
+    if (cardRef.current) {
+      boundsRef.current = cardRef.current.getBoundingClientRect();
+    }
+  };
+
   const handleMove = (event) => {
-    const card = cardRef.current;
-    if (!card || (typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches)) return;
-    const bounds = card.getBoundingClientRect();
-    const x = ((event.clientX - bounds.left) / bounds.width) * 100;
-    const y = ((event.clientY - bounds.top) / bounds.height) * 100;
-    card.style.setProperty("--spot-x", `${x}%`);
-    card.style.setProperty("--spot-y", `${y}%`);
-    card.style.setProperty("--tilt-x", `${(0.5 - y / 100) * 7}deg`);
-    card.style.setProperty("--tilt-y", `${(x / 100 - 0.5) * 8}deg`);
+    if (!cardRef.current || !boundsRef.current) return;
+    pendingRef.current = { clientX: event.clientX, clientY: event.clientY };
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      const card = cardRef.current;
+      const bounds = boundsRef.current;
+      const pos = pendingRef.current;
+      if (!card || !bounds || !pos) return;
+      const x = ((pos.clientX - bounds.left) / bounds.width) * 100;
+      const y = ((pos.clientY - bounds.top) / bounds.height) * 100;
+      card.style.setProperty("--spot-x", `${x.toFixed(1)}%`);
+      card.style.setProperty("--spot-y", `${y.toFixed(1)}%`);
+      card.style.setProperty("--tilt-x", `${((0.5 - y / 100) * 7).toFixed(2)}deg`);
+      card.style.setProperty("--tilt-y", `${((x / 100 - 0.5) * 8).toFixed(2)}deg`);
+    });
   };
 
   return (
@@ -791,12 +895,13 @@ function AboutPortrait() {
       <div className={styles.portraitBlueprintHeader}>
         <span className={styles.portraitCoord}>+ [PORTRAIT.01 // ARCHIVE]</span>
         <span className={styles.portraitRule} />
-        <span className={styles.portraitCoordEnd}>KL UNIVERSITY // 2026 +</span>
+        <span className={styles.portraitCoordEnd}>KLEF CSE &apos;27 // CGPA 8.62 +</span>
       </div>
 
       <motion.div
         ref={cardRef}
         className={styles.aboutPortraitCard}
+        onMouseEnter={handleEnter}
         onMouseMove={handleMove}
         onMouseLeave={resetTilt}
         initial={{ opacity: 0, scale: 0.94, y: 35 }}
@@ -972,7 +1077,14 @@ function CursorGlow() {
     const updatePosition = () => {
       currentX += (targetX - currentX) * 0.35;
       currentY += (targetY - currentY) * 0.35;
-      el.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
+      el.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
+      if (Math.abs(targetX - currentX) < 0.25 && Math.abs(targetY - currentY) < 0.25) {
+        currentX = targetX;
+        currentY = targetY;
+        el.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0)`;
+        rafId = null;
+        return;
+      }
       rafId = requestAnimationFrame(updatePosition);
     };
 
@@ -982,6 +1094,8 @@ function CursorGlow() {
       if (!isVisible) {
         isVisible = true;
         el.style.opacity = "1";
+      }
+      if (!rafId) {
         rafId = requestAnimationFrame(updatePosition);
       }
     };
@@ -989,7 +1103,10 @@ function CursorGlow() {
     const handleMouseLeave = () => {
       isVisible = false;
       el.style.opacity = "0";
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     };
 
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
@@ -1007,10 +1124,10 @@ function CursorGlow() {
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeDomainIndex, setActiveDomainIndex] = useState(0);
 
   const mainRef = useRef(null);
+  const scrollProgressRef = useRef(null);
   const snapZoneRef = useRef(null);
   const heroSectionRef = useRef(null);
   const aboutSectionRef = useRef(null);
@@ -1024,8 +1141,6 @@ export default function Home() {
   const experienceSectionRef = useRef(null);
   const credentialsSectionRef = useRef(null);
   const contactSectionRef = useRef(null);
-
-  const closeMenu = () => setMenuOpen(false);
 
   // Fast preloader finish callback
   const handleFinishLoading = () => {
@@ -1041,7 +1156,7 @@ export default function Home() {
   useEffect(() => {
     document.body.classList.add("is-loading");
     const isVisited = typeof window !== "undefined" && sessionStorage.getItem("portfolio_visited");
-    const initialDelay = isVisited ? 250 : 600;
+    const initialDelay = isVisited ? 140 : 420;
 
     const timer = window.setTimeout(() => {
       handleFinishLoading();
@@ -1054,41 +1169,17 @@ export default function Home() {
     };
   }, []);
 
-  // Lock body scroll when mobile menu is open
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  // Keyboard escape listener to close mobile menu
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && menuOpen) {
-        setMenuOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [menuOpen]);
-
-  // High-performance scroll progress updater (direct DOM property via RAF, 0 re-renders)
+  // GPU-composited scroll progress updater (transform scaleX, 0 subtree style recalc)
   useEffect(() => {
     let ticking = false;
     const updateProgress = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          const main = mainRef.current;
-          if (main) {
+          const bar = scrollProgressRef.current;
+          if (bar) {
             const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-            const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
-            main.style.setProperty("--scroll-progress", `${progress}%`);
+            const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+            bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
           }
           ticking = false;
         });
@@ -1098,7 +1189,7 @@ export default function Home() {
 
     updateProgress();
     window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
+    window.addEventListener("resize", updateProgress, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", updateProgress);
@@ -1106,39 +1197,28 @@ export default function Home() {
     };
   }, []);
 
-  // Throttled domain tracker using RAF to eliminate synchronous layout-thrashing
+  // Zero-layout-thrash domain tracker using IntersectionObserver
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return;
 
     const domainIds = ["domain-build", "domain-think", "domain-ship"];
-    let ticking = false;
+    const elements = domainIds.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!elements.length) return;
 
-    const handleDomainScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const scrollY = window.scrollY;
-          const viewportMid = scrollY + window.innerHeight * 0.45;
-
-          for (let idx = 0; idx < domainIds.length; idx++) {
-            const el = document.getElementById(domainIds[idx]);
-            if (el) {
-              const rect = el.getBoundingClientRect();
-              const top = rect.top + scrollY;
-              const bottom = top + rect.height;
-              if (viewportMid >= top && viewportMid < bottom) {
-                setActiveDomainIndex(idx);
-                break;
-              }
-            }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const idx = domainIds.indexOf(entry.target.id);
+            if (idx !== -1) setActiveDomainIndex(idx);
           }
-          ticking = false;
         });
-        ticking = true;
-      }
-    };
+      },
+      { rootMargin: "-40% 0px -40% 0px", threshold: 0 }
+    );
 
-    window.addEventListener("scroll", handleDomainScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleDomainScroll);
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -1154,12 +1234,12 @@ export default function Home() {
     const contactEl = contactSectionRef.current;
     if (!snapZone || !heroEl || !aboutEl || !skillsEl || !workEl || !experienceEl || !credentialsEl || !contactEl) return;
 
-    // Centralized theme colors mapping for hardware-accelerated GSAP background transitions (100% non-pink, distinct light palette)
+    // Centralized theme colors mapping for hardware-accelerated GSAP background transitions
     const THEME_COLORS = {
-      hero: "#050507",
+      hero: "#000000",
       about: "#eef3f9",
       skills: "#ebf3f7",
-      work: "#08090b",
+      work: "#000000",
       journey: "#eef3f8",
       credentials: "#d8ecfe",
       contact: "#ebf3f7",
@@ -1171,7 +1251,7 @@ export default function Home() {
       if (themeName !== "journey") {
         snapZone.removeAttribute("data-journey-station");
       }
-      const targetColor = THEME_COLORS[themeName] || "#08090b";
+      const targetColor = THEME_COLORS[themeName] || "#000000";
       snapZone.style.setProperty("--snap-canvas-bg", targetColor);
       if (animate) {
         gsap.to(snapZone, {
@@ -1219,12 +1299,12 @@ export default function Home() {
       if (skillsIntro) {
         gsap.fromTo(
           skillsIntro,
-          { opacity: 0, y: 42, filter: "blur(8px)" },
+          { opacity: 0, y: 42 },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
-            duration: 0.9,
+            force3D: true,
+            duration: 0.85,
             ease: "power3.out",
             scrollTrigger: {
               trigger: skillsEl,
@@ -1255,11 +1335,11 @@ export default function Home() {
         );
       });
 
-      // 0 -> 1. Hero (Dark #050507) -> About (Light #eef3f9)
+      // 0 -> 1. Hero (Pure midnight black #000000) -> About (Cool ice #eef3f9)
       ScrollTrigger.create({
         trigger: aboutEl,
-        start: "top 85%",
-        end: "top 25%",
+        start: "top 92%",
+        end: "top 38%",
         scrub: 0.6,
         onUpdate: (self) => {
           if (self.isActive) {
@@ -1273,8 +1353,7 @@ export default function Home() {
             }
           }
         },
-        onEnter: () => applyTheme("about", false),
-        onEnterBack: () => applyTheme("about", false),
+        onLeave: () => applyTheme("about", false),
         onLeaveBack: () => applyTheme("hero", false),
       });
 
@@ -1416,7 +1495,7 @@ export default function Home() {
         },
         onLeaveBack: () => {
           snapZone.setAttribute("data-snap-theme", "journey");
-          snapZone.setAttribute("data-journey-station", "6");
+          snapZone.setAttribute("data-journey-station", String(experience.length + 1));
           snapZone.style.backgroundColor = "#eff2f7";
           snapZone.style.setProperty("--snap-canvas-bg", "#eff2f7");
         },
@@ -1447,6 +1526,8 @@ export default function Home() {
       });
     }, snapZoneRef);
 
+    ScrollTrigger.addEventListener("refresh", syncTheme);
+
     return () => {
       ScrollTrigger.removeEventListener("refresh", syncTheme);
       ctx.revert();
@@ -1469,83 +1550,19 @@ export default function Home() {
     <main
       ref={mainRef}
       className={`${styles.site} ${isLoading ? styles.siteLoading : ""}`}
-      style={{ "--scroll-progress": "0%" }}
     >
-      <CursorGlow />
-      <div className={styles.scrollProgress} aria-hidden="true" />
-
-      {/* Header and Mobile Navigation Drawer */}
-      <header className={`${styles.header} ${styles.heroHeader}`}>
-        <a href="#home" className={styles.logo} onClick={closeMenu}>
-          <span>PK</span> {profile.shortName}
-        </a>
-        <div className={styles.headerCenterTag} aria-hidden="true">
-          <span></span>
-        </div>
-        <nav
-          className={`${styles.nav} ${menuOpen ? styles.navOpen : ""}`}
-          aria-label="Main navigation"
-        >
-          {["About", "Skills", "Work", "Experience", "Credentials", "Contact"].map((item) => (
-            <a
-              key={item}
-              href={`#${item.toLowerCase()}`}
-              onClick={closeMenu}
-              className={styles.navLinkItem}
-            >
-              {item}
-            </a>
-          ))}
-          <a
-            className={styles.navResume}
-            href={profile.resume}
-            target="_blank"
-            rel="noreferrer"
-            onClick={closeMenu}
-          >
-            Resume <FiArrowUpRight />
-          </a>
-          <a
-            className={styles.headerTalkBtn}
-            href={`mailto:${profile.email}`}
-            onClick={closeMenu}
-          >
-            Let&apos;s talk
-          </a>
-        </nav>
-        <button
-          className={`${styles.menuButton} ${menuOpen ? styles.menuButtonActive : ""}`}
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={menuOpen}
-        >
-          {menuOpen ? <FiX /> : <FiMenu />}
-        </button>
-      </header>
-
-      {/* Mobile Drawer Backdrop */}
-      {menuOpen && (
-        <div
-          className={styles.mobileBackdropOverlay}
-          onClick={closeMenu}
-          aria-hidden="true"
-        />
-      )}
+      <InteractiveCursor />
+      <AdaptiveDock profile={profile} />
+      <div ref={scrollProgressRef} className={styles.scrollProgress} aria-hidden="true" />
 
       {/* ==========================================================================
-          GSAP ScrollTrigger Instant Section-Triggered Color Snap
-          Seamless, instant switch across:
-          00 / HERO (#050507 - Cinematic Editorial Entrance) ->
-          01 / ABOUT ME (#eef3f9 - Cool Ice Blueprint Canvas) ->
-          02 / WHAT I DO (#ebf3f7 - Cool Slate-Cyan Blueprint) ->
-          03 / SELECTED WORK (#08090b - Deep Midnight Dark) ->
-          04 / MY JOURNEY (#eef3f8 - Warm Editorial Paper) ->
-          05 / CREDENTIALS (#d8ecfe - Cool Azure Canvas) ->
-          06 / GET IN TOUCH (#ebf3f7 - Cool Slate-Cyan Blueprint)
-          using onEnter, onEnterBack, and onLeaveBack callbacks with zero scrub, fade, or wipe.
+          GSAP ScrollTrigger section theme transitions.
+          The hero blends smoothly from deep obsidian (#08090b, matching Work)
+          into the About ice canvas (#eef3f9) as the user scrolls; later sections
+          keep their existing theme transitions.
           ========================================================================== */}
       <div ref={snapZoneRef} className={styles.colorSnapZone} data-snap-theme="hero">
-        <CinematicHero
+        <NovaHero
           profile={profile}
           isLoading={isLoading}
           heroSectionRef={heroSectionRef}
@@ -1567,7 +1584,7 @@ export default function Home() {
               <span ref={aboutBridgeLineLeftRef} className={styles.bridgeLineLeft} />
               <div ref={aboutBridgePillRef} className={styles.bridgePill}>
                 <span className={styles.bridgeDot} />
-                <span>00 // CORE ARCHITECTURE → 01 // ABOUT ME</span>
+                <span>00 / HERO → 01 / ABOUT</span>
               </div>
               <span ref={aboutBridgeLineRightRef} className={styles.bridgeLineRight} />
             </div>
@@ -1600,15 +1617,15 @@ export default function Home() {
             </div>
 
             <p className={styles.aboutLead}>
-              Hello! I&apos;m <strong>Pratyush Kumar Pandey</strong>, a final-year B.Tech student in Computer Science &amp; Engineering at KL University, India.
+              Hello! I&apos;m <strong>Pratyush Kumar Pandey</strong>, a final-year B.Tech student in Computer Science &amp; Engineering at <strong>Koneru Lakshmaiah Education Foundation (KLEF / KL University)</strong>, Guntur, India — graduating <strong>Aug 2027</strong> with a <strong>8.62/10 CGPA</strong>.
             </p>
 
             <p className={styles.aboutStory}>
-              I specialize in designing and delivering production-ready full-stack systems and intuitive AI products. My technical foundation spans <strong>Java, Spring Boot, Node.js, React, Next.js, and TypeScript</strong>, enriched with hands-on experience in <strong>LLMs, RAG, vector databases, and cloud infrastructures</strong>.
+              I build production-ready full-stack systems and AI-powered applications across <strong>Python, Java, JavaScript, TypeScript, and SQL</strong> — shipping with <strong>React.js, Next.js, Node.js, Express.js, WebSockets, MySQL, MongoDB, Firebase, JWT &amp; RBAC</strong>, plus hands-on work in <strong>Generative AI, Prompt Engineering, LLM Evaluation, RAG, Docker, AWS, and CI/CD</strong>.
             </p>
 
             <p className={styles.aboutStory}>
-              Whether architecting robust REST APIs, optimizing relational and NoSQL databases, or engineering agentic AI workflows, I take pride in writing clean, scalable code that delivers measurable real-world impact.
+              From designing scalable RESTful APIs and real-time collaborative workspaces to evaluating large language models and leading coding events for 200+ participants, I focus on reliable, clean, high-impact engineering.
             </p>
 
             <div className={styles.aboutStatsGrid}>
@@ -1617,8 +1634,8 @@ export default function Home() {
                 whileHover={{ y: -4, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <AnimatedCounter target={4} prefix="0" suffix="+" duration={1.8} />
-                <span className={styles.aboutStatLabel}>Years of coding craft &amp; architecture</span>
+                <AnimatedCounter target={1200} formatComma suffix="+" duration={1.6} />
+                <span className={styles.aboutStatLabel}>GitHub contributions across AI &amp; full-stack</span>
               </motion.div>
 
               <motion.div
@@ -1626,8 +1643,8 @@ export default function Home() {
                 whileHover={{ y: -4, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <AnimatedCounter target={12} suffix="+" duration={1.8} />
-                <span className={styles.aboutStatLabel}>Full-stack &amp; AI projects built</span>
+                <AnimatedCounter target={8.62} decimals={2} suffix="/10" duration={1.5} />
+                <span className={styles.aboutStatLabel}>B.Tech CSE CGPA at KLEF (KL University)</span>
               </motion.div>
 
               <motion.div
@@ -1635,8 +1652,8 @@ export default function Home() {
                 whileHover={{ y: -4, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <AnimatedCounter target={14} prefix="" suffix="+" duration={1.8} />
-                <span className={styles.aboutStatLabel}>Verified industry credentials</span>
+                <AnimatedCounter target={15} suffix="+" duration={1.5} />
+                <span className={styles.aboutStatLabel}>Verified industry certifications &amp; training</span>
               </motion.div>
 
               <motion.div
@@ -1644,16 +1661,16 @@ export default function Home() {
                 whileHover={{ y: -4, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
-                <AnimatedCounter target={100} suffix="%" duration={2.0} />
-                <span className={styles.aboutStatLabel}>Dedication to performance &amp; UX</span>
+                <AnimatedCounter target={200} suffix="+" duration={1.5} />
+                <span className={styles.aboutStatLabel}>Participants in coding contests &amp; events led</span>
               </motion.div>
             </div>
 
             <div className={styles.aboutChipsRow}>
+              <span className={styles.aboutChip}>🏆 Calibo AI Hackathon Runner-Up</span>
+              <span className={styles.aboutChip}>⚡ Tata Imagination Challenge</span>
               <span className={styles.aboutChip}>🏏 Cricket Enthusiast</span>
               <span className={styles.aboutChip}>🏃 Marathon Runner</span>
-              <span className={styles.aboutChip}>🎧 Deep Focus Music</span>
-              <span className={styles.aboutChip}>⚡ Lifelong Learner</span>
             </div>
 
             <div className={styles.aboutActions}>
@@ -1767,6 +1784,7 @@ export default function Home() {
       </section>
 
       <section id="work" ref={workSectionRef} className={`${styles.section} ${styles.work}`}>
+        <PhilosophyInterlude />
         <ProjectsShowcase />
       </section>
 
@@ -1813,6 +1831,8 @@ export default function Home() {
 
           <CredentialsSection />
         </section>
+
+        <KineticMarqueeBand />
 
         <ContactSection ref={contactSectionRef} profile={profile} />
       </div>

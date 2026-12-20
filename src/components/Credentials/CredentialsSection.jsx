@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
@@ -18,6 +19,7 @@ const CATEGORIES = [
   { id: "cloud", label: "Cloud & DevOps" },
   { id: "api-db", label: "APIs & Databases" },
   { id: "simulations", label: "Industry Simulations" },
+  { id: "language", label: "Language" },
 ];
 
 const CREDENTIALS = [
@@ -217,6 +219,20 @@ const CREDENTIALS = [
       "Executed end-to-end software development lifecycle phases, implemented secure architecture designs, and created enterprise test automation suites.",
     competencies: ["SDLC", "Agile Engineering", "Code Refactoring", "Test Automation"],
   },
+  {
+    id: "cambridge-linguaskill",
+    name: "Cambridge Linguaskill English Certification",
+    issuer: "Cambridge English",
+    category: "language",
+    issueDate: "2024",
+    credentialType: "English Proficiency",
+    verificationStatus: "Certified",
+    image: "/images/credentials/cambridge.svg",
+    href: "https://dev.pratyushpandey.me/presume.pdf",
+    description:
+      "Internationally recognized Cambridge English proficiency certification validating clear technical communication across reading, listening, speaking, and writing.",
+    competencies: ["Technical Communication", "Reading", "Listening", "Writing"],
+  },
 ];
 
 export default function CredentialsSection() {
@@ -369,6 +385,7 @@ export default function CredentialsSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.card}
+                data-cursor="arrow"
                 role="listitem"
                 aria-label={`View ${cert.name} certificate issued by ${cert.issuer} (opens in new tab)`}
                 layout
@@ -388,10 +405,13 @@ export default function CredentialsSection() {
                 {/* Card Header: Brand Logo + Verified Badge */}
                 <div className={styles.cardHeader}>
                   <div className={styles.logoContainer}>
-                    <img
+                    <Image
                       src={cert.image}
                       alt={`${cert.issuer} logo`}
                       className={styles.logoImg}
+                      width={40}
+                      height={40}
+                      sizes="40px"
                       loading="lazy"
                     />
                   </div>

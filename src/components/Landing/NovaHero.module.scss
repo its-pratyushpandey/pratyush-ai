@@ -1,0 +1,1238 @@
+/* ==========================================================================
+   00 / HERO — Midnight Black & Pure White 3D Neural Night Sky
+   Pitch-black #000000 canvas, pure-white twinkling starfield + shooting stars,
+   white neural network constellation, volumetric 3D white planetary neural globe,
+   and razor-sharp monochrome luxury typography.
+   ========================================================================== */
+
+.hero {
+  --h-bg: #000000;
+  --h-ink: #ffffff;
+  --h-ink-soft: rgba(255, 255, 255, 0.92);
+  --h-muted: rgba(228, 228, 231, 0.76);
+  --h-faint: rgba(161, 161, 170, 0.78);
+  --h-line: rgba(255, 255, 255, 0.12);
+  --h-line-strong: rgba(255, 255, 255, 0.24);
+  --h-sky: #55abf5;
+  --h-mint: #80e8e0;
+  --h-indigo: #818cf8;
+  --h-coral: #ff6848;
+  --mode-accent: #818cf8;
+  --mx: 62%;
+  --my: 44%;
+
+  position: relative;
+  z-index: 3;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 clamp(20px, 4.5vw, 68px);
+  color: var(--h-ink);
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* ==========================================================================
+   Pure Black Night Sky Backdrop & White Constellation Field
+   ========================================================================== */
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #000000;
+  pointer-events: none;
+}
+
+/* Subtle moonlit silver-white atmospheric depth (zero color tint) */
+.orbTop {
+  position: absolute;
+  top: -28%;
+  left: 4%;
+  width: min(56vw, 760px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.015) 42%,
+    transparent 72%
+  );
+}
+
+.orbRight {
+  position: absolute;
+  top: 8%;
+  right: -6%;
+  width: min(54vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.055) 0%,
+    rgba(255, 255, 255, 0.018) 44%,
+    transparent 72%
+  );
+}
+
+.orbBottom {
+  position: absolute;
+  bottom: -30%;
+  left: 26%;
+  width: min(52vw, 700px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 68%);
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 78% 74% at 52% 48%, #000 18%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 74% at 52% 48%, #000 18%, transparent 80%);
+}
+
+.spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    540px circle at var(--mx) var(--my),
+    rgba(255, 255, 255, 0.05),
+    rgba(255, 255, 255, 0.015) 38%,
+    transparent 68%
+  );
+}
+
+.fieldCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Minimalist Monochrome Top Navigation Bar with Sliding-Pill Glass Capsule
+   ========================================================================== */
+
+.nav {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  max-width: 1380px;
+  height: clamp(68px, 8.6vh, 84px);
+  margin: 0 auto;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--h-ink);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #0d101c 0%, #14192b 100%);
+  border: 1px solid rgba(165, 180, 252, 0.3);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #e0e7ff;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.brand:hover .brandMark {
+  transform: rotate(-8deg) scale(1.06);
+  border-color: rgba(128, 232, 224, 0.65);
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+
+  strong {
+    font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+  }
+
+  em {
+    font-style: normal;
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--h-faint);
+  }
+}
+
+.navRight {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.5vw, 18px);
+}
+
+.navCapsule {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(8, 8, 10, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--h-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.22s ease;
+
+  &:hover {
+    color: #ffffff;
+  }
+}
+
+.navLinkHovered {
+  color: #ffffff;
+}
+
+.navHoverPill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(165, 180, 252, 0.24);
+  z-index: 0;
+}
+
+.navLinkLabel {
+  position: relative;
+  z-index: 1;
+}
+
+.navResume {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--h-ink-soft);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--h-line-strong);
+  background: rgba(255, 255, 255, 0.02);
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(128, 232, 224, 0.55);
+    background: rgba(128, 232, 224, 0.08);
+  }
+}
+
+.navTalk {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(79, 70, 229, 0.34) 0%,
+    rgba(99, 102, 241, 0.22) 55%,
+    rgba(56, 189, 248, 0.2) 100%
+  );
+  border: 1px solid rgba(129, 140, 248, 0.62);
+  color: #ffffff;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 4px 20px rgba(79, 70, 229, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.28s ease,
+    border-color 0.25s ease,
+    box-shadow 0.28s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(110deg, #4f46e5 0%, #6366f1 55%, #0ea5e9 100%);
+    border-color: rgba(165, 180, 252, 0.9);
+    box-shadow:
+      0 10px 30px rgba(79, 70, 229, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* Original 2×2 Animated Neural-Node Matrix Trigger */
+.menuBtn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 11px;
+  background: rgba(12, 13, 18, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.26s ease, background-color 0.26s ease, box-shadow 0.26s ease;
+
+  &:hover {
+    border-color: rgba(129, 140, 248, 0.62);
+    background: rgba(99, 102, 241, 0.12);
+    box-shadow: 0 6px 20px rgba(79, 70, 229, 0.24);
+
+    .nodeGrid {
+      transform: rotate(45deg) scale(1.06);
+    }
+
+    .nodeA,
+    .nodeD {
+      background: #818cf8;
+    }
+
+    .nodeB,
+    .nodeC {
+      background: #80e8e0;
+    }
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.nodeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 4.5px);
+  grid-template-rows: repeat(2, 4.5px);
+  gap: 4.5px;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+
+  i {
+    display: block;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 1.5px;
+    background: #ffffff;
+    transition: background-color 0.28s ease;
+  }
+}
+
+/* ==========================================================================
+   Main Asymmetric Editorial Split Stage (1.22fr / 0.78fr)
+   ========================================================================== */
+
+.stage {
+  position: relative;
+  z-index: 5;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+  align-items: center;
+  gap: clamp(28px, 4.5vw, 68px);
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: clamp(16px, 2.8vh, 34px) 0 clamp(20px, 3.4vh, 40px);
+}
+
+/* Left Editorial Column */
+.copyCol {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(15px, 2.2vh, 22px);
+  min-width: 0;
+  will-change: transform, opacity;
+}
+
+.eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: #a7f3d0;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.statusDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+  animation: pulseDot 2.2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.42; transform: scale(0.78); }
+}
+
+.disciplineTag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--h-faint);
+}
+
+/* Kinetic Per-Letter Pure White & Platinum Display Name */
+.headline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-weight: 800;
+  font-size: clamp(54px, min(7.8vw, 13.4vh), 124px);
+  line-height: 0.95;
+  letter-spacing: -0.052em;
+}
+
+.lineMask {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.02em 0.1em;
+  margin: -0.04em 0 -0.07em;
+}
+
+.lineFirst,
+.lineSecond {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.char {
+  display: inline-block;
+  color: #f6f7fb;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, text-shadow 0.25s ease;
+  cursor: default;
+
+  &:hover {
+    transform: translateY(-5px);
+    color: var(--mode-accent);
+    text-shadow: 0 8px 26px rgba(128, 232, 224, 0.28);
+  }
+}
+
+.surname {
+  display: inline-flex;
+  background: linear-gradient(
+    110deg,
+    #f8fafc 0%,
+    #cbd5e1 28%,
+    #80e8e0 52%,
+    #a5b4fc 74%,
+    #f8fafc 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textShimmer 7.5s ease-in-out infinite;
+}
+
+.surnameChar {
+  display: inline-block;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: default;
+
+  &:hover {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes textShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.period {
+  display: inline-block;
+  color: var(--h-coral);
+  -webkit-text-fill-color: var(--h-coral);
+  text-shadow: 0 0 22px rgba(255, 104, 72, 0.58);
+  animation: periodPulse 3s ease-in-out infinite;
+}
+
+@keyframes periodPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(0.92); }
+}
+
+/* Synchronized Interactive Domain Mode Switcher */
+.roleDeck {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 540px;
+}
+
+.roleTopRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+}
+
+.roleIndexBtns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.roleIndexBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(212, 212, 216, 0.74);
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+}
+
+.roleIndexBtnActive {
+  color: #050507;
+  background: var(--mode-accent);
+  border-color: var(--mode-accent);
+  font-weight: 700;
+
+  &:hover {
+    color: #050507;
+    border-color: var(--mode-accent);
+  }
+}
+
+.roleViewport {
+  position: relative;
+  overflow: hidden;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.roleLine {
+  display: inline-block;
+  font-family: 'DM Mono', monospace;
+  font-size: clamp(12px, 1.05vw, 13.5px);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.roleProgressTrack {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.roleProgressFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  animation: roleFill 3.8s linear forwards;
+}
+
+.roleProgressPaused {
+  animation-play-state: paused;
+}
+
+@keyframes roleFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Highlighted Editorial Manifesto */
+.manifesto {
+  margin: 0;
+  max-width: 52ch;
+  font-size: clamp(15px, 1.22vw, 17.5px);
+  line-height: 1.7;
+  color: rgba(212, 212, 216, 0.8);
+  font-weight: 400;
+}
+
+.emPhrase {
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(128, 232, 224, 0.36);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.25s ease;
+
+  &:hover {
+    text-decoration-color: var(--mode-accent);
+  }
+}
+
+/* Action Row — Signature Indigo-Sky Primary Pill + Obsidian Glass Secondaries */
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 11px;
+  margin-top: 6px;
+}
+
+.ctaPrimary {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 23px;
+  border-radius: 999px;
+  background: linear-gradient(105deg, #4f46e5 0%, #6366f1 52%, #0ea5e9 100%);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow: 0 12px 32px rgba(79, 70, 229, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: box-shadow 0.3s ease, transform 0.25s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.32) 48%,
+      transparent 76%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  &:hover {
+    box-shadow: 0 16px 40px rgba(79, 70, 229, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+
+    &::after {
+      transform: translateX(120%);
+    }
+
+    .ctaArrow {
+      transform: translate(2.5px, -2.5px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.ctaLabel,
+.ctaArrow {
+  position: relative;
+  z-index: 1;
+}
+
+.ctaArrow {
+  transition: transform 0.3s ease;
+}
+
+.ctaGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 20px;
+  border-radius: 999px;
+  background: rgba(12, 12, 16, 0.82);
+  border: 1px solid var(--h-line-strong);
+  color: var(--h-ink-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+
+  svg {
+    color: var(--h-mint);
+  }
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(128, 232, 224, 0.55);
+    background: rgba(128, 232, 224, 0.08);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.emailPill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: rgba(12, 12, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--h-muted);
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(129, 140, 248, 0.55);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+.copyIcon {
+  display: grid;
+  place-items: center;
+  color: var(--h-sky);
+  font-size: 12px;
+}
+
+.copiedTag {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Right Sculptural Column — True 3D Volumetric White Planetary Neural Globe */
+.orbCol {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  will-change: transform, opacity;
+}
+
+.orbStage {
+  position: relative;
+  width: clamp(320px, 36vw, 476px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.orbHalo {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 42%,
+    transparent 70%
+  );
+}
+
+.orbCanvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.tick {
+  position: absolute;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: rgba(255, 255, 255, 0.36);
+  border-style: solid;
+  border-width: 0;
+}
+
+.tickTL { top: 6px; left: 6px; border-top-width: 1px; border-left-width: 1px; }
+.tickTR { top: 6px; right: 6px; border-top-width: 1px; border-right-width: 1px; }
+.tickBL { bottom: 6px; left: 6px; border-bottom-width: 1px; border-left-width: 1px; }
+.tickBR { bottom: 6px; right: 6px; border-bottom-width: 1px; border-right-width: 1px; }
+
+.orbMetaTopLeft,
+.orbMetaTopRight,
+.orbMetaBottomLeft,
+.orbMetaBottomRight {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(212, 212, 216, 0.72);
+  white-space: nowrap;
+}
+
+.orbMetaTopLeft { top: 14px; left: 18px; }
+.orbMetaTopRight {
+  top: 14px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+}
+.orbMetaBottomLeft { bottom: 14px; left: 18px; }
+.orbMetaBottomRight { bottom: 14px; right: 18px; color: rgba(255, 255, 255, 0.78); }
+
+.hintMobile {
+  display: none;
+}
+
+.liveDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+/* ==========================================================================
+   Bottom Perimeter Bar & Vertical Scroll Cue
+   ========================================================================== */
+
+.bottomBar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 15px 0 clamp(16px, 2.4vh, 24px);
+  border-top: 1px solid var(--h-line);
+}
+
+.localeLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--h-faint);
+  white-space: nowrap;
+}
+
+.localeSep {
+  width: 16px;
+  height: 1px;
+  background: var(--h-line-strong);
+}
+
+.clock {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+
+  em {
+    font-style: normal;
+    color: var(--h-mint);
+  }
+}
+
+.telemetryStrip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(212, 212, 216, 0.72);
+  white-space: nowrap;
+}
+
+.telemetryDot {
+  color: rgba(128, 232, 224, 0.52);
+}
+
+.socialRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 14px;
+    transition: color 0.22s ease, border-color 0.22s ease, transform 0.25s ease;
+
+    &:hover {
+      color: #ffffff;
+      border-color: rgba(128, 232, 224, 0.65);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+.verticalScroll {
+  position: absolute;
+  right: clamp(14px, 2vw, 28px);
+  bottom: clamp(74px, 10.5vh, 108px);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.65);
+  transition: color 0.25s ease;
+
+  &:hover {
+    color: var(--h-mint);
+  }
+}
+
+.verticalScrollText {
+  writing-mode: vertical-rl;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.verticalScrollLine {
+  position: relative;
+  width: 1px;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.verticalScrollDot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  background: linear-gradient(180deg, transparent, var(--h-mint));
+  animation: scrollDrop 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes scrollDrop {
+  0% { transform: translateY(-100%); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(340%); opacity: 0; }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  .navCapsule,
+  .navResume,
+  .telemetryStrip {
+    display: none;
+  }
+
+  .orbStage {
+    width: clamp(280px, 32vw, 380px);
+  }
+
+  .orbMetaBottomLeft {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 24px;
+    padding-top: 20px;
+    padding-bottom: 24px;
+  }
+
+  .copyCol {
+    align-items: center;
+  }
+
+  .eyebrowRow,
+  .actionRow {
+    justify-content: center;
+  }
+
+  .roleDeck {
+    align-items: center;
+    max-width: 480px;
+  }
+
+  .roleTopRow {
+    justify-content: center;
+  }
+
+  .orbCol {
+    justify-content: center;
+  }
+
+  .orbStage {
+    width: 274px;
+  }
+
+  .verticalScroll {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 0 18px;
+  }
+
+  .brandText em {
+    display: none;
+  }
+
+  .navTalk {
+    padding: 8px 13px;
+    font-size: 10px;
+  }
+
+  .stage {
+    gap: 12px;
+    padding-top: 4px;
+    padding-bottom: 12px;
+  }
+
+  .copyCol {
+    gap: 12px;
+    width: 100%;
+  }
+
+  .disciplineTag {
+    display: none;
+  }
+
+  .headline {
+    font-size: clamp(44px, 13.5vw, 62px);
+    line-height: 0.96;
+  }
+
+  .roleDeck {
+    gap: 6px;
+    max-width: 100%;
+  }
+
+  .roleTopRow {
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .roleViewport {
+    height: auto;
+    min-height: 22px;
+    justify-content: center;
+  }
+
+  .roleLine {
+    font-size: 11px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .manifesto {
+    font-size: 14px;
+    line-height: 1.58;
+  }
+
+  .actionRow {
+    flex-direction: column;
+    width: 100%;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .ctaPrimary,
+  .ctaGhost,
+  .emailPill {
+    width: 100%;
+    justify-content: center;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  .orbStage {
+    width: 210px;
+  }
+
+  .orbMetaTopLeft,
+  .orbMetaBottomRight {
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+  }
+
+  .orbMetaTopLeft { top: 8px; left: 12px; }
+  .orbMetaBottomRight { bottom: 8px; right: 12px; }
+  .orbMetaTopRight,
+  .orbMetaBottomLeft {
+    display: none;
+  }
+
+  .hintDesktop {
+    display: none;
+  }
+
+  .hintMobile {
+    display: inline;
+  }
+
+  .bottomBar {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0 22px;
+  }
+
+  .localeLeft {
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .navTalk {
+    display: none;
+  }
+
+  .headline {
+    font-size: 42px;
+  }
+
+  .localeLeft > span:first-child,
+  .localeSep {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusDot,
+  .verticalScrollDot,
+  .surname,
+  .period,
+  .roleProgressFill {
+    animation: none !important;
+  }
+}
