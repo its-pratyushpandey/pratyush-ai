@@ -243,6 +243,7 @@ export default function KineticDropHeadline({
           pinSpacing: true,
           scrub: 0.75,
           anticipatePin: 1,
+          refreshPriority: 2,
           invalidateOnRefresh: true,
         },
       });

@@ -1154,17 +1154,23 @@ export default function Home() {
   };
 
   useEffect(() => {
-    document.body.classList.add("is-loading");
-    const isVisited = typeof window !== "undefined" && sessionStorage.getItem("portfolio_visited");
-    const initialDelay = isVisited ? 140 : 420;
-
-    const timer = window.setTimeout(() => {
+    window.scrollTo(0, 0);
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    ) {
       handleFinishLoading();
-      window.scrollTo(0, 0);
-    }, initialDelay);
+      return undefined;
+    }
+
+    document.body.classList.add("is-loading");
+    // Safety failsafe only — Preloader invokes onFinish right after its 8-word sequence
+    const failsafeTimer = window.setTimeout(() => {
+      handleFinishLoading();
+    }, 4800);
 
     return () => {
-      window.clearTimeout(timer);
+      window.clearTimeout(failsafeTimer);
       document.body.classList.remove("is-loading");
     };
   }, []);
@@ -1245,18 +1251,31 @@ export default function Home() {
       contact: "#ebf3f7",
     };
 
-    const applyTheme = (themeName, animate = false) => {
+    const prefersReduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let lastAppliedTheme = "";
+
+    const applyTheme = (themeName, animate = true, customColor = null, journeyStation = null) => {
       if (!snapZone) return;
+      const targetColor = customColor || THEME_COLORS[themeName] || "#000000";
+      const stateKey = themeName === "journey" ? `journey:${journeyStation ?? ""}:${targetColor}` : themeName;
+      if (stateKey === lastAppliedTheme) return;
+      lastAppliedTheme = stateKey;
+
       snapZone.setAttribute("data-snap-theme", themeName);
-      if (themeName !== "journey") {
+      if (themeName === "journey" && journeyStation !== null) {
+        snapZone.setAttribute("data-journey-station", String(journeyStation));
+      } else if (themeName !== "journey") {
         snapZone.removeAttribute("data-journey-station");
       }
-      const targetColor = THEME_COLORS[themeName] || "#000000";
       snapZone.style.setProperty("--snap-canvas-bg", targetColor);
-      if (animate) {
+      gsap.killTweensOf(snapZone, "backgroundColor");
+      if (animate && !prefersReduced) {
         gsap.to(snapZone, {
           backgroundColor: targetColor,
-          duration: 0.75,
+          duration: 0.35,
           ease: "power2.out",
           overwrite: "auto",
         });
@@ -1265,30 +1284,38 @@ export default function Home() {
       }
     };
 
-    // Synchronize theme immediately based on current scroll position
-    const syncTheme = () => {
+    // Synchronize theme immediately from live viewport rects (immune to pin offsets & fast jumps)
+    const syncTheme = (animate = false) => {
+      const vh = window.innerHeight;
       const contactRect = contactEl.getBoundingClientRect();
       const credentialsRect = credentialsEl.getBoundingClientRect();
       const experienceRect = experienceEl.getBoundingClientRect();
       const workRect = workEl.getBoundingClientRect();
       const skillsRect = skillsEl.getBoundingClientRect();
       const aboutRect = aboutEl.getBoundingClientRect();
-      const triggerPoint = window.innerHeight * 0.55;
 
-      if (contactRect.top <= triggerPoint) {
-        applyTheme("contact", false);
-      } else if (credentialsRect.top <= triggerPoint) {
-        applyTheme("credentials", false);
-      } else if (experienceRect.top <= triggerPoint) {
-        applyTheme("journey", false);
-      } else if (workRect.top <= triggerPoint) {
-        applyTheme("work", false);
-      } else if (skillsRect.top <= triggerPoint) {
-        applyTheme("skills", false);
-      } else if (aboutRect.top <= triggerPoint) {
-        applyTheme("about", false);
+      if (contactRect.top <= vh * 0.5) {
+        applyTheme("contact", animate);
+      } else if (credentialsRect.top <= vh * 0.5) {
+        applyTheme("credentials", animate);
+      } else if (experienceRect.top <= vh * 0.5) {
+        // Inside Journey: let ExperienceTimeline own intra-station pastel colors while scrolling
+        if (animate && snapZone.getAttribute("data-snap-theme") === "journey") return;
+        const atEnd = experienceRect.bottom <= vh * 0.85;
+        applyTheme(
+          "journey",
+          animate,
+          atEnd ? "#eff2f7" : THEME_COLORS.journey,
+          atEnd ? String(experience.length + 1) : "0"
+        );
+      } else if (workRect.top <= vh * 0.58) {
+        applyTheme("work", animate);
+      } else if (skillsRect.top <= vh * 0.5) {
+        applyTheme("skills", animate);
+      } else if (aboutRect.top <= vh * 0.52) {
+        applyTheme("about", animate);
       } else {
-        applyTheme("hero", false);
+        applyTheme("hero", animate);
       }
     };
 
@@ -1335,26 +1362,16 @@ export default function Home() {
         );
       });
 
-      // 0 -> 1. Hero (Pure midnight black #000000) -> About (Cool ice #eef3f9)
+      // 0 -> 1. Hero (#000000) <-> About (#eef3f9) — instant callback tween
       ScrollTrigger.create({
         trigger: aboutEl,
-        start: "top 92%",
-        end: "top 38%",
-        scrub: 0.6,
-        onUpdate: (self) => {
-          if (self.isActive) {
-            const col = gsap.utils.interpolate(THEME_COLORS.hero, THEME_COLORS.about, self.progress);
-            snapZone.style.backgroundColor = col;
-            snapZone.style.setProperty("--snap-canvas-bg", col);
-            if (self.progress >= 0.45 && snapZone.getAttribute("data-snap-theme") !== "about") {
-              snapZone.setAttribute("data-snap-theme", "about");
-            } else if (self.progress < 0.45 && snapZone.getAttribute("data-snap-theme") !== "hero") {
-              snapZone.setAttribute("data-snap-theme", "hero");
-            }
-          }
-        },
-        onLeave: () => applyTheme("about", false),
-        onLeaveBack: () => applyTheme("hero", false),
+        start: "top 52%",
+        end: "bottom 52%",
+        refreshPriority: -1,
+        invalidateOnRefresh: true,
+        onEnter: () => applyTheme("about", true),
+        onEnterBack: () => applyTheme("about", true),
+        onLeaveBack: () => applyTheme("hero", true),
       });
 
       // Subtle parallax on About section ghost watermark
@@ -1395,152 +1412,111 @@ export default function Home() {
           );
       }
 
-      // 1 -> 2. About (#eef3f9) -> Skills (#ebf3f7)
+      // 1 -> 2. About (#eef3f9) <-> Skills (#ebf3f7) — instant callback tween
       ScrollTrigger.create({
         trigger: skillsEl,
-        start: "top 80%",
-        end: "top 30%",
-        scrub: 0.6,
-        onUpdate: (self) => {
-          if (self.isActive) {
-            const col = gsap.utils.interpolate(THEME_COLORS.about, THEME_COLORS.skills, self.progress);
-            snapZone.style.backgroundColor = col;
-            snapZone.style.setProperty("--snap-canvas-bg", col);
-            if (self.progress >= 0.45 && snapZone.getAttribute("data-snap-theme") !== "skills") {
-              snapZone.setAttribute("data-snap-theme", "skills");
-            } else if (self.progress < 0.45 && snapZone.getAttribute("data-snap-theme") !== "about") {
-              snapZone.setAttribute("data-snap-theme", "about");
-            }
-          }
-        },
-        onEnter: () => applyTheme("skills", false),
-        onEnterBack: () => applyTheme("skills", false),
-        onLeaveBack: () => applyTheme("about", false),
+        start: "top 50%",
+        end: "bottom 50%",
+        refreshPriority: -1,
+        invalidateOnRefresh: true,
+        onEnter: () => applyTheme("skills", true),
+        onEnterBack: () => applyTheme("skills", true),
+        onLeaveBack: () => applyTheme("about", true),
       });
 
-      // 2 -> 3. Skills (#ebf3f7) -> Work (Dark #08090b)
+      // 2 -> 3. Skills (#ebf3f7) <-> Work (#000000) — instant callback tween
       ScrollTrigger.create({
         trigger: workEl,
-        start: "top 80%",
-        end: "top 30%",
-        scrub: 0.6,
-        onUpdate: (self) => {
-          if (self.isActive) {
-            const col = gsap.utils.interpolate(THEME_COLORS.skills, THEME_COLORS.work, self.progress);
-            snapZone.style.backgroundColor = col;
-            snapZone.style.setProperty("--snap-canvas-bg", col);
-            if (self.progress >= 0.45 && snapZone.getAttribute("data-snap-theme") !== "work") {
-              snapZone.setAttribute("data-snap-theme", "work");
-            } else if (self.progress < 0.45 && snapZone.getAttribute("data-snap-theme") !== "skills") {
-              snapZone.setAttribute("data-snap-theme", "skills");
-            }
-          }
-        },
-        onEnter: () => applyTheme("work", false),
-        onEnterBack: () => applyTheme("work", false),
-        onLeaveBack: () => applyTheme("skills", false),
+        start: "top 58%",
+        end: "bottom 50%",
+        refreshPriority: -1,
+        invalidateOnRefresh: true,
+        onEnter: () => applyTheme("work", true),
+        onEnterBack: () => applyTheme("work", true),
+        onLeaveBack: () => applyTheme("skills", true),
       });
 
-      // 3 -> 4. Work (Dark #08090b) -> My Journey (#eef3f8)
+      // 3 -> 4. Work (#000000) <-> My Journey (#eef3f8) — instant callback tween
       ScrollTrigger.create({
         trigger: experienceEl,
-        start: "top 80%",
-        end: "top 30%",
-        scrub: 0.6,
-        onUpdate: (self) => {
-          if (self.isActive) {
-            const col = gsap.utils.interpolate(THEME_COLORS.work, THEME_COLORS.journey, self.progress);
-            snapZone.style.backgroundColor = col;
-            snapZone.style.setProperty("--snap-canvas-bg", col);
-            if (self.progress >= 0.45 && snapZone.getAttribute("data-snap-theme") !== "journey") {
-              snapZone.setAttribute("data-snap-theme", "journey");
-            } else if (self.progress < 0.45 && snapZone.getAttribute("data-snap-theme") !== "work") {
-              snapZone.setAttribute("data-snap-theme", "work");
-            }
-          }
-        },
-        onEnter: () => {
-          snapZone.setAttribute("data-snap-theme", "journey");
-          snapZone.setAttribute("data-journey-station", "0");
-          snapZone.style.backgroundColor = THEME_COLORS.journey;
-          snapZone.style.setProperty("--snap-canvas-bg", THEME_COLORS.journey);
-        },
-        onEnterBack: () => {
-          snapZone.setAttribute("data-snap-theme", "journey");
-          snapZone.setAttribute("data-journey-station", "0");
-          snapZone.style.backgroundColor = THEME_COLORS.journey;
-          snapZone.style.setProperty("--snap-canvas-bg", THEME_COLORS.journey);
-        },
-        onLeaveBack: () => applyTheme("work", false),
+        start: "top 50%",
+        end: "bottom 50%",
+        refreshPriority: -1,
+        invalidateOnRefresh: true,
+        onEnter: () => applyTheme("journey", true, THEME_COLORS.journey, "0"),
+        onEnterBack: () =>
+          applyTheme("journey", true, "#eff2f7", String(experience.length + 1)),
+        onLeaveBack: () => applyTheme("work", true),
       });
 
-      // 4 -> 5. My Journey Outro (#eff2f7) -> Credentials (#d8ecfe)
+      // 4 -> 5. My Journey Outro (#eff2f7) <-> Credentials (#d8ecfe) — instant callback tween
       ScrollTrigger.create({
         trigger: credentialsEl,
-        start: "top 80%",
-        end: "top 30%",
-        scrub: 0.6,
-        onUpdate: (self) => {
-          if (self.isActive) {
-            const col = gsap.utils.interpolate("#eff2f7", THEME_COLORS.credentials, self.progress);
-            snapZone.style.backgroundColor = col;
-            snapZone.style.setProperty("--snap-canvas-bg", col);
-          }
-        },
-        onEnter: () => {
-          applyTheme("credentials", false);
-        },
-        onEnterBack: () => {
-          applyTheme("credentials", false);
-        },
-        onLeaveBack: () => {
-          snapZone.setAttribute("data-snap-theme", "journey");
-          snapZone.setAttribute("data-journey-station", String(experience.length + 1));
-          snapZone.style.backgroundColor = "#eff2f7";
-          snapZone.style.setProperty("--snap-canvas-bg", "#eff2f7");
-        },
+        start: "top 50%",
+        end: "bottom 50%",
+        refreshPriority: -1,
+        invalidateOnRefresh: true,
+        onEnter: () => applyTheme("credentials", true),
+        onEnterBack: () => applyTheme("credentials", true),
+        onLeaveBack: () =>
+          applyTheme("journey", true, "#eff2f7", String(experience.length + 1)),
       });
 
-      // 5 -> 6. Credentials (#d8ecfe) -> Get In Touch (#ebf3f7, matching 02 / WHAT I DO)
+      // 5 -> 6. Credentials (#d8ecfe) <-> Get In Touch (#ebf3f7) — instant callback tween
       ScrollTrigger.create({
         trigger: contactEl,
-        start: "top 80%",
-        end: "top 30%",
-        scrub: 0.6,
-        onUpdate: (self) => {
-          if (self.isActive) {
-            const col = gsap.utils.interpolate(THEME_COLORS.credentials, THEME_COLORS.contact, self.progress);
-            snapZone.style.backgroundColor = col;
-            snapZone.style.setProperty("--snap-canvas-bg", col);
-          }
-        },
-        onEnter: () => {
-          applyTheme("contact", false);
-        },
-        onEnterBack: () => {
-          applyTheme("contact", false);
-        },
-        onLeaveBack: () => {
-          applyTheme("credentials", false);
-        },
+        start: "top 50%",
+        end: "bottom 50%",
+        refreshPriority: -1,
+        invalidateOnRefresh: true,
+        onEnter: () => applyTheme("contact", true),
+        onEnterBack: () => applyTheme("contact", true),
+        onLeaveBack: () => applyTheme("credentials", true),
       });
     }, snapZoneRef);
 
-    ScrollTrigger.addEventListener("refresh", syncTheme);
+    let scrollThemeRaf = 0;
+    const onScrollSyncTheme = () => {
+      if (scrollThemeRaf) return;
+      scrollThemeRaf = requestAnimationFrame(() => {
+        scrollThemeRaf = 0;
+        syncTheme(true);
+      });
+    };
+    const onRefreshSync = () => syncTheme(false);
+
+    window.addEventListener("scroll", onScrollSyncTheme, { passive: true });
+    ScrollTrigger.addEventListener("refresh", onRefreshSync);
+    const sortRaf = requestAnimationFrame(() => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    });
 
     return () => {
-      ScrollTrigger.removeEventListener("refresh", syncTheme);
+      cancelAnimationFrame(sortRaf);
+      if (scrollThemeRaf) cancelAnimationFrame(scrollThemeRaf);
+      window.removeEventListener("scroll", onScrollSyncTheme);
+      ScrollTrigger.removeEventListener("refresh", onRefreshSync);
       ctx.revert();
     };
   }, []);
 
   useEffect(() => {
     if (!isLoading && typeof window !== "undefined") {
-      const t = setTimeout(() => {
+      const t1 = window.setTimeout(() => {
+        ScrollTrigger.sort();
         ScrollTrigger.refresh();
-      }, 150);
-      return () => clearTimeout(t);
+      }, 180);
+      const t2 = window.setTimeout(() => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      }, 950);
+      return () => {
+        window.clearTimeout(t1);
+        window.clearTimeout(t2);
+      };
     }
+    return undefined;
   }, [isLoading]);
   return (
     <>

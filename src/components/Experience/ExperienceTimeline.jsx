@@ -318,6 +318,7 @@ export default function ExperienceTimeline({ experience = [] }) {
             start: "top top",
             end: () => `+=${getScrollAmount()}`,
             scrub: 1.5,
+            refreshPriority: 1,
           },
         });
       }
@@ -331,6 +332,13 @@ export default function ExperienceTimeline({ experience = [] }) {
         scrub: reducedMotion ? false : 1,
         invalidateOnRefresh: true,
         anticipatePin: 1,
+        refreshPriority: 1,
+        onLeave: () => {
+          lastStationRef.current = -1;
+        },
+        onLeaveBack: () => {
+          lastStationRef.current = -1;
+        },
         onUpdate: (self) => {
           const p = self.progress;
           const progressPercent = Math.round(p * 100);
@@ -366,7 +374,7 @@ export default function ExperienceTimeline({ experience = [] }) {
             stationCount - 1
           );
 
-          if (closestIdx !== lastStationRef.current) {
+          if (self.isActive && closestIdx !== lastStationRef.current) {
             lastStationRef.current = closestIdx;
             setActiveStation(closestIdx);
             const snapZone = snapZoneElRef.current;
@@ -375,12 +383,17 @@ export default function ExperienceTimeline({ experience = [] }) {
               snapZone.setAttribute("data-journey-station", String(closestIdx));
               const targetColor = JOURNEY_STATION_COLORS[closestIdx] || "#eef3f8";
               snapZone.style.setProperty("--snap-canvas-bg", targetColor);
-              gsap.to(snapZone, {
-                backgroundColor: targetColor,
-                duration: 0.65,
-                ease: "power2.out",
-                overwrite: "auto",
-              });
+              gsap.killTweensOf(snapZone, "backgroundColor");
+              if (reducedMotion) {
+                gsap.set(snapZone, { backgroundColor: targetColor });
+              } else {
+                gsap.to(snapZone, {
+                  backgroundColor: targetColor,
+                  duration: 0.32,
+                  ease: "power2.out",
+                  overwrite: "auto",
+                });
+              }
             }
           }
 
@@ -396,6 +409,10 @@ export default function ExperienceTimeline({ experience = [] }) {
           }
         },
       });
+      requestAnimationFrame(() => {
+        ScrollTrigger.sort();
+        ScrollTrigger.refresh();
+      });
     });
 
     // 2. Mobile (<= 860px): Vertical timeline with progressive vertical SVG connector
@@ -409,6 +426,12 @@ export default function ExperienceTimeline({ experience = [] }) {
         start: "top 75%",
         end: "bottom 75%",
         scrub: reducedMotion ? false : 0.8,
+        onLeave: () => {
+          lastMobileStationRef.current = -1;
+        },
+        onLeaveBack: () => {
+          lastMobileStationRef.current = -1;
+        },
         onUpdate: (self) => {
           const p = self.progress;
           const pathLength = mobilePathLengthRef.current;
@@ -447,7 +470,7 @@ export default function ExperienceTimeline({ experience = [] }) {
                   }
                 });
 
-                if (closestMobile !== lastMobileStationRef.current) {
+                if (self.isActive && closestMobile !== lastMobileStationRef.current) {
                   lastMobileStationRef.current = closestMobile;
                   setActiveMobileIndex(closestMobile);
                   const snapZone = snapZoneElRef.current;
@@ -456,12 +479,17 @@ export default function ExperienceTimeline({ experience = [] }) {
                     snapZone.setAttribute("data-journey-station", String(closestMobile));
                     const targetColor = JOURNEY_STATION_COLORS[closestMobile] || "#eef3f8";
                     snapZone.style.setProperty("--snap-canvas-bg", targetColor);
-                    gsap.to(snapZone, {
-                      backgroundColor: targetColor,
-                      duration: 0.65,
-                      ease: "power2.out",
-                      overwrite: "auto",
-                    });
+                    gsap.killTweensOf(snapZone, "backgroundColor");
+                    if (reducedMotion) {
+                      gsap.set(snapZone, { backgroundColor: targetColor });
+                    } else {
+                      gsap.to(snapZone, {
+                        backgroundColor: targetColor,
+                        duration: 0.32,
+                        ease: "power2.out",
+                        overwrite: "auto",
+                      });
+                    }
                   }
                 }
               }

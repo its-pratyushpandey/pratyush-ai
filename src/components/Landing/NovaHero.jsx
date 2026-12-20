@@ -250,7 +250,7 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
               trigger: section,
               start: 'top top',
               end: desktop ? 'bottom 28%' : 'bottom 42%',
-              scrub: 0.65,
+              scrub: true,
               invalidateOnRefresh: true,
             },
           });
@@ -277,9 +277,9 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
                 ease: 'none',
                 scrollTrigger: {
                   trigger: section,
-                  start: 'bottom 88%',
-                  end: 'bottom 32%',
-                  scrub: 0.6,
+                  start: 'bottom 94%',
+                  end: 'bottom 56%',
+                  scrub: true,
                   invalidateOnRefresh: true,
                 },
               }
@@ -616,14 +616,13 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
         </div>
 
         {/* Right Sculptural Column — Interactive 3D Neural Cortex Globe */}
-        <motion.div
-          ref={orbColRef}
-          className={styles.orbCol}
-          initial={{ opacity: 0, scale: 0.88 }}
-          animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.88 }}
-          transition={{ duration: 1.05, delay: 0.28, ease: EASE }}
-        >
-          <div className={styles.orbStage}>
+        <div ref={orbColRef} className={styles.orbCol}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.88 }}
+            animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.88 }}
+            transition={{ duration: 1.05, delay: 0.28, ease: EASE }}
+          >
+            <div className={styles.orbStage}>
             <div className={styles.orbHalo} aria-hidden="true" />
 
             {/* Razor-thin architectural corner ticks */}
@@ -661,17 +660,18 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
               className={styles.orbCanvas}
             />
           </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
 
       {/* Bottom Perimeter Bar */}
-      <motion.div
-        ref={bottomRef}
-        className={styles.bottomBar}
-        initial={{ opacity: 0 }}
-        animate={ready ? { opacity: 1 } : { opacity: 0 }}
-        transition={{ duration: 0.72, delay: 0.78, ease: EASE }}
-      >
+      <div ref={bottomRef} className={styles.bottomBarWrap}>
+        <motion.div
+          className={styles.bottomBar}
+          initial={{ opacity: 0 }}
+          animate={ready ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: 0.72, delay: 0.78, ease: EASE }}
+        >
         <div className={styles.localeLeft}>
           <span>Vijayawada, IN</span>
           <span className={styles.localeSep} />
@@ -698,7 +698,8 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
             <SiLeetcode />
           </a>
         </div>
-      </motion.div>
+        </motion.div>
+      </div>
 
       {/* Right-edge Vertical Scroll Indicator */}
       <a

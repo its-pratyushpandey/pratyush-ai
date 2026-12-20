@@ -43,7 +43,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #000000;
+  background: transparent;
   pointer-events: none;
 }
 
@@ -905,16 +905,21 @@
    Bottom Perimeter Bar & Vertical Scroll Cue
    ========================================================================== */
 
-.bottomBar {
+.bottomBarWrap {
   position: relative;
   z-index: 10;
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  will-change: transform, opacity;
+}
+
+.bottomBar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  max-width: 1380px;
-  margin: 0 auto;
   padding: 15px 0 clamp(16px, 2.4vh, 24px);
   border-top: 1px solid var(--h-line);
 }
