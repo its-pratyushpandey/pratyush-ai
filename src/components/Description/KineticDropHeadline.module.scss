@@ -235,12 +235,19 @@
   .shelfMeta {
     display: none;
   }
+  .groundShelves {
+    display: none;
+  }
 }
 
 @media (max-width: 480px) {
   .letterInner {
-    font-size: clamp(24px, 9.2vw, 38px);
-    line-height: 0.94;
+    font-size: clamp(24px, 7.6vw, 36px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+  }
+  .wordBlock {
+    margin-right: 8px;
   }
 }
 
@@ -250,5 +257,8 @@
   }
   .letterWrapper {
     transform: none !important;
+  }
+  .groundShelves {
+    display: none;
   }
 }

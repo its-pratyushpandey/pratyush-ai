@@ -328,7 +328,7 @@
 
 @media (max-width: 640px) {
   .backdrop {
-    padding: 10px 10px 0;
+    padding: max(10px, env(safe-area-inset-top)) 10px 0;
   }
 
   .dome {
@@ -345,6 +345,11 @@
     display: none;
   }
 
+  .closeBtn {
+    width: 36px;
+    height: 36px;
+  }
+
   .arcNav {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -354,7 +359,8 @@
 
   .arcPill {
     justify-content: center;
-    padding: 7px 6px;
+    min-height: 38px;
+    padding: 8px 6px;
     font-size: 11.5px;
     gap: 4px;
   }
@@ -387,8 +393,25 @@
   }
 
   .microChip {
-    height: 26px;
-    padding: 0 9px;
-    font-size: 9.5px;
+    height: 34px;
+    padding: 0 11px;
+    font-size: 10px;
+  }
+
+  .miniSocials a {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dome {
+    border-radius: 20px 20px 56px 56px / 20px 20px 32px 32px;
+    padding: 12px 12px 18px;
+  }
+
+  .arcNav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
   }
 }

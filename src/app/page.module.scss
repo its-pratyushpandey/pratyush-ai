@@ -6263,3 +6263,245 @@
     box-shadow: 0 0 12px rgba(99, 102, 241, 0.85);
   }
 }
+
+/* ==========================================================================
+   Comprehensive Mobile Compatibility Overrides (<= 640px)
+   Desktop & laptop layouts remain untouched above this breakpoint.
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .section {
+    padding: clamp(64px, 14vw, 92px) 16px;
+  }
+
+  .sectionTransitionBridge {
+    padding: 0 8px 28px;
+  }
+
+  .bridgeLineWrap {
+    gap: 8px;
+  }
+
+  .bridgePill {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    padding: 6px 12px;
+    gap: 6px;
+  }
+
+  /* About Section */
+  .portraitBlueprintHeader {
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: space-between;
+  }
+
+  .aboutStatsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .aboutStatCard {
+    padding: 14px 12px;
+  }
+
+  .aboutStatNumber {
+    font-size: clamp(24px, 6.5vw, 32px);
+  }
+
+  .aboutStatLabel {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .aboutChipsRow {
+    gap: 7px;
+  }
+
+  .aboutChip {
+    font-size: 11px;
+    padding: 6px 11px;
+  }
+
+  .aboutResumeButton,
+  .aboutJourneyButton {
+    min-height: 46px;
+  }
+
+  /* Skills / DomainStage Section */
+  .domainStage {
+    padding: 0;
+  }
+
+  .domainBlueprintHeader {
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .domainRule {
+    display: none;
+  }
+
+  .domainCoord,
+  .domainCoordEnd {
+    font-size: 9.5px;
+  }
+
+  .domainNumber {
+    font-size: clamp(38px, 11vw, 52px);
+  }
+
+  .domainTitle {
+    font-size: clamp(26px, 7.2vw, 34px);
+  }
+
+  .domainStatsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 100%;
+  }
+
+  .domainStatCard {
+    padding: 12px;
+
+    &:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .statValue {
+    font-size: 15px;
+  }
+
+  .deliverableItem {
+    padding: 14px;
+
+    &:hover,
+    &.deliverableItemActive {
+      padding-left: 16px;
+    }
+  }
+
+  .deliverableItemHeader {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .deliverableIndex {
+    margin-right: 4px;
+  }
+
+  .deliverableName {
+    font-size: 14px;
+  }
+
+  .deliverableBadge {
+    margin-right: 0;
+    font-size: 9px;
+    padding: 3px 8px;
+  }
+
+  .deliverableDesc {
+    padding-left: 0;
+    font-size: 13px;
+    margin-top: 8px;
+  }
+
+  .consoleHeader {
+    padding: 9px 12px;
+    gap: 8px;
+  }
+
+  .consoleTitle {
+    font-size: 9.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .consoleLive {
+    flex-shrink: 0;
+  }
+
+  .consoleBody {
+    padding: 12px 14px;
+    font-size: 11px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .consoleCode {
+    font-size: 10.5px;
+    line-height: 1.55;
+    white-space: pre;
+  }
+
+  .consoleFlow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .flowStep {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 8px 11px;
+  }
+
+  .flowArrow {
+    display: none;
+  }
+
+  .pipelineStage {
+    gap: 8px;
+    padding: 9px 11px;
+  }
+
+  .stageName {
+    font-size: 10.5px;
+  }
+
+  .stageStatus {
+    flex-shrink: 0;
+    font-size: 9px;
+  }
+
+  .skillsProgressTrack {
+    max-width: 100%;
+    gap: 6px;
+    padding: 7px 12px;
+  }
+
+  .progressStep {
+    min-height: 36px;
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .progressLine {
+    width: 14px;
+  }
+
+  /* Experience outer wrapper */
+  .experience {
+    padding: 56px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .portraitRule {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .aboutStatsGrid {
+    grid-template-columns: 1fr;
+  }
+}

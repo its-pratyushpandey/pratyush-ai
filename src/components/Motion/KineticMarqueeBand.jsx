@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import styles from './KineticMarqueeBand.module.scss';
@@ -10,55 +10,42 @@ if (typeof window !== 'undefined') {
 }
 
 const ROWS = [
-  { text: 'ARCHITECT', direction: 'left', accent: 'indigo', speed: '28s' },
-  { text: 'INTELLIGENCE', direction: 'right', accent: 'coral', speed: '34s' },
-  { text: 'SHIP AT SCALE', direction: 'left', accent: 'emerald', speed: '30s' },
+  { text: 'ARCHITECT', direction: 'left', accent: 'indigo', fromX: -6, toX: -32 },
+  { text: 'INTELLIGENCE', direction: 'right', accent: 'coral', fromX: -32, toX: -6 },
+  { text: 'SHIP AT SCALE', direction: 'left', accent: 'emerald', fromX: -8, toX: -34 },
 ];
+
+const COPIES = [0, 1, 2, 3];
 
 export default function KineticMarqueeBand() {
   const bandRef = useRef(null);
-  const rowRefs = useRef([]);
-  const [inView, setInView] = useState(false);
+  const trackRefs = useRef([]);
 
-  // Pause CSS marquee animations when offscreen
-  useEffect(() => {
-    const el = bandRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setInView(true);
-      return undefined;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.05 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  // Subtle scroll-linked horizontal parallax offset
   useEffect(() => {
     const el = bandRef.current;
     if (!el || typeof window === 'undefined') return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     const ctx = gsap.context(() => {
-      rowRefs.current.forEach((row, i) => {
-        if (!row) return;
-        const dir = i % 2 === 0 ? -4 : 4;
-        gsap.fromTo(
-          row,
-          { xPercent: -dir },
-          {
-            xPercent: dir,
-            ease: 'none',
-            force3D: true,
-            scrollTrigger: {
-              trigger: el,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.9,
-            },
-          }
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.65,
+          refreshPriority: -1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      ROWS.forEach((row, rIdx) => {
+        const track = trackRefs.current[rIdx];
+        if (!track) return;
+        tl.fromTo(
+          track,
+          { xPercent: row.fromX },
+          { xPercent: row.toX, ease: 'none', force3D: true },
+          0
         );
       });
     }, el);
@@ -66,29 +53,26 @@ export default function KineticMarqueeBand() {
     return () => ctx.revert();
   }, []);
 
-  const copies = [0, 1, 2, 3];
-
   return (
     <section
       ref={bandRef}
-      className={`${styles.band} ${inView ? styles.running : styles.paused}`}
+      className={styles.band}
+      data-kinetic-band="true"
       aria-hidden="true"
     >
       {ROWS.map((row, rIdx) => (
-        <div
-          key={row.text}
-          ref={(el) => {
-            rowRefs.current[rIdx] = el;
-          }}
-          className={styles.rowWrap}
-        >
+        <div key={row.text} className={styles.rowWrap}>
           <div
-            className={`${styles.track} ${row.direction === 'right' ? styles.right : styles.left}`}
-            style={{ '--marquee-speed': row.speed }}
+            ref={(el) => {
+              trackRefs.current[rIdx] = el;
+            }}
+            className={styles.track}
+            data-kinetic-row={rIdx}
+            data-kinetic-dir={row.direction}
           >
             {[0, 1].map((dup) => (
               <div key={dup} className={styles.group}>
-                {copies.map((cIdx) => {
+                {COPIES.map((cIdx) => {
                   const isAccent = cIdx === 2;
                   const isOutline = cIdx % 2 === 1 && !isAccent;
                   return (

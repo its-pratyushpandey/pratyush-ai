@@ -1915,10 +1915,37 @@
     margin-bottom: 12px;
   }
 
+  .stageList {
+    gap: clamp(52px, 12vw, 76px);
+  }
+
+  .multiLayerStage {
+    min-height: auto;
+  }
+
   .bigScreenViewport {
     min-height: auto;
     padding: 14px 10px;
     border-radius: 20px;
+  }
+
+  .bigScreenArrowBtn {
+    width: 42px;
+    height: 42px;
+    top: 10px;
+    right: 10px;
+
+    svg {
+      font-size: 18px;
+    }
+  }
+
+  .floatingViewBadge {
+    width: 44px;
+    height: 44px;
+    bottom: 10px;
+    right: 10px;
+    font-size: 10px;
   }
 
   .masterDashboardWindow {
@@ -1942,13 +1969,30 @@
   }
 
   .windowTopBar {
-    padding: 10px 12px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  .windowDots {
+    gap: 5px;
+
+    span {
+      width: 8px;
+      height: 8px;
+    }
   }
 
   .windowUrlPill {
-    font-size: 10px;
-    padding: 4px 10px;
-    max-width: 160px;
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    font-size: 9.5px;
+    padding: 3px 8px;
+  }
+
+  .windowRightActions {
+    flex-shrink: 0;
+    gap: 6px;
   }
 
   .activePillDot,
@@ -1964,6 +2008,26 @@
 
   .windowCanvas {
     padding: 14px;
+  }
+
+  .nexthireCanvas,
+  .ariseCanvas {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .nexthireHeaderRow,
+  .ariseHeaderRow {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .candidateTile,
+  .atsScoreBox {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 12px;
   }
 
   .scorePillsRow {
@@ -1987,6 +2051,11 @@
     line-height: 1.1;
   }
 
+  .stageDesc {
+    font-size: 14px;
+    padding-left: 12px;
+  }
+
   .metaTopCapsuleRow {
     flex-direction: column;
     align-items: flex-start;
@@ -1996,12 +2065,28 @@
   .stageActions {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
 
     .actionBtnPrimary,
     .actionBtnOutline {
       width: 100%;
+      min-height: 44px;
+      padding: 12px 18px;
       justify-content: center;
     }
+  }
+
+  .viewMoreContainer {
+    margin-top: 44px;
+  }
+
+  .viewMoreBtn {
+    width: 100%;
+    max-width: 340px;
+    justify-content: center;
+    min-height: 46px;
+    padding: 13px 22px;
+    font-size: 11.5px;
   }
 }
 
