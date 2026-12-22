@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { FiSearch } from 'react-icons/fi';
 import CommandDrawer from './CommandDrawer';
+import RollingText from '../Motion/RollingText';
 import styles from './AdaptiveDock.module.scss';
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -16,11 +18,13 @@ const SECTIONS = [
   { id: 'contact', label: 'Contact', code: '06' },
 ];
 
-export default function AdaptiveDock({ profile = {} }) {
-  const [showDock, setShowDock] = useState(false);
+export default function AdaptiveDock({ profile = {}, onOpenCaseStudy }) {
+  const [pastHero, setPastHero] = useState(false);
+  const [isHiddenByScroll, setIsHiddenByScroll] = useState(false);
   const [activeId, setActiveId] = useState('about');
   const [isDark, setIsDark] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const lastScrollYRef = useRef(0);
 
   const email = profile.email || 'pratyush.me.ai@gmail.com';
 
@@ -32,13 +36,64 @@ export default function AdaptiveDock({ profile = {} }) {
 
     const heroObserver = new IntersectionObserver(
       ([entry]) => {
-        setShowDock(!entry.isIntersecting);
+        const outside = !entry.isIntersecting;
+        setPastHero(outside);
+        if (!outside) setIsHiddenByScroll(false);
       },
       { threshold: 0.14 }
     );
     heroObserver.observe(homeEl);
     return () => heroObserver.disconnect();
   }, []);
+
+  // Scroll-direction hysteresis: hide on scroll-down so dock never overlaps headers; reveal on scroll-up
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    lastScrollYRef.current = window.scrollY;
+    let rafId = 0;
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const y = window.scrollY;
+        const delta = y - lastScrollYRef.current;
+
+        if (y < 140) {
+          setIsHiddenByScroll(false);
+        } else if (delta > 12) {
+          setIsHiddenByScroll(true);
+        } else if (delta < -10) {
+          setIsHiddenByScroll(false);
+        }
+        lastScrollYRef.current = y;
+      });
+    };
+
+    const onPointerNearTop = (e) => {
+      if (e.pointerType === 'touch') return;
+      if (e.clientY <= 52 && pastHero) {
+        setIsHiddenByScroll(false);
+      }
+    };
+
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setMenuOpen((prev) => !prev);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointermove', onPointerNearTop, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', onPointerNearTop);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [pastHero]);
 
   // Track active section cleanly via IntersectionObserver
   useEffect(() => {
@@ -66,7 +121,7 @@ export default function AdaptiveDock({ profile = {} }) {
 
     const sync = () => {
       const theme = snapZone.getAttribute('data-snap-theme') || 'hero';
-      setIsDark(theme === 'work' || theme === 'hero');
+      setIsDark(theme === 'work' || theme === 'hero' || theme === 'contact');
     };
     sync();
 
@@ -77,22 +132,28 @@ export default function AdaptiveDock({ profile = {} }) {
 
   const scrollTo = useCallback((e, id) => {
     e?.preventDefault?.();
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (typeof window !== 'undefined' && typeof window.__scrollToSection === 'function') {
+      window.__scrollToSection(id);
+    } else {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }, []);
 
   const activeSection = SECTIONS.find((s) => s.id === activeId) || SECTIONS[0];
+  const visible = pastHero && (!isHiddenByScroll || menuOpen);
 
   return (
     <>
       <AnimatePresence>
-        {showDock && (
+        {visible && (
           <motion.header
             className={`${styles.dockWrap} ${isDark ? styles.dark : styles.light}`}
-            initial={{ y: -72, opacity: 0 }}
+            initial={{ y: -88, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -72, opacity: 0 }}
-            transition={{ duration: 0.42, ease: EASE }}
+            exit={{ y: -88, opacity: 0 }}
+            transition={{ duration: 0.34, ease: EASE }}
+            onFocusCapture={() => setIsHiddenByScroll(false)}
             aria-label="Floating section navigation"
           >
             <div className={styles.dock}>
@@ -122,7 +183,9 @@ export default function AdaptiveDock({ profile = {} }) {
                           transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                         />
                       )}
-                      <span className={styles.dockLinkText}>{sec.label}</span>
+                      <span className={styles.dockLinkText}>
+                        <RollingText>{sec.label}</RollingText>
+                      </span>
                     </a>
                   );
                 })}
@@ -133,12 +196,22 @@ export default function AdaptiveDock({ profile = {} }) {
               </span>
 
               <div className={styles.dockRight}>
+                <button
+                  type="button"
+                  className={styles.dockCmdBtn}
+                  onClick={() => setMenuOpen(true)}
+                  aria-label="Open command search (Cmd+K)"
+                  title="Search & jump (⌘K)"
+                >
+                  <FiSearch aria-hidden="true" />
+                  <kbd>⌘K</kbd>
+                </button>
                 <a
                   href={`mailto:${email}`}
                   className={styles.dockTalk}
                   data-cursor="arrow"
                 >
-                  Let&apos;s talk
+                  <RollingText>Let&apos;s talk</RollingText>
                 </a>
                 <button
                   type="button"
@@ -165,6 +238,7 @@ export default function AdaptiveDock({ profile = {} }) {
         onClose={() => setMenuOpen(false)}
         profile={profile}
         activeId={activeId}
+        onOpenCaseStudy={onOpenCaseStudy}
       />
     </>
   );

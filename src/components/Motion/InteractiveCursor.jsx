@@ -7,8 +7,11 @@ const CURSOR_CONFIG = {
   default: { label: '', isArrow: false },
   pointer: { label: '', isArrow: false },
   view: { label: 'VIEW ↗', isArrow: false },
+  case: { label: 'CASE STUDY', isArrow: false },
   arrow: { label: '↗', isArrow: true },
   copy: { label: 'COPY', isArrow: false },
+  drag: { label: 'DRAG', isArrow: false },
+  explore: { label: 'EXPLORE', isArrow: false },
   talk: { label: '↗', isArrow: true },
 };
 
@@ -28,9 +31,6 @@ export default function InteractiveCursor() {
 
     setEnabled(true);
 
-    const dot = dotRef.current;
-    const ring = ringRef.current;
-
     let rafId = 0;
     let tx = -120;
     let ty = -120;
@@ -42,7 +42,7 @@ export default function InteractiveCursor() {
     const updateTheme = () => {
       const snapZone = document.querySelector('[data-snap-theme]');
       const theme = snapZone?.getAttribute('data-snap-theme') || 'hero';
-      setSurface(theme === 'hero' || theme === 'work' ? 'dark' : 'light');
+      setSurface(theme === 'hero' || theme === 'work' || theme === 'contact' ? 'dark' : 'light');
     };
 
     updateTheme();
@@ -56,8 +56,8 @@ export default function InteractiveCursor() {
     const tick = () => {
       const dotEl = dotRef.current;
       const ringEl = ringRef.current;
-      rx += (tx - rx) * 0.2;
-      ry += (ty - ry) * 0.2;
+      rx += (tx - rx) * 0.22;
+      ry += (ty - ry) * 0.22;
 
       if (dotEl) {
         dotEl.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
@@ -147,8 +147,6 @@ export default function InteractiveCursor() {
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
       if (rafId) cancelAnimationFrame(rafId);
-      if (dot) dot.style.transform = '';
-      if (ring) ring.style.transform = '';
     };
   }, []);
 
@@ -156,22 +154,22 @@ export default function InteractiveCursor() {
 
   const cfg = CURSOR_CONFIG[mode] || CURSOR_CONFIG.default;
   const surfaceClass = surface === 'dark' ? styles.dark : styles.light;
+  const showDot = mode === 'default' || mode === 'pointer';
 
   return (
     <div
       className={`${styles.cursorRoot} ${surfaceClass} ${visible ? styles.visible : ''}`}
       aria-hidden="true"
     >
-      <div
-        ref={dotRef}
-        className={`${styles.dot} ${mode !== 'default' && mode !== 'pointer' ? styles.dotHidden : ''}`}
-      />
-      <div ref={ringRef} className={`${styles.ring} ${styles[`mode_${mode}`] || ''}`}>
-        {cfg.label && (
-          <span className={`${styles.ringLabel} ${cfg.isArrow ? styles.ringArrow : ''}`}>
-            {cfg.label}
-          </span>
-        )}
+      <div ref={dotRef} className={`${styles.dot} ${!showDot ? styles.dotHidden : ''}`} />
+      <div ref={ringRef} className={styles.ringOuter}>
+        <div className={`${styles.ring} ${styles[`mode_${mode}`] || ''}`}>
+          {cfg.label && (
+            <span className={`${styles.ringLabel} ${cfg.isArrow ? styles.ringArrow : ''}`}>
+              {cfg.label}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

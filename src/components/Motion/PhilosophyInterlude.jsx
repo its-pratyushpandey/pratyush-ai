@@ -52,16 +52,16 @@ export default function PhilosophyInterlude() {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         targets,
-        { opacity: 0.2 },
+        { opacity: 0.24 },
         {
           opacity: 1,
           stagger: 0.08,
           ease: 'none',
           scrollTrigger: {
             trigger: el,
-            start: 'top 78%',
-            end: 'center 42%',
-            scrub: 0.65,
+            start: 'top 90%',
+            end: 'center 62%',
+            scrub: 0.45,
           },
         }
       );
@@ -75,7 +75,7 @@ export default function PhilosophyInterlude() {
             ease: 'power2.out',
             scrollTrigger: {
               trigger: el,
-              start: 'top 62%',
+              start: 'top 64%',
               end: 'center 38%',
               scrub: 0.6,
             },

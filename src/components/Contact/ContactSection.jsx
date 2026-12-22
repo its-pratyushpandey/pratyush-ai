@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import {
   FiAlertCircle,
   FiArrowUp,
@@ -16,138 +16,32 @@ import {
   FiMapPin,
   FiPhone,
   FiSend,
-} from "react-icons/fi";
-import styles from "./ContactSection.module.scss";
-import pageStyles from "../../app/page.module.scss";
+} from 'react-icons/fi';
+import { FOOTER_GROUPS, PROFILE } from '../../data/portfolioData';
+import Magnetic from '../../common/Magnetic';
+import RollingText from '../Motion/RollingText';
+import styles from './ContactSection.module.scss';
 
-if (typeof window !== "undefined") {
+if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const footerGroups = [
-  {
-    label: "Professional",
-    links: [
-      { label: "LinkedIn", href: "https://www.linkedin.com/in/pratyush-pandey1/" },
-      { label: "GitHub", href: "https://github.com/its-pratyushpandey" },
-      { label: "Peerlist", href: "https://peerlist.io/pratyushmeai" },
-      { label: "Product Hunt", href: "https://www.producthunt.com/@pratyush_kumar_pandey" },
-    ],
-  },
-  {
-    label: "Writing",
-    links: [
-      { label: "Medium", href: "https://medium.com/@pratyush.me.ai" },
-      { label: "DEV Community", href: "https://dev.to/pratyush_kumarpandey_0f5" },
-      { label: "Hashnode", href: "https://hashnode.com/@pratyushpandey" },
-      { label: "In Plain English", href: "https://plainenglish.io/author/pratyush-kumar-pandey" },
-      { label: "Substack", href: "https://substack.com/@pratyushkumarpandey" },
-    ],
-  },
-  {
-    label: "Build & Learn",
-    links: [
-      { label: "LeetCode", href: "https://leetcode.com/u/mNJTujizno3/" },
-      { label: "CodeChef", href: "https://www.codechef.com/users/rayomensukuna1" },
-      { label: "GeeksforGeeks", href: "https://www.geeksforgeeks.org/profile/pratyuscruz" },
-      { label: "Kaggle", href: "https://www.kaggle.com/pratyushkumarpandeyy" },
-      { label: "Devpost", href: "https://devpost.com/pratyush-me-ai" },
-    ],
-  },
-  {
-    label: "Elsewhere",
-    links: [
-      { label: "X / Twitter", href: "https://x.com/prat86517" },
-      { label: "YouTube", href: "https://www.youtube.com/@PratyushKumarPandey-j1n" },
-      { label: "Reddit", href: "https://www.reddit.com/user/Pandey_Pratyush/" },
-       { label: "Instagram", href: "https://www.instagram.com/its.pratyush_pandey" },
-    ],
-  },
-];
-
-function StaggeredWordReveal({
-  text,
-  className = "",
-  delay = 0,
-  highlightWords = [],
-  gradientWords = [],
-}) {
-  const words = text.split(" ");
-  return (
-    <motion.span
-      className={`${pageStyles.staggeredWordWrapper} ${className}`}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.15 }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: 0.05,
-            delayChildren: delay,
-          },
-        },
-      }}
-    >
-      {words.map((word, i) => {
-        const cleanWord = word.replace(/[^a-zA-Z0-9]/g, "");
-        const isHighlight = highlightWords.includes(cleanWord) || highlightWords.includes(word);
-        const isGradient = gradientWords.includes(cleanWord) || gradientWords.includes(word);
-
-        return (
-          <span key={`${word}-${i}`} className={pageStyles.wordMask}>
-            <motion.span
-              className={`${pageStyles.wordInner} ${
-                isHighlight ? pageStyles.wordHighlight : ""
-              } ${isGradient ? pageStyles.wordGradient : ""}`}
-              variants={{
-                hidden: { y: "120%", opacity: 0 },
-                visible: {
-                  y: "0%",
-                  opacity: 1,
-                  transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] },
-                },
-              }}
-            >
-              {word}
-            </motion.span>
-            <span> </span>
-          </span>
-        );
-      })}
-    </motion.span>
-  );
-}
-
-const DEFAULT_PROFILE = {
-  name: "Pratyush Kumar Pandey",
-  shortName: "Pratyush Pandey",
-  email: "pratyush.me.ai@gmail.com",
-  phone: "+91-7562920811",
-  github: "https://github.com/its-pratyushpandey",
-  linkedin: "https://www.linkedin.com/in/pratyush-pandey1/",
-  leetcode: "https://leetcode.com/u/mNJTujizno3/",
-  resume: "https://dev.pratyushpandey.me/presume.pdf",
-  location: "Vijayawada, India",
-  maps: "https://maps.app.goo.gl/dPjAwKErtBJW6kRo9",
-};
-
-/** Isolated local clock so the 30s tick never re-renders the Contact form or footer links. */
 const ContactLocalClock = React.memo(function ContactLocalClock() {
-  const [localTime, setLocalTime] = useState("");
+  const [localTime, setLocalTime] = useState('');
 
   useEffect(() => {
     const updateTime = () => {
       try {
-        const formatted = new Intl.DateTimeFormat("en-IN", {
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-          timeZone: "Asia/Kolkata",
-        }).format(new Date());
-        setLocalTime(formatted);
+        setLocalTime(
+          new Intl.DateTimeFormat('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+            timeZone: 'Asia/Kolkata',
+          }).format(new Date())
+        );
       } catch (err) {
-        setLocalTime("--:--");
+        setLocalTime('--:--');
       }
     };
 
@@ -159,187 +53,132 @@ const ContactLocalClock = React.memo(function ContactLocalClock() {
   return (
     <span className={styles.liveClockBadge} suppressHydrationWarning>
       <span className={styles.liveClockDot} />
-      {localTime || "--:--"} IST
+      {localTime || '--:--'} IST
     </span>
   );
 });
 
-const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PROFILE }, ref) {
+const ContactSection = forwardRef(function ContactSection({ profile = PROFILE }, ref) {
   const sectionRef = useRef(null);
   useImperativeHandle(ref, () => sectionRef.current);
 
-  // GSAP animation targets
-  const watermarkRef = useRef(null);
-  const bridgeLineLeftRef = useRef(null);
-  const bridgeLineRightRef = useRef(null);
+  const bridgeLeftRef = useRef(null);
+  const bridgeRightRef = useRef(null);
   const bridgePillRef = useRef(null);
-  const cardsWrapRef = useRef(null);
-  const formRef = useRef(null);
-  const directoryRef = useRef(null);
-  const bottomBarRef = useRef(null);
+  const footerWordmarkRef = useRef(null);
 
-  // Copy Email State: 'idle' | 'copied' | 'error'
-  const [copyStatus, setCopyStatus] = useState("idle");
+  const [copyStatus, setCopyStatus] = useState('idle');
   const copyTimerRef = useRef(null);
 
-  // Form State
   const [formState, setFormState] = useState({
-    name: "",
-    email: "",
-    message: "",
-    hp_company: "",
+    name: '',
+    email: '',
+    message: '',
+    hp_company: '',
   });
-  const [formStatus, setFormStatus] = useState({ type: "idle", message: "" });
+  const [formStatus, setFormStatus] = useState({ type: 'idle', message: '', unconfigured: false });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Cleanup copy timer on unmount
   useEffect(() => {
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
 
-  // 2. Coordinated GSAP Entrance Sequence
   useEffect(() => {
     const sectionEl = sectionRef.current;
-    if (!sectionEl) return;
-
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!sectionEl || typeof window === 'undefined') return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
     const ctx = gsap.context(() => {
-      if (prefersReducedMotion) {
-        gsap.set(
-          [
-            bridgePillRef.current,
-            bridgeLineLeftRef.current,
-            bridgeLineRightRef.current,
-            formRef.current,
-            directoryRef.current,
-            bottomBarRef.current,
-          ],
-          { opacity: 1, y: 0, scaleX: 1 }
-        );
-        if (cardsWrapRef.current) {
-          gsap.set(cardsWrapRef.current.children, { opacity: 1, y: 0 });
-        }
-        return;
-      }
-
-      // Parallax scroll on ghost watermark
-      if (watermarkRef.current) {
-        gsap.fromTo(
-          watermarkRef.current,
-          { y: 30, opacity: 0.02 },
-          {
-            y: -40,
-            opacity: 0.065,
-            ease: "none",
+      if (bridgePillRef.current && bridgeLeftRef.current && bridgeRightRef.current) {
+        gsap
+          .timeline({
             scrollTrigger: {
               trigger: sectionEl,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.8,
+              start: 'top 90%',
+              once: true,
+            },
+          })
+          .fromTo(
+            bridgePillRef.current,
+            { opacity: 0, scale: 0.9 },
+            { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' }
+          )
+          .fromTo(
+            [bridgeLeftRef.current, bridgeRightRef.current],
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.65, ease: 'power3.out', stagger: 0.08 },
+            '-=0.22'
+          );
+      }
+
+      if (footerWordmarkRef.current) {
+        gsap.fromTo(
+          footerWordmarkRef.current,
+          { yPercent: 26, opacity: 0.35 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: footerWordmarkRef.current,
+              start: 'top bottom',
+              end: 'bottom bottom',
+              scrub: 0.7,
             },
           }
         );
       }
-
-      // Master section entrance timeline
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionEl,
-          start: "top 78%",
-          toggleActions: "play none none none",
-        },
-      });
-
-      // Transition bridge line expansion
-      tl.fromTo(
-        bridgePillRef.current,
-        { opacity: 0, scale: 0.88 },
-        { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" }
-      )
-        .fromTo(
-          [bridgeLineLeftRef.current, bridgeLineRightRef.current],
-          { scaleX: 0 },
-          { scaleX: 1, duration: 0.7, ease: "power3.out", stagger: 0.08 },
-          "-=0.25"
-        )
-        // Staggered reveal of contact information cards
-        .fromTo(
-          cardsWrapRef.current ? cardsWrapRef.current.children : [],
-          { opacity: 0, y: 26 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            stagger: 0.09,
-            ease: "power3.out",
-          },
-          "-=0.2"
-        )
-        // Form panel reveal
-        .fromTo(
-          formRef.current,
-          { opacity: 0, y: 24 },
-          { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" },
-          "-=0.2"
-        )
-        // Directory grid reveal
-        .fromTo(
-          directoryRef.current,
-          { opacity: 0, y: 24 },
-          { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" },
-          "-=0.25"
-        )
-        // Bottom bar reveal
-        .fromTo(
-          bottomBarRef.current,
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" },
-          "-=0.2"
-        );
     }, sectionEl);
 
     return () => ctx.revert();
   }, []);
 
-  // 3. Email Copy Action
-  const handleCopyEmail = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const userEmail = profile.email || PROFILE.email;
+  const userPhone = profile.phone || PROFILE.phone;
+  const userLocation = profile.location || PROFILE.location;
+  const userMaps = profile.maps || PROFILE.maps;
+  const userName = profile.name || PROFILE.name;
 
+  const handleCopyEmail = async (e) => {
+    e?.preventDefault?.();
+    e?.stopPropagation?.();
     try {
-      const emailToCopy = profile.email || DEFAULT_PROFILE.email;
-      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(emailToCopy);
-        setCopyStatus("copied");
-        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = setTimeout(() => setCopyStatus("idle"), 2500);
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(userEmail);
       } else {
-        throw new Error("Clipboard API unavailable");
+        const ta = document.createElement('textarea');
+        ta.value = userEmail;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
       }
-    } catch (err) {
-      setCopyStatus("error");
+      setCopyStatus('copied');
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopyStatus("idle"), 3000);
+      copyTimerRef.current = setTimeout(() => setCopyStatus('idle'), 2500);
+    } catch (err) {
+      setCopyStatus('error');
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopyStatus('idle'), 3000);
     }
   };
 
   const scrollToTop = (e) => {
     e.preventDefault();
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (typeof window !== 'undefined' && typeof window.__scrollToSection === 'function') {
+      window.__scrollToSection('home');
+    } else if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
   const handleFormChange = (event) => {
     const { name, value } = event.target;
     setFormState((current) => ({ ...current, [name]: value }));
-    if (formStatus.type !== "idle") {
-      setFormStatus({ type: "idle", message: "" });
+    if (formStatus.type !== 'idle') {
+      setFormStatus({ type: 'idle', message: '', unconfigured: false });
     }
   };
 
@@ -348,40 +187,46 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
     if (isSubmitting) return;
 
     setIsSubmitting(true);
-    setFormStatus({ type: "idle", message: "" });
+    setFormStatus({ type: 'idle', message: '', unconfigured: false });
 
     try {
-      const response = await fetch("/api/contact", {
+      const response = await fetch('/api/contact', {
         body: JSON.stringify(formState),
-        headers: { "Content-Type": "application/json" },
-        method: "POST",
+        headers: { 'Content-Type': 'application/json' },
+        method: 'POST',
       });
       const result = await response.json();
 
       if (!response.ok || !result.ok) {
-        throw new Error(result.error || "Unable to send your message right now.");
+        const isUnconfigured = response.status === 503 || result.configured === false;
+        setFormStatus({
+          type: 'error',
+          message: result.error || 'Unable to send your message right now.',
+          unconfigured: isUnconfigured,
+        });
+        return;
       }
 
       setFormStatus({
-        type: "success",
-        message: result.message || "Message sent successfully. I’ll be in touch soon.",
+        type: 'success',
+        message: result.message || "Message sent successfully. I'll be in touch soon.",
+        unconfigured: false,
       });
-      setFormState({ name: "", email: "", message: "", hp_company: "" });
+      setFormState({ name: '', email: '', message: '', hp_company: '' });
     } catch (error) {
       setFormStatus({
-        type: "error",
-        message: error.message || "Unable to send your message right now.",
+        type: 'error',
+        message: error.message || 'Unable to send your message right now.',
+        unconfigured: false,
       });
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const userEmail = profile.email || DEFAULT_PROFILE.email;
-  const userPhone = profile.phone || DEFAULT_PROFILE.phone;
-  const userLocation = profile.location || DEFAULT_PROFILE.location;
-  const userMaps = profile.maps || DEFAULT_PROFILE.maps;
-  const userName = profile.name || DEFAULT_PROFILE.name;
+  const mailtoFallbackHref = `mailto:${userEmail}?subject=${encodeURIComponent(
+    `Portfolio Inquiry from ${formState.name || 'Visitor'}`
+  )}&body=${encodeURIComponent(formState.message || '')}`;
 
   return (
     <section
@@ -390,87 +235,72 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
       className={styles.contactSection}
       aria-labelledby="contact-heading"
     >
-      {/* Subtle Atmospheric Grid & Light Orbs */}
       <div className={styles.bgGrid} aria-hidden="true" />
-      <div className={styles.ambientOrbs} aria-hidden="true">
-        <span className={styles.orbViolet} />
-        <span className={styles.orbMint} />
-        <span className={styles.orbGeometryRing} />
-      </div>
+      <div className={styles.ambientGlow} aria-hidden="true" />
 
-      {/* Architectural Transition Bridge 05 -> 06 */}
-      <div className={styles.transitionBridge} aria-hidden="true">
-        <div className={styles.bridgeGlow} />
-        <div className={styles.bridgeLineWrap}>
-          <span ref={bridgeLineLeftRef} className={styles.bridgeLineLeft} />
-          <div ref={bridgePillRef} className={styles.bridgePill}>
-            <span className={styles.bridgeDot} />
-            <span>05 // CREDENTIALS → 06 // GET IN TOUCH</span>
-          </div>
-          <span ref={bridgeLineRightRef} className={styles.bridgeLineRight} />
+      {/* Transition Bridge */}
+      <div className={styles.bridge} aria-hidden="true">
+        <span ref={bridgeLeftRef} className={styles.bridgeLineLeft} />
+        <div ref={bridgePillRef} className={styles.bridgePill}>
+          <span className={styles.bridgeDot} />
+          <span>05 // CREDENTIALS → 06 // GET IN TOUCH</span>
         </div>
+        <span ref={bridgeRightRef} className={styles.bridgeLineRight} />
       </div>
 
       <div className={styles.container}>
-        {/* Main Section Editorial Header (Exact match to screenshot) */}
-        <div className={`${pageStyles.editorialHeaderWrap} ${pageStyles.light} ${pageStyles.contactHeadingWrap}`}>
-          {/* Background Ghost Watermark Title */}
-          <div ref={watermarkRef} className={pageStyles.sectionWatermark} aria-hidden="true">
-            CONTACT
+        {/* Oversized Editorial Heading */}
+        <div className={styles.headingBlock}>
+          <div className={styles.eyebrow}>
+            <span className={styles.eyebrowDot} />
+            <span>06 / GET IN TOUCH · AVAILABLE FOR 2026–27</span>
           </div>
 
-          {/* Eyebrow Badge with Glowing Dot */}
-         
-
-          {/* Staggered Multi-Line Animated Headline */}
-          <h2 id="contact-heading" className={pageStyles.editorialHeadline}>
-            <span className={pageStyles.editorialHeadlineLine1}>
-              <StaggeredWordReveal text="Have an idea?" />
-            </span>
-            <span className={pageStyles.editorialHeadlineLine2}>
-              <StaggeredWordReveal
-                text="Let's make it real."
-                delay={0.15}
-                gradientWords={["Let's", "make", "it", "real.", "real", "Lets"]}
-              />
-            </span>
+          <h2 id="contact-heading" className={styles.headline}>
+            <span className={styles.headlineSans}>Have an idea?</span>
+            <span className={styles.headlineSerif}>Let&apos;s make it real.</span>
           </h2>
 
-          {/* Subtitle / Intro paragraph */}
-          <motion.p
-            className={pageStyles.editorialIntro}
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.65, delay: 0.2 }}
-          >
-            Whether it&apos;s a new opportunity, an engineering collaboration, or a chat about AI and
-            full-stack systems — I&apos;d love to connect.
-          </motion.p>
+          <p className={styles.intro}>
+            Whether it&apos;s a new opportunity, an engineering collaboration, or a conversation about AI and full-stack systems — I&apos;d love to connect.
+          </p>
 
-          {/* START A CONVERSATION Link */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            style={{ marginTop: "24px" }}
-          >
-            <a
-              href={`mailto:${userEmail}`}
-              className={pageStyles.contactCta}
-              data-cursor="arrow"
-              aria-label="Start a conversation via direct email"
-            >
-              Start a conversation <FiArrowUpRight />
-            </a>
-          </motion.div>
+          <div className={styles.ctaRow}>
+            <Magnetic>
+              <a
+                href={`mailto:${userEmail}`}
+                className={styles.ctaPrimary}
+                data-cursor="talk"
+              >
+                <RollingText>Start a conversation</RollingText>
+                <FiArrowUpRight aria-hidden="true" />
+              </a>
+            </Magnetic>
+            <Magnetic>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className={styles.ctaSecondary}
+                data-cursor="copy"
+              >
+                {copyStatus === 'copied' ? <FiCheck /> : <FiCopy />}
+                <RollingText>
+                  {copyStatus === 'copied' ? 'Email copied!' : userEmail}
+                </RollingText>
+              </button>
+            </Magnetic>
+          </div>
         </div>
 
-        {/* Contact Information Cards Hub (4-card balanced dashboard) */}
-        <div ref={cardsWrapRef} className={styles.cardsGrid}>
-          {/* Email Card */}
-          <div className={styles.contactCard}>
+        {/* 4 Contact Info Cards */}
+        <div className={styles.cardsGrid}>
+          <motion.div
+            className={styles.contactCard}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.48 }}
+          >
             <div className={styles.cardIcon}>
               <FiAtSign aria-hidden="true" />
             </div>
@@ -486,52 +316,25 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
                 type="button"
                 onClick={handleCopyEmail}
                 data-cursor="copy"
-                className={`${styles.copyButton} ${
-                  copyStatus === "copied"
-                    ? styles.copySuccess
-                    : copyStatus === "error"
-                    ? styles.copyError
-                    : ""
+                className={`${styles.copyBtn} ${
+                  copyStatus === 'copied' ? styles.copySuccess : ''
                 }`}
-                aria-label={
-                  copyStatus === "copied"
-                    ? "Email copied to clipboard"
-                    : copyStatus === "error"
-                    ? "Failed to copy email"
-                    : "Copy email address"
-                }
-                title="Copy email to clipboard"
+                aria-label="Copy email address"
               >
-                {copyStatus === "copied" ? (
-                  <>
-                    <FiCheck aria-hidden="true" /> Copied!
-                  </>
-                ) : copyStatus === "error" ? (
-                  <>
-                    <FiAlertCircle aria-hidden="true" /> Failed
-                  </>
-                ) : (
-                  <>
-                    <FiCopy aria-hidden="true" /> Copy
-                  </>
-                )}
+                {copyStatus === 'copied' ? <FiCheck /> : copyStatus === 'error' ? <FiAlertCircle /> : <FiCopy />}
+                <span>{copyStatus === 'copied' ? 'Copied' : copyStatus === 'error' ? 'Error' : 'Copy'}</span>
               </button>
-              <a
-                href={`mailto:${userEmail}`}
-                className={styles.cardDirectLink}
-                aria-label="Open email client"
-                title="Open mail client"
-              >
-                <FiArrowUpRight aria-hidden="true" />
-              </a>
             </div>
-          </div>
+          </motion.div>
 
-          {/* Phone Card */}
-          <a
+          <motion.a
             href={`tel:${userPhone}`}
             className={styles.contactCard}
-            aria-label={`Call or WhatsApp: ${userPhone}`}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.48, delay: 0.05 }}
+            data-cursor="arrow"
           >
             <div className={styles.cardIcon}>
               <FiPhone aria-hidden="true" />
@@ -542,15 +345,18 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
               <span className={styles.cardSubtitle}>Call or WhatsApp</span>
             </div>
             <FiArrowUpRight className={styles.cardArrow} aria-hidden="true" />
-          </a>
+          </motion.a>
 
-          {/* Location Card */}
-          <a
+          <motion.a
             href={userMaps}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.contactCard}
-            aria-label={`Location: ${userLocation} (opens Google Maps)`}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.48, delay: 0.1 }}
+            data-cursor="arrow"
           >
             <div className={styles.cardIcon}>
               <FiMapPin aria-hidden="true" />
@@ -561,12 +367,14 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
               <span className={styles.cardSubtitle}>Andhra Pradesh, India</span>
             </div>
             <FiArrowUpRight className={styles.cardArrow} aria-hidden="true" />
-          </a>
+          </motion.a>
 
-          {/* Local Time Card */}
-          <div
+          <motion.div
             className={styles.contactCard}
-            aria-label="Current local time in Vijayawada, India (IST)"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.48, delay: 0.15 }}
           >
             <div className={styles.cardIcon}>
               <FiClock aria-hidden="true" />
@@ -578,27 +386,34 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
               </strong>
               <span className={styles.cardSubtitle}>Asia/Kolkata (UTC +05:30)</span>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Project Inquiry Form Panel */}
-        <div ref={formRef} className={styles.contactFormPanel}>
+        <motion.div
+          className={styles.formPanel}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.55 }}
+        >
           <div className={styles.formIntro}>
             <span className={styles.formEyebrow}>Let&apos;s collaborate</span>
             <h3>Tell me what you&apos;re working on.</h3>
             <p>
-              Share a little context and I&apos;ll get back to you with thoughtful next steps,
-              usually within 24 hours.
+              Share a little context and I&apos;ll get back to you with thoughtful next steps, usually within 24 hours.
             </p>
             <div className={styles.formMeta}>
-              <span><span className={styles.formMetaDot} /> Open to select roles &amp; projects</span>
+              <span>
+                <i className={styles.formMetaDot} /> Open to select roles &amp; projects
+              </span>
               <span>Full-Stack · AI · Product Engineering</span>
             </div>
           </div>
 
           <form className={styles.contactForm} onSubmit={handleFormSubmit}>
             <div className={styles.formFields}>
-              <label>
+              <label className={styles.field}>
                 <span>Your name</span>
                 <input
                   type="text"
@@ -612,7 +427,8 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
                   required
                 />
               </label>
-              <label>
+
+              <label className={styles.field}>
                 <span>Email address</span>
                 <input
                   type="email"
@@ -625,7 +441,8 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
                   required
                 />
               </label>
-              <label className={styles.formMessageField}>
+
+              <label className={`${styles.field} ${styles.fieldFull}`}>
                 <span>Project Details</span>
                 <textarea
                   name="message"
@@ -634,12 +451,13 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
                   placeholder="Tell me about your idea, timeline, or scope..."
                   minLength={10}
                   maxLength={3000}
-                  rows={5}
+                  rows={4}
                   required
                 />
                 <small>{formState.message.length}/3000 (min 10)</small>
               </label>
             </div>
+
             <input
               className={styles.honeypot}
               type="text"
@@ -650,27 +468,37 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
               autoComplete="off"
               aria-hidden="true"
             />
+
             <div className={styles.formFooter}>
-              <span className={`${styles.formStatus} ${styles[`formStatus${formStatus.type}`]}`} role="status">
-                {formStatus.message}
-              </span>
+              <div className={styles.statusArea} role="status" aria-live="polite">
+                {formStatus.message && (
+                  <p className={`${styles.formStatus} ${styles[`status_${formStatus.type}`]}`}>
+                    {formStatus.message}
+                  </p>
+                )}
+                {formStatus.unconfigured && (
+                  <a href={mailtoFallbackHref} className={styles.mailtoFallback}>
+                    Open in Mail App <FiArrowUpRight aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+
               <button type="submit" className={styles.formSubmit} disabled={isSubmitting}>
-                {isSubmitting ? "Sending..." : "Send message"}
-                {isSubmitting ? <span className={styles.submitSpinner} /> : <FiSend aria-hidden="true" />}
+                <span>{isSubmitting ? 'Sending...' : 'Send message'}</span>
+                {isSubmitting ? <span className={styles.spinner} /> : <FiSend aria-hidden="true" />}
               </button>
             </div>
           </form>
-        </div>
+        </motion.div>
 
-        {/* Section Architectural Divider */}
-        <div className={styles.sectionDivider} aria-hidden="true" />
+        <div className={styles.divider} aria-hidden="true" />
 
-        {/* 4-Column Directory Links */}
-        <div ref={directoryRef} className={styles.directoryGrid}>
-          {footerGroups.map((group) => (
+        {/* 4-Column Directory Grid with RollingText */}
+        <div className={styles.directoryGrid}>
+          {FOOTER_GROUPS.map((group) => (
             <div className={styles.directoryCol} key={group.label}>
-              <span className={styles.directoryColLabel}>{group.label}</span>
-              <div className={styles.directoryLinksList}>
+              <span className={styles.directoryLabel}>{group.label}</span>
+              <div className={styles.directoryLinks}>
                 {group.links.map((link) => (
                   <a
                     key={link.label}
@@ -680,7 +508,7 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
                     className={styles.directoryLink}
                     data-cursor="arrow"
                   >
-                    <span>{link.label}</span>
+                    <RollingText>{link.label}</RollingText>
                     <FiArrowUpRight className={styles.linkArrow} aria-hidden="true" />
                   </a>
                 ))}
@@ -689,30 +517,32 @@ const ContactSection = forwardRef(function ContactSection({ profile = DEFAULT_PR
           ))}
         </div>
 
-        {/* Bottom Bar: Copyright, Status, Credits, Back to Top */}
-        <footer ref={bottomBarRef} className={styles.bottomBar}>
-          <div className={styles.bottomLeft}>
-            <span className={styles.copyrightText}>
-              © {new Date().getFullYear()} {userName}
-            </span>
-           
-          </div>
-
-          <div className={styles.bottomCenter}>
-            <span>Crafted with precision &amp; care</span>
-            <FiCode className={styles.codeIcon} aria-hidden="true" />
-          </div>
-
+        {/* Bottom Meta Bar */}
+        <footer className={styles.bottomBar}>
+          <span className={styles.copyright}>
+            © {new Date().getFullYear()} {userName}
+          </span>
+          <span className={styles.crafted}>
+            Crafted with precision &amp; care <FiCode aria-hidden="true" />
+          </span>
           <button
             onClick={scrollToTop}
             type="button"
-            className={styles.backToTopButton}
+            className={styles.backToTop}
             aria-label="Scroll back to top of page"
           >
-            <span>Back to top</span>
-            <FiArrowUp className={styles.backToTopArrow} aria-hidden="true" />
+            <RollingText>Back to top</RollingText>
+            <FiArrowUp aria-hidden="true" />
           </button>
         </footer>
+      </div>
+
+      {/* Giant Editorial Footer Wordmark Reveal */}
+      <div className={styles.wordmarkClip} aria-hidden="true">
+        <div ref={footerWordmarkRef} className={styles.footerWordmark}>
+          <span>PRATYUSH</span>
+          <em>Pandey.</em>
+        </div>
       </div>
     </section>
   );

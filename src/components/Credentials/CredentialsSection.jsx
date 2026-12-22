@@ -1,253 +1,59 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-import { FiArrowUpRight, FiCheckCircle, FiChevronDown, FiAward } from "react-icons/fi";
-import styles from "./CredentialsSection.module.scss";
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import Image from 'next/image';
+import { motion, AnimatePresence } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+import {
+  FiArrowUpRight,
+  FiAward,
+  FiCheckCircle,
+  FiChevronDown,
+  FiEye,
+  FiX,
+} from 'react-icons/fi';
+import { CREDENTIAL_CATEGORIES, CREDENTIALS } from '../../data/portfolioData';
+import styles from './CredentialsSection.module.scss';
 
-if (typeof window !== "undefined") {
+if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 const INITIAL_COUNT = 3;
 
-const CATEGORIES = [
-  { id: "all", label: "All Certifications" },
-  { id: "cloud", label: "Cloud & DevOps" },
-  { id: "api-db", label: "APIs & Databases" },
-  { id: "simulations", label: "Industry Simulations" },
-  { id: "language", label: "Language" },
-];
-
-const CREDENTIALS = [
-  {
-    id: "aviatrix",
-    name: "Multicloud Network Associate",
-    issuer: "Aviatrix",
-    category: "cloud",
-    issueDate: "2024",
-    credentialType: "Cloud Networking",
-    verificationStatus: "Verified Associate",
-    image: "/images/credentials/aviatrix.png",
-    href: "https://www.credly.com/badges/f1a55f3c-0870-415b-9430-487367668831/linked_in_profile",
-    description:
-      "Validated mastery of multicloud networking architectures across AWS, Azure, and GCP, enterprise transit networking, and zero-trust cloud security controls.",
-    competencies: ["Multicloud Transit", "Cloud Security", "VPC Architecture", "Enterprise Routing"],
-  },
-  {
-    id: "postman",
-    name: "Postman API Fundamentals Student Expert",
-    issuer: "Postman",
-    category: "api-db",
-    issueDate: "2024",
-    credentialType: "API Engineering",
-    verificationStatus: "Student Expert",
-    image: "/images/credentials/postman.svg",
-    href: "https://api.badgr.io/public/assertions/awo5KuqOTWyiTJAE2Ph1fg",
-    description:
-      "Certified expertise in REST API design, automated test collections, pre-request scripting, payload authorization flows, and CI/CD API quality governance.",
-    competencies: ["REST APIs", "Test Automation", "Scripting", "Collection Runs"],
-  },
-  {
-    id: "mongodb",
-    name: "Associate Developer Exam Node.js",
-    issuer: "MongoDB",
-    category: "api-db",
-    issueDate: "2025",
-    credentialType: "Associate Developer",
-    verificationStatus: "Verified Developer",
-    image: "/images/credentials/mongodb.svg",
-    href: "https://learn.mongodb.com/c/eZQppECFQrWvTg_kzoa8iQ",
-    description:
-      "Demonstrated proficiency in building production Node.js applications with MongoDB, complex aggregation pipelines, schema validation, and high-performance indexing.",
-    competencies: ["Node.js Driver", "Aggregation Framework", "Schema Design", "Index Optimization"],
-  },
-  {
-    id: "automation-anywhere",
-    name: "Advanced Automation Certification - 2024",
-    issuer: "Automation Anywhere",
-    category: "cloud",
-    issueDate: "2024",
-    credentialType: "Intelligent Automation",
-    verificationStatus: "Advanced Certified",
-    image: "/images/credentials/automationanywhere.svg",
-    href: "https://certificates.automationanywhere.com/d8550976-47e8-419c-a163-bbcd49fd017d",
-    description:
-      "Advanced certification in developing autonomous RPA bots, cognitive automation pipelines, resilient exception handling frameworks, and enterprise process orchestrations.",
-    competencies: ["Robotic Process Automation", "Bot Architecture", "Cognitive Automation", "Process Flow"],
-  },
-  {
-    id: "neo4j",
-    name: "Neo4j Certified Professional",
-    issuer: "Neo4j",
-    category: "api-db",
-    issueDate: "2024",
-    credentialType: "Graph Database",
-    verificationStatus: "Certified Professional",
-    image: "/images/credentials/neo4j.svg",
-    href: "https://graphacademy.neo4j.com/c/15cb5619-53dd-4bcb-81cd-4c3a93368e80/",
-    description:
-      "Certified competence in graph data modeling, high-performance Cypher querying, graph traversals, and connected data knowledge graph architectures.",
-    competencies: ["Cypher Queries", "Graph Data Modeling", "Knowledge Graphs", "Graph Traversals"],
-  },
-  {
-    id: "gravitee",
-    name: "Gravitee Event-native API Management Professional",
-    issuer: "Gravitee.io",
-    category: "api-db",
-    issueDate: "2024",
-    credentialType: "Event-Driven APIs",
-    verificationStatus: "Professional Certificate",
-    image: "/images/credentials/gravitee.svg",
-    href: "https://www.credential.net/a87597fe-a091-427f-bf9d-7eaafd268f0c",
-    description:
-      "Validated mastery of event-driven API gateways, streaming protocols (Kafka, WebSockets), real-time API policy enforcement, and asynchronous ecosystem governance.",
-    competencies: ["Event-Driven APIs", "API Gateway", "Kafka Integration", "Traffic Governance"],
-  },
-  {
-    id: "gremlin",
-    name: "GCCEP (Chaos Engineering Practitioner)",
-    issuer: "Gremlin",
-    category: "cloud",
-    issueDate: "2024",
-    credentialType: "Reliability & Chaos",
-    verificationStatus: "Certified Practitioner",
-    image: "/images/credentials/gremlin.svg",
-    href: "https://credsverse.com/credentials/54a20676-000e-43a0-ad9f-edf2f0f3bb3b",
-    description:
-      "Demonstrated expertise in chaos engineering principles, controlled fault injection, system blast radius minimization, and high-availability resilience verification.",
-    competencies: ["Chaos Engineering", "Fault Injection", "System Resilience", "Reliability SLA"],
-  },
-  {
-    id: "apollo",
-    name: "Graph Developer - Associate",
-    issuer: "Apollo GraphQL",
-    category: "api-db",
-    issueDate: "2024",
-    credentialType: "GraphQL Engineering",
-    verificationStatus: "Certified Associate",
-    image: "/images/credentials/apollo.svg",
-    href: "https://www.apollographql.com/tutorials/certifications/f1a6e7ea-2ac8-4d4c-8aca-f2594c7de706",
-    description:
-      "Certified skills in architecting GraphQL schemas, Apollo Client/Server integration, custom type resolvers, and federated data graph architectures.",
-    competencies: ["GraphQL Schemas", "Apollo Server", "Resolvers", "Federated Graphs"],
-  },
-  {
-    id: "github",
-    name: "GitHub Foundations",
-    issuer: "GitHub / Microsoft",
-    category: "cloud",
-    issueDate: "2026",
-    credentialType: "DevOps & Governance",
-    verificationStatus: "Verified Credential",
-    image: "/images/credentials/github.svg",
-    href: "https://learn.microsoft.com/api/credentials/share/en-us/PRATYUSHKUMARPANDEY-9241/3242AFB2C42EC897?sharingId",
-    description:
-      "Certified proficiency in enterprise Git workflows, GitHub Actions CI/CD automation, code security auditing, branch governance, and open-source collaboration.",
-    competencies: ["Git Workflows", "GitHub Actions CI/CD", "Security Auditing", "Collaboration"],
-  },
-  {
-    id: "walmart",
-    name: "Walmart USA – Advanced Software Engineering",
-    issuer: "Walmart USA (Forage)",
-    category: "simulations",
-    issueDate: "2024",
-    credentialType: "Systems Simulation",
-    verificationStatus: "Verified Simulation",
-    image: "/images/credentials/walmart.svg",
-    href: "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/prBZoAihniNijyD6d/oX6f9BbCL9kJDJzfg_prBZoAihniNijyD6d_jjktg2TZTAXnonpSy_1755283154993_completion_certificate.pdf",
-    description:
-      "Engineered scalable backend solutions, optimized relational database queries, implemented advanced heap data structures, and designed fault-tolerant microservices.",
-    competencies: ["Advanced Data Structures", "Systems Architecture", "Relational Databases", "Microservices"],
-  },
-  {
-    id: "tata",
-    name: "Tata – GenAI Powered Data Analytics",
-    issuer: "Tata (Forage)",
-    category: "simulations",
-    issueDate: "2024",
-    credentialType: "GenAI & Analytics",
-    verificationStatus: "Verified Simulation",
-    image: "/images/credentials/tata.svg",
-    href: "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/ifobHAoMjQs9s6bKS/gMTdCXwDdLYoXZ3wG_ifobHAoMjQs9s6bKS_jjktg2TZTAXnonpSy_1755284448284_completion_certificate.pdf",
-    description:
-      "Synthesized business intelligence workflows leveraging generative AI, automated exploratory data analysis, and created executive storytelling dashboards.",
-    competencies: ["Generative AI", "Exploratory Analytics", "Business Dashboards", "Executive Reporting"],
-  },
-  {
-    id: "aws",
-    name: "AWS – Solutions Architecture Simulation",
-    issuer: "AWS (Forage)",
-    category: "simulations",
-    issueDate: "2024",
-    credentialType: "Cloud Architecture",
-    verificationStatus: "Verified Simulation",
-    image: "/images/credentials/aws.svg",
-    href: "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/pmnMSL4QiQ9JCgE3W/kkE9HyeNcw6rwCRGw_pmnMSL4QiQ9JCgE3W_jjktg2TZTAXnonpSy_1755285255115_completion_certificate.pdf",
-    description:
-      "Architected highly available cloud hosting topologies, configured multi-region disaster recovery strategies, and applied cost-optimization architectures on AWS.",
-    competencies: ["AWS Well-Architected", "High Availability", "Disaster Recovery", "Cloud Security"],
-  },
-  {
-    id: "skyscanner",
-    name: "Skyscanner – Front-End Software Engineering",
-    issuer: "Skyscanner (Forage)",
-    category: "simulations",
-    issueDate: "2024",
-    credentialType: "Front-End Simulation",
-    verificationStatus: "Verified Simulation",
-    image: "/images/credentials/skyscanner.svg",
-    href: "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/skoQmxqhtgWmKv2pm/km4rw7dihDr3etqom_skoQmxqhtgWmKv2pm_jjktg2TZTAXnonpSy_1755285540037_completion_certificate.pdf",
-    description:
-      "Developed accessible, high-performance UI components using modern React and Backpack design system tokens with automated responsive test suites.",
-    competencies: ["React.js", "Design Systems", "Web Performance", "Accessibility (a11y)"],
-  },
-  {
-    id: "accenture",
-    name: "Accenture Nordics – Software Engineering",
-    issuer: "Accenture (Forage)",
-    category: "simulations",
-    issueDate: "2024",
-    credentialType: "Software Engineering",
-    verificationStatus: "Verified Simulation",
-    image: "/images/credentials/accenture.png",
-    href: "https://forage-uploads-prod.s3.amazonaws.com/completion-certificates/xhih9yFWsf6AYfngd/HNpZwZcuYwona2d8Y_xhih9yFWsf6AYfngd_jjktg2TZTAXnonpSy_1750088435166_completion_certificate.pdf",
-    description:
-      "Executed end-to-end software development lifecycle phases, implemented secure architecture designs, and created enterprise test automation suites.",
-    competencies: ["SDLC", "Agile Engineering", "Code Refactoring", "Test Automation"],
-  },
-  {
-    id: "cambridge-linguaskill",
-    name: "Cambridge Linguaskill English Certification",
-    issuer: "Cambridge English",
-    category: "language",
-    issueDate: "2024",
-    credentialType: "English Proficiency",
-    verificationStatus: "Certified",
-    image: "/images/credentials/cambridge.svg",
-    href: "https://dev.pratyushpandey.me/presume.pdf",
-    description:
-      "Internationally recognized Cambridge English proficiency certification validating clear technical communication across reading, listening, speaking, and writing.",
-    competencies: ["Technical Communication", "Reading", "Listening", "Writing"],
-  },
-];
-
 export default function CredentialsSection() {
-  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [showAll, setShowAll] = useState(false);
+  const [previewCert, setPreviewCert] = useState(null);
+  const [mounted, setMounted] = useState(false);
   const containerRef = useRef(null);
   const topLineRef = useRef(null);
-  const cardsRef = useRef([]);
 
-  // Filter credentials by category
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!previewCert) return undefined;
+    document.body.classList.add('modal-open');
+    window.__pauseScroll?.(true);
+    const onKey = (e) => {
+      if (e.key === 'Escape') setPreviewCert(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.classList.remove('modal-open');
+      window.__pauseScroll?.(false);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [previewCert]);
+
   const filteredCredentials = CREDENTIALS.filter(
-    (cert) => selectedCategory === "all" || cert.category === selectedCategory
+    (cert) => selectedCategory === 'all' || cert.category === selectedCategory
   );
 
-  // Show only INITIAL_COUNT (3) unless showAll is true
   const visibleCredentials = showAll
     ? filteredCredentials
     : filteredCredentials.slice(0, INITIAL_COUNT);
@@ -255,11 +61,9 @@ export default function CredentialsSection() {
   const handleCategorySelect = (categoryId) => {
     setSelectedCategory(categoryId);
     setShowAll(false);
-    setTimeout(() => {
-      if (typeof window !== "undefined" && ScrollTrigger) {
-        ScrollTrigger.refresh();
-      }
-    }, 250);
+    window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 260);
   };
 
   const handleToggleShowAll = () => {
@@ -268,72 +72,40 @@ export default function CredentialsSection() {
       if (!next && containerRef.current) {
         const rect = containerRef.current.getBoundingClientRect();
         if (rect.top < 0) {
-          containerRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+          containerRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }
-      setTimeout(() => {
-        if (typeof window !== "undefined" && ScrollTrigger) {
-          ScrollTrigger.refresh();
-        }
-      }, 350);
+      window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 360);
       return next;
     });
   };
 
   useEffect(() => {
-    if (typeof window === "undefined" || !containerRef.current) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) {
+    if (typeof window === 'undefined' || !containerRef.current) return undefined;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
       if (topLineRef.current) gsap.set(topLineRef.current, { scaleX: 1, opacity: 1 });
-      cardsRef.current.forEach((card) => {
-        if (card) {
-          gsap.set(card, {
-            opacity: 1,
-            y: 0,
-          });
-        }
-      });
-      return;
+      return undefined;
     }
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 82%",
-          toggleActions: "play none none none",
-          once: true,
-        },
-      });
-
       if (topLineRef.current) {
-        tl.fromTo(
+        gsap.fromTo(
           topLineRef.current,
           { scaleX: 0, opacity: 0 },
-          { scaleX: 1, opacity: 1, duration: 1.0, ease: "power3.inOut" }
-        );
-      }
-
-      const validCards = cardsRef.current.filter(Boolean);
-      if (validCards.length > 0) {
-        tl.fromTo(
-          validCards,
           {
-            opacity: 0,
-            y: 40,
-          },
-          {
+            scaleX: 1,
             opacity: 1,
-            y: 0,
-            duration: 0.75,
-            stagger: 0.1,
-            ease: "power3.out",
-          },
-          "-=0.4"
+            duration: 0.9,
+            ease: 'power3.inOut',
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: 'top 86%',
+              once: true,
+            },
+          }
         );
       }
     }, containerRef);
@@ -343,14 +115,26 @@ export default function CredentialsSection() {
 
   return (
     <div ref={containerRef} className={styles.credentialsContainer}>
-      {/* Decorative gradient line */}
       <div ref={topLineRef} className={styles.topDividerLine} aria-hidden="true" />
 
-      {/* Category Navigation Pills */}
+      {/* Verification Summary Strip */}
+      <div className={styles.summaryStrip}>
+        <div className={styles.summaryItem}>
+          <FiAward aria-hidden="true" />
+          <strong>{CREDENTIALS.length}</strong>
+          <span>Verified Credentials</span>
+        </div>
+        <span className={styles.summaryDot} aria-hidden="true">·</span>
+        <span className={styles.summaryMeta}>
+          Cloud, DevOps, APIs, Databases, Industry Simulations &amp; Language Proficiency
+        </span>
+      </div>
+
+      {/* Category Filter Tabs with layoutId Spring Pill */}
       <div className={styles.categoryBar} role="tablist" aria-label="Filter credentials by category">
-        {CATEGORIES.map((cat) => {
+        {CREDENTIAL_CATEGORIES.map((cat) => {
           const count =
-            cat.id === "all"
+            cat.id === 'all'
               ? CREDENTIALS.length
               : CREDENTIALS.filter((c) => c.category === cat.id).length;
           const isActive = selectedCategory === cat.id;
@@ -361,11 +145,21 @@ export default function CredentialsSection() {
               type="button"
               role="tab"
               aria-selected={isActive}
-              className={`${styles.categoryTab} ${isActive ? styles.categoryTabActive : ""}`}
+              className={`${styles.categoryTab} ${isActive ? styles.categoryTabActive : ''}`}
               onClick={() => handleCategorySelect(cat.id)}
             >
-              <span>{cat.label}</span>
-              <span className={styles.categoryCount}>{count}</span>
+              {isActive && (
+                <motion.span
+                  layoutId="credFilterPill"
+                  className={styles.categoryActiveBg}
+                  transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                  aria-hidden="true"
+                />
+              )}
+              <span className={styles.categoryLabelWrap}>
+                <span>{cat.label}</span>
+                <span className={styles.categoryCount}>{count}</span>
+              </span>
             </button>
           );
         })}
@@ -373,89 +167,84 @@ export default function CredentialsSection() {
 
       {/* Credential Cards Grid */}
       <div className={styles.cardsGrid} role="list">
-        <AnimatePresence mode="sync">
-          {visibleCredentials.map((cert, index) => {
-            const isExpandable = index >= INITIAL_COUNT;
+        <AnimatePresence mode="popLayout">
+          {visibleCredentials.map((cert) => (
+            <motion.article
+              key={cert.id}
+              className={styles.card}
+              role="listitem"
+              layout
+              initial={{ opacity: 0, y: 22, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.96 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <span className={styles.cardTopBorder} aria-hidden="true" />
 
-            return (
-              <motion.a
-                key={cert.id}
-                ref={(el) => (cardsRef.current[index] = el)}
-                href={cert.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.card}
-                data-cursor="arrow"
-                role="listitem"
-                aria-label={`View ${cert.name} certificate issued by ${cert.issuer} (opens in new tab)`}
-                layout
-                initial={isExpandable ? { opacity: 0, y: 25, scale: 0.97 } : false}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 15, scale: 0.97 }}
-                transition={{
-                  duration: 0.38,
-                  ease: [0.22, 1, 0.36, 1],
-                  delay: isExpandable ? Math.min((index - INITIAL_COUNT) * 0.04, 0.35) : 0,
-                }}
-                whileTap={{ scale: 0.985 }}
-              >
-                {/* Top gradient border highlight */}
-                <span className={styles.cardTopBorder} aria-hidden="true" />
-
-                {/* Card Header: Brand Logo + Verified Badge */}
-                <div className={styles.cardHeader}>
-                  <div className={styles.logoContainer}>
-                    <Image
-                      src={cert.image}
-                      alt={`${cert.issuer} logo`}
-                      className={styles.logoImg}
-                      width={40}
-                      height={40}
-                      sizes="40px"
-                      loading="lazy"
-                    />
-                  </div>
-
-                  {/* Verified Status Pill */}
-                  <div className={styles.badgePill}>
-                    <FiCheckCircle className={styles.badgeIcon} aria-hidden="true" />
-                    <span>{cert.verificationStatus}</span>
-                  </div>
+              <div className={styles.cardHeader}>
+                <div className={styles.logoContainer}>
+                  <Image
+                    src={cert.image}
+                    alt={`${cert.issuer} logo`}
+                    className={styles.logoImg}
+                    width={40}
+                    height={40}
+                    sizes="40px"
+                    loading="lazy"
+                  />
                 </div>
 
-                {/* Card Content */}
-                <div className={styles.cardContent}>
-                  <div className={styles.cardMetaRow}>
-                    <span className={styles.issuerTag}>
-                      {cert.issuer} {"//"} {cert.issueDate}
-                    </span>
-                    <span className={styles.typeTag}>{cert.credentialType}</span>
-                  </div>
-
-                  <h3 className={styles.cardTitle}>{cert.name}</h3>
-
-                  <p className={styles.cardDescription}>{cert.description}</p>
-
-                  {/* Technical Competency Tags */}
-                  <div className={styles.tagList} aria-label="Core competencies">
-                    {cert.competencies.map((tag) => (
-                      <span key={tag} className={styles.competencyTag}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
+                <div className={styles.badgePill}>
+                  <FiCheckCircle className={styles.badgeIcon} aria-hidden="true" />
+                  <span>{cert.verificationStatus}</span>
                 </div>
+              </div>
 
-                {/* Card Footer Action Bar */}
-                <div className={styles.cardFooter}>
-                  <span className={styles.footerLinkText}>Verify Credential</span>
-                  <span className={styles.footerLinkIconWrap} aria-hidden="true">
-                    <FiArrowUpRight className={styles.cardActionIcon} />
+              <div className={styles.cardContent}>
+                <div className={styles.cardMetaRow}>
+                  <span className={styles.issuerTag}>
+                    {cert.issuer} {'//'} {cert.issueDate}
                   </span>
+                  <span className={styles.typeTag}>{cert.credentialType}</span>
                 </div>
-              </motion.a>
-            );
-          })}
+
+                <h3 className={styles.cardTitle}>{cert.name}</h3>
+
+                <p className={styles.cardDescription}>{cert.description}</p>
+
+                <div className={styles.tagList} aria-label="Core competencies">
+                  {cert.competencies.map((tag) => (
+                    <span key={tag} className={styles.competencyTag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.cardFooter}>
+                <button
+                  type="button"
+                  className={styles.quickInspectBtn}
+                  onClick={() => setPreviewCert(cert)}
+                  data-cursor="view"
+                >
+                  <FiEye aria-hidden="true" />
+                  <span>Quick Inspect</span>
+                </button>
+                <a
+                  href={cert.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={styles.directVerifyLink}
+                  data-cursor="arrow"
+                  aria-label={`Verify ${cert.name} credential (opens in new tab)`}
+                >
+                  <span>Verify</span>
+                  <FiArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
+            </motion.article>
+          ))}
         </AnimatePresence>
       </div>
 
@@ -467,25 +256,20 @@ export default function CredentialsSection() {
             <span>
               {showAll
                 ? `Showing all ${filteredCredentials.length} verified credentials`
-                : `Showing 3 of ${filteredCredentials.length} verified credentials`}
+                : `Showing ${INITIAL_COUNT} of ${filteredCredentials.length} verified credentials`}
             </span>
           </div>
 
           <button
             type="button"
-            className={`${styles.viewMoreButton} ${showAll ? styles.viewMoreButtonExpanded : ""}`}
+            className={`${styles.viewMoreButton} ${showAll ? styles.viewMoreButtonExpanded : ''}`}
             onClick={handleToggleShowAll}
             aria-expanded={showAll}
-            aria-label={
-              showAll
-                ? "Show fewer certifications"
-                : `View all ${filteredCredentials.length} certifications`
-            }
           >
             <span className={styles.viewMoreDot} aria-hidden="true" />
             <span className={styles.viewMoreLabel}>
               {showAll
-                ? "Show Fewer Certifications"
+                ? 'Show Fewer Certifications'
                 : `View All Certifications (${filteredCredentials.length})`}
             </span>
             {!showAll && (
@@ -494,12 +278,95 @@ export default function CredentialsSection() {
               </span>
             )}
             <FiChevronDown
-              className={`${styles.viewMoreChevron} ${showAll ? styles.viewMoreChevronOpen : ""}`}
+              className={`${styles.viewMoreChevron} ${showAll ? styles.viewMoreChevronOpen : ''}`}
               aria-hidden="true"
             />
           </button>
         </div>
       )}
+
+      {/* Accessible Quick-Inspect Modal */}
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {previewCert && (
+              <motion.div
+                className={styles.modalBackdrop}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => setPreviewCert(null)}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="cred-preview-title"
+              >
+                <motion.div
+                  className={styles.modalCard}
+                  onClick={(e) => e.stopPropagation()}
+                  initial={{ opacity: 0, scale: 0.94, y: 18 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 14 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <button
+                    type="button"
+                    className={styles.modalClose}
+                    onClick={() => setPreviewCert(null)}
+                    aria-label="Close credential preview"
+                  >
+                    <FiX />
+                  </button>
+
+                  <div className={styles.modalHead}>
+                    <div className={styles.modalLogo}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={previewCert.image}
+                        alt={`${previewCert.issuer} logo`}
+                        className={styles.modalLogoImg}
+                      />
+                    </div>
+                    <div>
+                      <span className={styles.modalStatus}>
+                        <FiCheckCircle aria-hidden="true" /> {previewCert.verificationStatus}
+                      </span>
+                      <p className={styles.modalIssuer}>
+                        {previewCert.issuer} · Issued {previewCert.issueDate}
+                      </p>
+                    </div>
+                  </div>
+
+                  <h3 id="cred-preview-title" className={styles.modalTitle}>
+                    {previewCert.name}
+                  </h3>
+                  <p className={styles.modalType}>{previewCert.credentialType}</p>
+                  <p className={styles.modalDesc}>{previewCert.description}</p>
+
+                  <div className={styles.modalTags}>
+                    {previewCert.competencies.map((t) => (
+                      <span key={t} className={styles.competencyTag}>
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+
+                  <a
+                    href={previewCert.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.modalVerifyBtn}
+                    data-cursor="arrow"
+                  >
+                    <span>Verify Official Credential</span>
+                    <FiArrowUpRight aria-hidden="true" />
+                  </a>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 }

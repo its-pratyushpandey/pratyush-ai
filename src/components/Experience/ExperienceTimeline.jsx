@@ -524,6 +524,21 @@ export default function ExperienceTimeline({ experience = [] }) {
     }
   }, []);
 
+  // Keyboard ArrowLeft/ArrowRight navigation when timeline is focused
+  useEffect(() => {
+    const onKey = (e) => {
+      const root = containerRef.current;
+      if (!root || !root.contains(document.activeElement)) return;
+      if (e.key === 'ArrowRight') {
+        scrollToStation(Math.min(activeStation + 1, outroStation));
+      } else if (e.key === 'ArrowLeft') {
+        scrollToStation(Math.max(activeStation - 1, 0));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeStation, outroStation, scrollToStation]);
+
   // Determine single-card appearance state (Active, Upcoming from Right, Passed to Left)
   const getCardAppearanceClass = (stationIdx) => {
     if (stationIdx === activeStation) return styles.cardActive;
@@ -759,7 +774,7 @@ export default function ExperienceTimeline({ experience = [] }) {
 
                 <div className={styles.stationFooter}>
                   <span className={styles.pulseGuideDot} />
-                  <span>Scroll down to travel timeline →</span>
+                  <span>Keep scrolling to travel →</span>
                 </div>
               </article>
             </div>
@@ -1036,6 +1051,19 @@ export default function ExperienceTimeline({ experience = [] }) {
                 <FiArrowRight size={14} />
               </button>
             </div>
+            <div className={styles.stationDotsBar} role="tablist" aria-label="Jump to milestone">
+              {Array.from({ length: outroStation + 1 }, (_, i) => (
+                <button
+                  key={`dot-${i}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeStation === i}
+                  aria-label={i === 0 ? 'Intro' : i === outroStation ? 'Credentials' : `Milestone 0${i}`}
+                  onClick={() => scrollToStation(i)}
+                  className={`${styles.stationDotBtn} ${activeStation === i ? styles.stationDotBtnActive : ''}`}
+                />
+              ))}
+            </div>
           </div>
         </footer>
       </div>
@@ -1302,15 +1330,15 @@ export default function ExperienceTimeline({ experience = [] }) {
             );
           })}
 
-          {/* Mobile Station 06 (Outro) */}
+          {/* Mobile Station Outro */}
           <div className={styles.mobileStationRow}>
             <div className={styles.mobileGrommetWrap}>
               <div
                 className={`${styles.mobileGrommet} ${
-                  mobileReachedNodes[experience.length + 1] ? styles.mobileGrommetActive : ""
+                  mobileReachedNodes[outroStation] ? styles.mobileGrommetActive : ""
                 }`}
               >
-                <span className={styles.grommetNumber}>06</span>
+                <span className={styles.grommetNumber}>0{outroStation}</span>
               </div>
             </div>
 

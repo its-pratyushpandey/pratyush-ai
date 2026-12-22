@@ -2,10 +2,26 @@
 
 import React, { useEffect, useRef } from 'react';
 
+function createGlowSprite(size = 64) {
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  if (!octx) return null;
+  const half = size / 2;
+  const g = octx.createRadialGradient(half, half, 0, half, half, half);
+  g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  g.addColorStop(0.28, 'rgba(255, 255, 255, 0.45)');
+  g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  octx.fillStyle = g;
+  octx.fillRect(0, 0, size, size);
+  return off;
+}
+
 function createStars(count, width, height) {
   const list = [];
   for (let i = 0; i < count; i += 1) {
-    const depth = i % 3; // 0 far, 1 mid, 2 near
+    const depth = i % 3;
     const isBright = i < Math.max(8, Math.round(count * 0.1));
     list.push({
       x: Math.random() * width,
@@ -43,9 +59,9 @@ function createNetworkNodes(count, width, height) {
 }
 
 /**
- * Pure-white night sky starfield with occasional diagonal shooting stars,
- * twinkling 4-point star glints, white neural network constellation,
- * fiber-optic white signal pulses, and expanding white click ripples.
+ * Optimized monochrome night sky starfield & neural constellation.
+ * Uses a single cached radial-glow offscreen sprite (zero per-frame gradient allocations),
+ * DPR capping (1.5x mobile / 2x desktop), and pauses on tab hide or offscreen.
  */
 export default function NeuralFieldCanvas({
   pointerRef,
@@ -62,6 +78,8 @@ export default function NeuralFieldCanvas({
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
+    const glowSprite = createGlowSprite(64);
+
     let width = 1;
     let height = 1;
     let stars = [];
@@ -72,21 +90,22 @@ export default function NeuralFieldCanvas({
     let nextMeteorAt = performance.now() + 2600;
     let rafId = 0;
     let prevIsMobile = window.innerWidth < 768;
+    let isTabHidden = document.hidden;
 
     const initSize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = window.innerWidth < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       const nextW = Math.max(1, Math.round(rect.width));
       const nextH = Math.max(1, Math.round(rect.height));
-      const isMobile = window.innerWidth < 768;
 
       canvas.width = Math.round(nextW * dpr);
       canvas.height = Math.round(nextH * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (particles.length === 0 || isMobile !== prevIsMobile) {
-        stars = createStars(isMobile ? 72 : 140, nextW, nextH);
-        particles = createNetworkNodes(isMobile ? 28 : 58, nextW, nextH);
+        stars = createStars(isMobile ? 56 : 120, nextW, nextH);
+        particles = createNetworkNodes(isMobile ? 22 : 48, nextW, nextH);
         pulses = [];
         meteors = [];
         prevIsMobile = isMobile;
@@ -110,10 +129,17 @@ export default function NeuralFieldCanvas({
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(initSize) : null;
     ro?.observe(canvas);
 
+    const drawGlow = (x, y, radius, alpha) => {
+      if (!glowSprite || alpha <= 0.01) return;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(glowSprite, x - radius, y - radius, radius * 2, radius * 2);
+      ctx.globalAlpha = 1;
+    };
+
     const draw = (now) => {
       const t = now * 0.001;
       const isMobile = width < 768;
-      const linkDist = isMobile ? 128 : 164;
+      const linkDist = isMobile ? 124 : 162;
       const linkDistSq = linkDist * linkDist;
 
       const pxNorm = pointerRef?.current?.x ?? 0;
@@ -127,27 +153,19 @@ export default function NeuralFieldCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Deep night sky pure-white twinkling starfield
+      // 1. Twinkling starfield using cached glow sprite
       for (let i = 0; i < stars.length; i += 1) {
         const s = stars[i];
-        const par = (s.depth + 1) * 3.2;
+        const par = (s.depth + 1) * 3.0;
         const sx = s.x - pxNorm * par;
         const sy = s.y - pyNorm * par;
         const twinkle = reducedMotion ? 1 : 0.62 + Math.sin(t * s.twinkleSpeed + s.phase) * 0.38;
         const alpha = Math.max(0.08, Math.min(1, s.baseAlpha * twinkle));
 
         if (s.isBright && alpha > 0.38) {
-          const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, s.radius * 4.5);
-          halo.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.4).toFixed(3)})`);
-          halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(sx, sy, s.radius * 4.5, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Delicate 4-point star glint crosshair
+          drawGlow(sx, sy, s.radius * 4.5, alpha * 0.42);
           const gl = s.glintSize * (0.75 + twinkle * 0.35);
-          ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.58).toFixed(3)})`;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.55).toFixed(3)})`;
           ctx.lineWidth = 0.65;
           ctx.beginPath();
           ctx.moveTo(sx - gl, sy);
@@ -163,9 +181,9 @@ export default function NeuralFieldCanvas({
         ctx.fill();
       }
 
-      // 2. Subtle pure-white diagonal shooting stars
+      // 2. Occasional diagonal shooting stars
       if (!reducedMotion && now >= nextMeteorAt && meteors.length < 1) {
-        nextMeteorAt = now + 4600 + Math.random() * 2800;
+        nextMeteorAt = now + 4800 + Math.random() * 2800;
         const startX = width * (0.18 + Math.random() * 0.55);
         const startY = height * (0.04 + Math.random() * 0.24);
         const speed = 7 + Math.random() * 3.5;
@@ -174,7 +192,7 @@ export default function NeuralFieldCanvas({
           y: startY,
           vx: speed * 0.88,
           vy: speed * 0.46,
-          len: isMobile ? 85 : 135,
+          len: isMobile ? 80 : 132,
           life: 0,
           maxLife: 48,
         });
@@ -206,16 +224,10 @@ export default function NeuralFieldCanvas({
         ctx.lineTo(m.x, m.y);
         ctx.stroke();
 
-        const headGlow = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 5.5);
-        headGlow.addColorStop(0, `rgba(255, 255, 255, ${(env * 0.95).toFixed(3)})`);
-        headGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = headGlow;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, 5.5, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow(m.x, m.y, 5.5, env * 0.95);
       }
 
-      // 3. White neural network constellation drift & ripples
+      // 3. Neural network constellation drift & click ripples
       const activeRipples = ripplesRef?.current || [];
       for (let i = activeRipples.length - 1; i >= 0; i -= 1) {
         if (now - activeRipples[i].t > 1400) {
@@ -228,7 +240,6 @@ export default function NeuralFieldCanvas({
           const p = particles[i];
           p.x += p.vx + Math.sin(t * 0.45 + p.phase) * 0.08;
           p.y += p.vy + Math.cos(t * 0.38 + p.phase * 1.1) * 0.08;
-
           if (p.x < -30) p.x = width + 30;
           else if (p.x > width + 30) p.x = -30;
           if (p.y < -30) p.y = height + 30;
@@ -281,7 +292,6 @@ export default function NeuralFieldCanvas({
         boostArr[i] = boost;
       }
 
-      // Draw crisp pure-white neural network links
       const candidateEdges = [];
       ctx.lineWidth = 0.72;
       for (let i = 0; i < particles.length; i += 1) {
@@ -310,18 +320,17 @@ export default function NeuralFieldCanvas({
           ctx.lineTo(sxArr[j], syArr[j]);
           ctx.stroke();
 
-          if (!reducedMotion && fade > 0.26 && candidateEdges.length < 48) {
+          if (!reducedMotion && fade > 0.26 && candidateEdges.length < 40) {
             candidateEdges.push([i, j]);
           }
         }
       }
 
-      // Spawn pure-white signal pulses along active edges
       if (
         !reducedMotion &&
         candidateEdges.length > 0 &&
-        now - lastPulseTime > 420 &&
-        pulses.length < (isMobile ? 4 : 8)
+        now - lastPulseTime > 440 &&
+        pulses.length < (isMobile ? 4 : 7)
       ) {
         lastPulseTime = now;
         const edge = candidateEdges[Math.floor(Math.random() * candidateEdges.length)];
@@ -333,7 +342,6 @@ export default function NeuralFieldCanvas({
         });
       }
 
-      // Pure-white fiber-optic comet signal pulses
       for (let i = pulses.length - 1; i >= 0; i -= 1) {
         const pulse = pulses[i];
         pulse.p += pulse.speed;
@@ -352,25 +360,14 @@ export default function NeuralFieldCanvas({
         const y = ay + (by - ay) * pulse.p;
         const env = Math.sin(pulse.p * Math.PI);
 
-        const tailGrad = ctx.createLinearGradient(tx, ty, x, y);
-        tailGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-        tailGrad.addColorStop(0.7, `rgba(255, 255, 255, ${(env * 0.55).toFixed(3)})`);
-        tailGrad.addColorStop(1, `rgba(255, 255, 255, ${(env * 0.95).toFixed(3)})`);
-        ctx.strokeStyle = tailGrad;
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(env * 0.72).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(tx, ty);
         ctx.lineTo(x, y);
         ctx.stroke();
 
-        const glow = ctx.createRadialGradient(x, y, 0, x, y, 10);
-        glow.addColorStop(0, `rgba(255, 255, 255, ${(env * 0.85).toFixed(3)})`);
-        glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(x, y, 10, 0, Math.PI * 2);
-        ctx.fill();
-
+        drawGlow(x, y, 10, env * 0.85);
         ctx.fillStyle = `rgba(255, 255, 255, ${(env * 0.98).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(x, y, 1.5, 0, Math.PI * 2);
@@ -378,7 +375,6 @@ export default function NeuralFieldCanvas({
       }
       ctx.lineWidth = 0.72;
 
-      // Crisp white neural network nodes
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];
         const sx = sxArr[i];
@@ -388,13 +384,7 @@ export default function NeuralFieldCanvas({
         const radius = p.radius + boostArr[i] * 0.9;
 
         if (boostArr[i] > 0.12) {
-          const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, radius * 4.5);
-          halo.addColorStop(0, `rgba(255, 255, 255, ${(boostArr[i] * 0.36).toFixed(3)})`);
-          halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(sx, sy, radius * 4.5, 0, Math.PI * 2);
-          ctx.fill();
+          drawGlow(sx, sy, radius * 4.5, boostArr[i] * 0.4);
         }
 
         ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
@@ -403,7 +393,6 @@ export default function NeuralFieldCanvas({
         ctx.fill();
       }
 
-      // Crisp double pure-white click shockwave ripples
       for (let r = 0; r < activeRipples.length; r += 1) {
         const rip = activeRipples[r];
         const age = (now - rip.t) / 1400;
@@ -414,31 +403,35 @@ export default function NeuralFieldCanvas({
         ctx.beginPath();
         ctx.arc(rip.x, rip.y, radius, 0, Math.PI * 2);
         ctx.stroke();
-
-        if (age > 0.08) {
-          const innerR = (age - 0.08) * Math.max(width, height) * 0.32;
-          const innerA = (1 - age) * 0.16;
-          ctx.strokeStyle = `rgba(228, 228, 231, ${innerA.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.arc(rip.x, rip.y, innerR, 0, Math.PI * 2);
-          ctx.stroke();
-        }
       }
     };
 
     const tick = (now) => {
+      if (paused || reducedMotion || isTabHidden) {
+        rafId = 0;
+        return;
+      }
       draw(now);
       rafId = requestAnimationFrame(tick);
     };
 
-    draw(performance.now());
+    const onVisibilityChange = () => {
+      isTabHidden = document.hidden;
+      if (!isTabHidden && !paused && !reducedMotion && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
 
-    if (!paused && !reducedMotion) {
+    draw(performance.now());
+    if (!paused && !reducedMotion && !isTabHidden) {
       rafId = requestAnimationFrame(tick);
     }
 
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       ro?.disconnect();
     };
   }, [pointerRef, ripplesRef, paused, reducedMotion]);

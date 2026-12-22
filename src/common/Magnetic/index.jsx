@@ -1,43 +1,52 @@
-import React, { useEffect, useRef } from 'react'
+'use client';
+
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 
-export default function index({ children }) {
-    const magnetic = useRef(null);
+export default function Magnetic({ children, strength = 0.28 }) {
+  const magneticRef = useRef(null);
 
-    useEffect(() => {
-        const el = magnetic.current;
-        if (!el) return;
+  useEffect(() => {
+    const el = magneticRef.current;
+    if (!el || typeof window === 'undefined') return undefined;
 
-        const xTo = gsap.quickTo(el, "x", { duration: 1, ease: "elastic.out(1, 0.3)" });
-        const yTo = gsap.quickTo(el, "y", { duration: 1, ease: "elastic.out(1, 0.3)" });
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isCoarse || prefersReduced) return undefined;
 
-        const handleMouseMove = (e) => {
-            if (!el) return;
-            const { clientX, clientY } = e;
-            const { height, width, left, top } = el.getBoundingClientRect();
-            const x = clientX - (left + width / 2);
-            const y = clientY - (top + height / 2);
-            xTo(x * 0.35);
-            yTo(y * 0.35);
-        };
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.75, ease: 'elastic.out(1, 0.38)' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.75, ease: 'elastic.out(1, 0.38)' });
+    let cachedRect = null;
 
-        const handleMouseLeave = () => {
-            xTo(0);
-            yTo(0);
-        };
+    const handleMouseEnter = () => {
+      cachedRect = el.getBoundingClientRect();
+    };
 
-        el.addEventListener("mousemove", handleMouseMove);
-        el.addEventListener("mouseleave", handleMouseLeave);
+    const handleMouseMove = (e) => {
+      if (!cachedRect) cachedRect = el.getBoundingClientRect();
+      const x = e.clientX - (cachedRect.left + cachedRect.width / 2);
+      const y = e.clientY - (cachedRect.top + cachedRect.height / 2);
+      xTo(x * strength);
+      yTo(y * strength);
+    };
 
-        return () => {
-            if (el) {
-                el.removeEventListener("mousemove", handleMouseMove);
-                el.removeEventListener("mouseleave", handleMouseLeave);
-            }
-        };
-    }, []);
+    const handleMouseLeave = () => {
+      cachedRect = null;
+      xTo(0);
+      yTo(0);
+    };
 
-    return (
-        React.cloneElement(children, { ref: magnetic })
-    );
+    el.addEventListener('mouseenter', handleMouseEnter);
+    el.addEventListener('mousemove', handleMouseMove, { passive: true });
+    el.addEventListener('mouseleave', handleMouseLeave);
+
+    return () => {
+      el.removeEventListener('mouseenter', handleMouseEnter);
+      el.removeEventListener('mousemove', handleMouseMove);
+      el.removeEventListener('mouseleave', handleMouseLeave);
+      gsap.set(el, { clearProps: 'transform' });
+    };
+  }, [strength]);
+
+  return React.cloneElement(children, { ref: magneticRef });
 }

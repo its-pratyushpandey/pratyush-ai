@@ -12,9 +12,11 @@ import {
   FiGithub,
   FiLinkedin,
   FiMail,
+  FiSearch,
 } from 'react-icons/fi';
 import { SiLeetcode } from 'react-icons/si';
 import Magnetic from '../../common/Magnetic';
+import RollingText from '../Motion/RollingText';
 import CommandDrawer from '../Navigation/CommandDrawer';
 import NeuralFieldCanvas from './NeuralFieldCanvas';
 import NeuralOrbCanvas from './NeuralOrbCanvas';
@@ -99,7 +101,7 @@ const HeroLiveClock = React.memo(function HeroLiveClock({ paused = false }) {
   );
 });
 
-export default function NovaHero({ profile = {}, isLoading = false, heroSectionRef }) {
+export default function NovaHero({ profile = {}, isLoading = false, heroSectionRef, onOpenCaseStudy }) {
   const sectionRef = useRef(null);
   const backdropRef = useRef(null);
   const copyColRef = useRef(null);
@@ -312,8 +314,12 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
   const scrollTo = useCallback((e, id) => {
     e?.preventDefault?.();
     setMenuOpen(false);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (typeof window !== 'undefined' && typeof window.__scrollToSection === 'function') {
+      window.__scrollToSection(id);
+    } else {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }, []);
 
   const copyEmail = useCallback(async () => {
@@ -401,11 +407,24 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
                       aria-hidden="true"
                     />
                   )}
-                  <span className={styles.navLinkLabel}>{item.label}</span>
+                  <span className={styles.navLinkLabel}>
+                    <RollingText>{item.label}</RollingText>
+                  </span>
                 </a>
               );
             })}
           </nav>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className={styles.navCmd}
+            aria-label="Open command search (Cmd+K)"
+            title="Search & jump (⌘K)"
+          >
+            <FiSearch aria-hidden="true" />
+            <kbd>⌘K</kbd>
+          </button>
 
           <a
             href={resume}
@@ -414,11 +433,11 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
             className={styles.navResume}
             data-cursor="arrow"
           >
-            Resume <FiArrowUpRight />
+            <RollingText>Resume</RollingText> <FiArrowUpRight />
           </a>
 
           <a href={`mailto:${email}`} className={styles.navTalk} data-cursor="arrow">
-            Let&apos;s talk
+            <RollingText>Let&apos;s talk</RollingText>
           </a>
 
           <button
@@ -580,7 +599,9 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
                 className={styles.ctaPrimary}
                 data-cursor="view"
               >
-                <span className={styles.ctaLabel}>Explore Selected Work</span>
+                <span className={styles.ctaLabel}>
+                  <RollingText>Explore Selected Work</RollingText>
+                </span>
                 <FiArrowUpRight className={styles.ctaArrow} aria-hidden="true" />
               </a>
             </Magnetic>
@@ -594,7 +615,9 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
                 data-cursor="arrow"
               >
                 <FiDownload aria-hidden="true" />
-                <span>Download Résumé</span>
+                <span>
+                  <RollingText>Download Résumé</RollingText>
+                </span>
               </a>
             </Magnetic>
 
@@ -622,7 +645,7 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
             animate={ready ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.88 }}
             transition={{ duration: 1.05, delay: 0.28, ease: EASE }}
           >
-            <div className={styles.orbStage}>
+            <div className={styles.orbStage} data-cursor="drag">
             <div className={styles.orbHalo} aria-hidden="true" />
 
             {/* Razor-thin architectural corner ticks */}
@@ -720,7 +743,8 @@ export default function NovaHero({ profile = {}, isLoading = false, heroSectionR
         onToggle={() => setMenuOpen((v) => !v)}
         profile={profile}
         activeId="home"
-        enableShortcut
+        enableShortcut={false}
+        onOpenCaseStudy={onOpenCaseStudy}
       />
     </section>
   );

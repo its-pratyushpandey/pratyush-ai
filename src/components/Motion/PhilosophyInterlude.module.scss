@@ -7,7 +7,7 @@
   text-align: center;
   max-width: 1040px;
   margin: 0 auto;
-  padding: clamp(68px, 10vw, 130px) clamp(20px, 5vw, 48px) clamp(40px, 6vw, 76px);
+  padding: clamp(72px, 10vw, 134px) clamp(20px, 5vw, 48px) clamp(44px, 6vw, 76px);
   overflow: hidden;
 }
 
@@ -16,7 +16,7 @@
   width: min(560px, 84vw);
   height: min(560px, 84vw);
   border-radius: 50%;
-  border: 1px dashed rgba(128, 232, 224, 0.11);
+  border: 1px dashed rgba(128, 232, 224, 0.14);
   pointer-events: none;
   z-index: 0;
 }
@@ -24,10 +24,10 @@
 .quoteGlyph {
   position: relative;
   z-index: 1;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(72px, 10vw, 128px);
-  line-height: 0.45;
-  color: rgba(129, 140, 248, 0.24);
+  font-family: var(--font-serif-family);
+  font-size: clamp(76px, 10vw, 134px);
+  line-height: 0.42;
+  color: rgba(128, 232, 224, 0.28);
   margin-bottom: 18px;
   user-select: none;
 }
@@ -36,12 +36,12 @@
   position: relative;
   z-index: 1;
   margin: 0;
-  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
-  font-size: clamp(26px, 3.9vw, 52px);
+  font-family: var(--font-display-family);
+  font-size: clamp(26px, 4vw, 52px);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.035em;
-  color: #f4f6fb;
+  letter-spacing: -0.03em;
+  color: #f8fafc;
 }
 
 .word {
@@ -50,7 +50,13 @@
 }
 
 .wordAccent {
-  background: linear-gradient(110deg, #80e8e0 0%, #818cf8 55%, #c084fc 100%);
+  font-family: var(--font-serif-family);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.18em;
+  letter-spacing: -0.01em;
+  padding-right: 0.04em;
+  background: linear-gradient(110deg, #a5f3fc 0%, #c4b5fd 52%, #ffffff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -67,30 +73,30 @@
 
 .rule {
   display: block;
-  width: 38px;
+  width: 40px;
   height: 1px;
   background: linear-gradient(90deg, transparent, #80e8e0);
   transform-origin: left center;
 }
 
 .attribution {
-  font-family: 'DM Mono', monospace;
+  font-family: var(--font-mono-family);
   font-size: clamp(10px, 1.1vw, 11.5px);
   font-style: normal;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(128, 232, 224, 0.8);
+  color: rgba(165, 243, 252, 0.9);
 }
 
 @media (max-width: 640px) {
   .interlude {
-    padding: 56px 20px 32px;
+    padding: 58px 20px 34px;
   }
 
   .quote {
-    font-size: clamp(24px, 6.6vw, 32px);
-    line-height: 1.24;
+    font-size: clamp(24px, 6.4vw, 32px);
+    line-height: 1.26;
   }
 
   .attributionWrap {

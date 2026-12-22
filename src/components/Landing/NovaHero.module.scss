@@ -30,7 +30,7 @@
   min-height: 100svh;
   padding: 0 clamp(20px, 4.5vw, 68px);
   color: var(--h-ink);
-  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans-family);
   overflow: hidden;
   background: transparent;
 }
@@ -246,6 +246,36 @@
   z-index: 1;
 }
 
+.navCmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(226, 232, 240, 0.85);
+  font-family: var(--font-mono-family);
+  font-size: 10px;
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+
+  kbd {
+    font-family: var(--font-mono-family);
+    font-size: 10px;
+  }
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(128, 232, 224, 0.5);
+    background: rgba(128, 232, 224, 0.08);
+  }
+
+  @media (max-width: 1120px) {
+    display: none;
+  }
+}
+
 .navResume {
   display: inline-flex;
   align-items: center;
@@ -445,23 +475,23 @@
   color: var(--h-faint);
 }
 
-/* Kinetic Per-Letter Pure White & Platinum Display Name */
+/* Kinetic Dual-Font Editorial Display Name (Syne + Instrument Serif Italic) */
 .headline {
   margin: 0;
   display: flex;
   flex-direction: column;
-  font-family: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+  font-family: var(--font-display-family);
   font-weight: 800;
-  font-size: clamp(54px, min(7.8vw, 13.4vh), 124px);
-  line-height: 0.95;
-  letter-spacing: -0.052em;
+  font-size: clamp(50px, min(7.6vw, 13vh), 120px);
+  line-height: 0.94;
+  letter-spacing: -0.045em;
 }
 
 .lineMask {
   display: block;
   overflow: hidden;
-  padding: 0.04em 0.02em 0.1em;
-  margin: -0.04em 0 -0.07em;
+  padding: 0.04em 0.04em 0.12em;
+  margin: -0.04em 0 -0.08em;
 }
 
 .lineFirst,
@@ -485,12 +515,19 @@
 
 .surname {
   display: inline-flex;
+  font-family: var(--font-serif-family);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.18em;
+  letter-spacing: -0.015em;
+  line-height: 0.9;
+  padding-right: 0.06em;
   background: linear-gradient(
     110deg,
     #f8fafc 0%,
-    #cbd5e1 28%,
-    #80e8e0 52%,
-    #a5b4fc 74%,
+    #e2e8f0 32%,
+    #80e8e0 58%,
+    #a5b4fc 80%,
     #f8fafc 100%
   );
   background-size: 240% 100%;
@@ -517,9 +554,9 @@
 
 .period {
   display: inline-block;
-  color: var(--h-coral);
-  -webkit-text-fill-color: var(--h-coral);
-  text-shadow: 0 0 22px rgba(255, 104, 72, 0.58);
+  color: var(--h-mint);
+  -webkit-text-fill-color: var(--h-mint);
+  text-shadow: 0 0 22px rgba(128, 232, 224, 0.65);
   animation: periodPulse 3s ease-in-out infinite;
 }
 

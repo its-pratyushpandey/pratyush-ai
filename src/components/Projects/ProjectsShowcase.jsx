@@ -16,6 +16,7 @@ import {
 } from 'react-icons/fi';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
+import { PROJECTS } from '../../data/portfolioData';
 import styles from './ProjectsShowcase.module.scss';
 
 if (typeof window !== 'undefined') {
@@ -180,9 +181,15 @@ const codesyncProject = {
   aiSuggestion: 'LLM Copilot: Refactored async event handler to use Socket.IO non-blocking broadcast.',
 };
 
-export default function ProjectsShowcase() {
+export default function ProjectsShowcase({ onOpenCaseStudy }) {
   const sectionRef = useRef(null);
   const watermarkRef = useRef(null);
+  const [hoveredIndexId, setHoveredIndexId] = React.useState(null);
+
+  const openCase = (id) => {
+    const found = PROJECTS.find((p) => p.id === id);
+    if (found && onOpenCaseStudy) onOpenCaseStudy(found);
+  };
 
   // Cogniview (Project 01) refs
   const cogniviewCardRef = useRef(null);
@@ -536,6 +543,60 @@ export default function ProjectsShowcase() {
         </motion.div>
       </div>
 
+      {/* Signature Split-Title Editorial Index Ribbon */}
+      <div className={styles.indexRibbon} aria-label="Project quick index">
+        {PROJECTS.map((proj) => {
+          const isHovered = hoveredIndexId === proj.id;
+          return (
+            <button
+              key={proj.id}
+              type="button"
+              className={`${styles.indexRow} ${isHovered ? styles.indexRowHovered : ''}`}
+              style={{ '--row-accent': proj.accent }}
+              onMouseEnter={() => setHoveredIndexId(proj.id)}
+              onMouseLeave={() => setHoveredIndexId(null)}
+              onClick={() => openCase(proj.id)}
+              data-cursor="case"
+            >
+              <span className={styles.indexNum}>{proj.number}</span>
+              <span className={styles.indexTitleGroup}>
+                <span className={styles.indexTitlePart}>{proj.name}</span>
+                <span className={styles.indexThumbWrap} aria-hidden="true">
+                  {proj.showcaseImage ? (
+                    <Image
+                      src={proj.showcaseImage}
+                      alt=""
+                      width={120}
+                      height={68}
+                      className={styles.indexThumbImg}
+                    />
+                  ) : (
+                    <span className={styles.indexThumbIde}>
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  )}
+                </span>
+                <span className={styles.indexTitleSerif}>
+                  {proj.id === 'cogniview'
+                    ? 'Voice AI'
+                    : proj.id === 'nexthire'
+                    ? 'Hiring OS'
+                    : 'Live IDE'}
+                </span>
+              </span>
+              <span className={styles.indexRight}>
+                <span className={styles.indexYear}>{proj.year}</span>
+                <span className={styles.indexArrow}>
+                  Case Study <FiArrowUpRight aria-hidden="true" />
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
       {/* ====================================================================
           STAGE LIST (PROJECTS 01, 02, 03)
           ==================================================================== */}
@@ -549,7 +610,21 @@ export default function ProjectsShowcase() {
           style={{ '--stage-accent': cogniviewProject.accent }}
         >
           {/* Big Screen Viewport with Clip-Path Wrap */}
-          <div ref={cogniviewViewportWrapRef} className={styles.bigScreenViewportWrap} data-cursor="view">
+          <div
+            ref={cogniviewViewportWrapRef}
+            className={styles.bigScreenViewportWrap}
+            data-cursor="case"
+            onClick={() => openCase('cogniview')}
+            role="button"
+            tabIndex={0}
+            aria-label="Open Cogniview case study"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openCase('cogniview');
+              }
+            }}
+          >
             <div
               ref={cogniviewViewportRef}
               className={styles.bigScreenViewport}
@@ -710,6 +785,17 @@ export default function ProjectsShowcase() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.55, delay: 0.25 }}
             >
+              <motion.button
+                type="button"
+                onClick={() => openCase('cogniview')}
+                className={styles.actionBtnCase}
+                data-cursor="case"
+                whileHover={{ y: -2, scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <span>Read Case Study</span>
+                <FiArrowUpRight />
+              </motion.button>
               <motion.a
                 href={cogniviewProject.liveUrl}
                 target="_blank"
@@ -751,7 +837,21 @@ export default function ProjectsShowcase() {
           <div className={styles.splitGrid}>
             {/* Visual Column (Left) */}
             <div className={styles.splitVisualCol}>
-              <div ref={nexthireViewportWrapRef} className={styles.splitViewportWrap} data-cursor="view">
+              <div
+                ref={nexthireViewportWrapRef}
+                className={styles.splitViewportWrap}
+                data-cursor="case"
+                onClick={() => openCase('nexthire')}
+                role="button"
+                tabIndex={0}
+                aria-label="Open NextHire case study"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openCase('nexthire');
+                  }
+                }}
+              >
                 <div
                   ref={nexthireViewportRef}
                   className={styles.splitViewport}
@@ -912,6 +1012,17 @@ export default function ProjectsShowcase() {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.55, delay: 0.25 }}
               >
+                <motion.button
+                  type="button"
+                  onClick={() => openCase('nexthire')}
+                  className={styles.actionBtnCase}
+                  data-cursor="case"
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <span>Read Case Study</span>
+                  <FiArrowUpRight />
+                </motion.button>
                 <motion.a
                   href={nexthireProject.liveUrl}
                   target="_blank"
@@ -954,21 +1065,28 @@ export default function ProjectsShowcase() {
           <div className={`${styles.splitGrid} ${styles.splitGridReversed}`}>
             {/* Visual Column (Right on desktop) */}
             <div className={styles.splitVisualCol}>
-              <div ref={ariseViewportWrapRef} className={styles.splitViewportWrap} data-cursor="view">
+              <div
+                ref={ariseViewportWrapRef}
+                className={styles.splitViewportWrap}
+                data-cursor="case"
+                onClick={() => openCase('codesync')}
+                role="button"
+                tabIndex={0}
+                aria-label="Open CodeSync case study"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openCase('codesync');
+                  }
+                }}
+              >
                 <div
                   ref={ariseViewportRef}
                   className={styles.splitViewport}
                   onMouseMove={handleMouseMove(ariseViewportRef)}
                   onMouseLeave={handleMouseLeave(ariseViewportRef)}
                 >
-                  <div ref={ariseBackdropImgRef} className={styles.splitBackdrop}>
-                    <Image
-                      src={codesyncProject.backdropImage}
-                      alt=""
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 55vw"
-                    />
-                  </div>
+                  <div ref={ariseBackdropImgRef} className={styles.codesyncIdeBackdrop} aria-hidden="true" />
                   <div className={styles.splitLighting} aria-hidden="true" />
                   <div className={styles.splitStudioOrb} aria-hidden="true" />
 
@@ -1121,6 +1239,17 @@ export default function ProjectsShowcase() {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.55, delay: 0.25 }}
               >
+                <motion.button
+                  type="button"
+                  onClick={() => openCase('codesync')}
+                  className={styles.actionBtnCase}
+                  data-cursor="case"
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <span>Read Case Study</span>
+                  <FiArrowUpRight />
+                </motion.button>
                 <motion.a
                   href={codesyncProject.liveUrl}
                   className={styles.actionBtnPrimary}

@@ -134,6 +134,22 @@ function buildSphereData() {
 
 const SPHERE_DATA = buildSphereData();
 
+function createOrbGlowSprite(size = 64) {
+  const off = document.createElement('canvas');
+  off.width = size;
+  off.height = size;
+  const octx = off.getContext('2d');
+  if (!octx) return null;
+  const half = size / 2;
+  const g = octx.createRadialGradient(half, half, 0, half, half, half);
+  g.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  g.addColorStop(0.32, 'rgba(255, 255, 255, 0.4)');
+  g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  octx.fillStyle = g;
+  octx.fillRect(0, 0, size, size);
+  return off;
+}
+
 /**
  * Pure-white 3D volumetric planetary neural globe on pitch-black #000000:
  * solid dark body + directional specular sheen + 360° white Fresnel rim +
@@ -155,6 +171,8 @@ export default function NeuralOrbCanvas({
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
+    const glowSprite = createOrbGlowSprite(64);
+    let isTabHidden = document.hidden;
     let width = 1;
     let height = 1;
     let rafId = 0;
@@ -182,12 +200,20 @@ export default function NeuralOrbCanvas({
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const isMobile = window.innerWidth < 768;
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
       width = Math.max(1, Math.round(rect.width));
       height = Math.max(1, Math.round(rect.height));
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const drawGlow = (x, y, radius, alpha) => {
+      if (!glowSprite || alpha <= 0.01) return;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(glowSprite, x - radius, y - radius, radius * 2, radius * 2);
+      ctx.globalAlpha = 1;
     };
 
     resize();
@@ -455,14 +481,7 @@ export default function NeuralOrbCanvas({
         const satX = midX + sx2 * sp;
         const satY = midY + sy2 * sp;
         const frontFade = sz1 > 0 ? 1 : 0.35;
-
-        const sg = ctx.createRadialGradient(satX, satY, 0, satX, satY, 7);
-        sg.addColorStop(0, `rgba(255, 255, 255, ${(frontFade * 0.92).toFixed(3)})`);
-        sg.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(satX, satY, 7, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow(satX, satY, 7, frontFade * 0.92);
       }
 
       // 7. Project Fibonacci white neural nodes with breathing wave & 3D energy pulse
@@ -565,13 +584,7 @@ export default function NeuralOrbCanvas({
         ctx.stroke();
 
         if (avgZ > -0.25) {
-          const beadGlow = ctx.createRadialGradient(headX, headY, 0, headX, headY, 7.5);
-          beadGlow.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-          beadGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = beadGlow;
-          ctx.beginPath();
-          ctx.arc(headX, headY, 7.5, 0, Math.PI * 2);
-          ctx.fill();
+          drawGlow(headX, headY, 7.5, 0.95);
 
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
@@ -597,13 +610,7 @@ export default function NeuralOrbCanvas({
 
         if ((n.isHub && depthNorm > 0.54) || wb > 0.45) {
           const glowR = r * (n.isHub ? 4.4 : 3.2);
-          const halo = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, glowR);
-          halo.addColorStop(0, `rgba(255, 255, 255, ${(alpha * 0.62).toFixed(3)})`);
-          halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(sxp, syp, glowR, 0, Math.PI * 2);
-          ctx.fill();
+          drawGlow(sxp, syp, glowR, alpha * 0.62);
 
           if (n.isHub && depthNorm > 0.62) {
             const gl = 5.5 + depthNorm * 2.5;
@@ -626,18 +633,32 @@ export default function NeuralOrbCanvas({
     };
 
     const tick = (now) => {
+      if (paused || reducedMotion || isTabHidden) {
+        rafId = 0;
+        return;
+      }
       draw(now);
       rafId = requestAnimationFrame(tick);
     };
 
+    const onVisibilityChange = () => {
+      isTabHidden = document.hidden;
+      if (!isTabHidden && !paused && !reducedMotion && !rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
     draw(performance.now());
 
-    if (!paused && !reducedMotion) {
+    if (!paused && !reducedMotion && !isTabHidden) {
       rafId = requestAnimationFrame(tick);
     }
 
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     return () => {
       cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onLocalMove);
       canvas.removeEventListener('pointerup', onPointerUp);
