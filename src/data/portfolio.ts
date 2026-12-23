@@ -135,7 +135,7 @@ export const PROFILE: Profile = {
   github: 'https://github.com/its-pratyushpandey',
   linkedin: 'https://www.linkedin.com/in/pratyush-pandey1/',
   leetcode: 'https://leetcode.com/u/mNJTujizno3/',
-  resume: 'https://dev.pratyushpandey.me/presume.pdf',
+  resume: '/Pratyush_Kumar_Pandey_Resume.pdf',
   location: 'Vijayawada, India',
   maps: 'https://maps.app.goo.gl/dPjAwKErtBJW6kRo9',
   coords: '16.50° N · 80.64° E',
@@ -1004,7 +1004,7 @@ export const CREDENTIALS: CredentialItem[] = [
     credentialType: 'English Proficiency',
     verificationStatus: 'Certified',
     image: '/images/credentials/cambridge.svg',
-    href: 'https://dev.pratyushpandey.me/presume.pdf',
+    href: '/Pratyush_Kumar_Pandey_Resume.pdf',
     description:
       'Internationally recognized Cambridge English proficiency certification validating clear technical communication across all four skills.',
     competencies: ['Technical Communication', 'Reading', 'Listening', 'Writing'],
