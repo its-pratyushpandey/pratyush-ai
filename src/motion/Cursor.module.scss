@@ -1,0 +1,129 @@
+.root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.visible {
+  opacity: 1;
+}
+
+.dot,
+.ringOuter {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--vermilion);
+  transition: opacity 0.2s ease, background-color 0.25s ease;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+.ringOuter {
+  width: 0;
+  height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(19, 19, 17, 0.36);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transform: scale(0.3);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.24s ease,
+    border-color 0.24s ease;
+  will-change: transform;
+}
+
+.dark .ring {
+  border-color: rgba(244, 241, 234, 0.4);
+}
+
+.mode_pointer {
+  transform: scale(0.46);
+  border-color: var(--vermilion);
+  background: rgba(212, 72, 39, 0.08);
+}
+
+.mode_view,
+.mode_copy,
+.mode_drag {
+  transform: scale(0.84);
+  background: var(--ink);
+  border-color: var(--ink);
+
+  .label {
+    color: var(--paper);
+  }
+}
+
+.dark .mode_view,
+.dark .mode_copy,
+.dark .mode_drag {
+  background: var(--paper);
+  border-color: var(--paper);
+
+  .label {
+    color: var(--ink);
+  }
+}
+
+.mode_case {
+  transform: scale(1.0);
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+
+  .label {
+    color: #ffffff;
+  }
+}
+
+.mode_arrow {
+  transform: scale(0.56);
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+
+  .label {
+    color: #ffffff;
+    font-size: 20px;
+  }
+}
+
+.label {
+  font-family: var(--font-mono-stack);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .root {
+    display: none !important;
+  }
+}

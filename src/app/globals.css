@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Design System Tokens — Architectural Editorial Monograph
+   Warm archival bone, deep graphite ink, precision vermilion, obsidian gallery
+   ========================================================================== */
+
+:root {
+  /* Light Editorial Surfaces */
+  --paper: #f5f2eb;
+  --paper-warm: #ede9df;
+  --paper-card: #fbf9f4;
+  --paper-elevated: #ffffff;
+  --surface-glass-light: rgba(255, 255, 255, 0.72);
+
+  /* Dark Gallery Surfaces */
+  --obsidian: #10100f;
+  --obsidian-midnight: #06070b;
+  --obsidian-surface: #181816;
+  --obsidian-elevated: #20201d;
+
+  /* Typography Ink */
+  --ink: #131311;
+  --ink-soft: #3a3934;
+  --ink-muted: #69675f;
+  --ink-on-dark: #f4f1ea;
+  --ink-on-dark-muted: rgba(244, 241, 234, 0.72);
+
+  /* Precision Accents */
+  --vermilion: #d44827;
+  --vermilion-soft: rgba(212, 72, 39, 0.12);
+  --sage: #2f6f5e;
+  --sage-soft: rgba(47, 111, 94, 0.12);
+  --amber: #c27820;
+
+  /* Structural Hairlines */
+  --rule-light: rgba(19, 19, 17, 0.12);
+  --rule-light-strong: rgba(19, 19, 17, 0.24);
+  --rule-dark: rgba(244, 241, 234, 0.12);
+  --rule-dark-strong: rgba(244, 241, 234, 0.24);
+
+  /* Font Stacks */
+  --font-display-stack: var(--font-display), 'Syne', sans-serif;
+  --font-serif-stack: var(--font-serif), 'Instrument Serif', Georgia, serif;
+  --font-sans-stack: var(--font-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono-stack: var(--font-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout Rhythm */
+  --container-max: 1320px;
+  --gutter: clamp(18px, 4.5vw, 64px);
+  --section-pad: clamp(76px, 9.5vw, 136px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: #06070b;
+  color: var(--ink);
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background-color: #06070b;
+  color: var(--ink);
+  font-family: var(--font-sans-stack);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.color-snap-zone {
+  position: relative;
+  min-height: 100vh;
+  background-color: #06070b;
+  will-change: background-color;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+/* Tactile static archival paper grain (zero animation cost) */
+.archival-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+::selection {
+  background: var(--vermilion);
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(19, 19, 17, 0.22);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vermilion);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a,
+button,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vermilion);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .archival-grain {
+    display: none;
+  }
+}

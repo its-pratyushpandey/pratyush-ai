@@ -1,0 +1,52 @@
+.wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.inner {
+  display: inline-flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.primary,
+.secondary {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.secondary {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+}
+
+.italic {
+  font-family: var(--font-serif-stack);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
+:global(a):hover .inner,
+:global(button):hover .inner,
+.wrap:hover .inner {
+  transform: translate3d(0, -100%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner {
+    transition: none;
+  }
+
+  :global(a):hover .inner,
+  :global(button):hover .inner,
+  .wrap:hover .inner {
+    transform: none;
+  }
+}
