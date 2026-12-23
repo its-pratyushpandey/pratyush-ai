@@ -1,0 +1,378 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9800;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(14px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+  background: rgba(4, 5, 10, 0.62);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Semicircle / Inverted Dome Container */
+.dome {
+  position: relative;
+  width: min(700px, calc(100vw - 24px));
+  padding: 20px 28px 34px;
+  border-radius: 26px 26px 360px 360px / 26px 26px 148px 148px;
+  background: rgba(6, 7, 12, 0.92);
+  color: #f4f5f8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  box-shadow:
+    0 28px 80px rgba(0, 0, 0, 0.58),
+    inset 0 -1px 24px rgba(128, 232, 224, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transform-origin: top center;
+}
+
+.domeGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 65% 58% at 50% 0%, rgba(99, 102, 241, 0.16), transparent 72%),
+    radial-gradient(ellipse 52% 46% at 50% 100%, rgba(128, 232, 224, 0.14), transparent 70%);
+}
+
+.rimArc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.92;
+}
+
+/* Header Row */
+.headerRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.brandTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono-stack);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(244, 245, 248, 0.72);
+}
+
+.orbitDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #80e8e0;
+  box-shadow: 0 0 10px rgba(128, 232, 224, 0.85);
+  animation: orbitPulse 2.2s ease-in-out infinite;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.shortcutHint {
+  font-family: var(--font-mono-stack);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  color: rgba(244, 245, 248, 0.42);
+
+  kbd {
+    font-family: var(--font-mono-stack);
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+}
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 245, 248, 0.85);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+
+  &:hover {
+    transform: rotate(90deg);
+    border-color: rgba(128, 232, 224, 0.65);
+    color: #80e8e0;
+    background: rgba(128, 232, 224, 0.1);
+  }
+}
+
+/* Curved Arc Navigation Pills */
+.arcNav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 0 12px;
+}
+
+.arcPill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: var(--arc-offset, 0px);
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(244, 245, 248, 0.88);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: border-color 0.22s ease, color 0.22s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: rgba(128, 232, 224, 0.45);
+    color: #ffffff;
+    outline: none;
+  }
+}
+
+.arcPillCurrent {
+  border-color: rgba(129, 140, 248, 0.5);
+  color: #ffffff;
+
+  .pillCode {
+    color: #80e8e0;
+  }
+}
+
+.arcPillBg {
+  position: absolute;
+  inset: -1px;
+  border-radius: 999px;
+  z-index: 0;
+  background: linear-gradient(120deg, rgba(99, 102, 241, 0.3), rgba(128, 232, 224, 0.2));
+  border: 1px solid rgba(128, 232, 224, 0.35);
+  pointer-events: none;
+}
+
+.pillCode {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono-stack);
+  font-size: 9.5px;
+  color: rgba(129, 140, 248, 0.9);
+  letter-spacing: 0.04em;
+}
+
+.pillLabel {
+  position: relative;
+  z-index: 1;
+  letter-spacing: -0.01em;
+}
+
+/* Live Preview Line */
+.previewWrap {
+  position: relative;
+  z-index: 1;
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 4px 0 18px;
+  padding: 0 12px;
+}
+
+.previewLine {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-mono-stack);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: rgba(244, 245, 248, 0.68);
+}
+
+.previewCode {
+  color: #80e8e0;
+}
+
+.previewSep {
+  margin: 0 8px;
+  opacity: 0.45;
+}
+
+/* Bottom Micro-Action Row */
+.actionRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.quickActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(244, 245, 248, 0.86);
+  font-family: var(--font-mono-stack);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    border-color: rgba(128, 232, 224, 0.5);
+    background: rgba(128, 232, 224, 0.12);
+    color: #ffffff;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+.actionBtnCopied {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+}
+
+.socials {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.socialBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(244, 245, 248, 0.78);
+  display: grid;
+  place-items: center;
+  font-size: 13.5px;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease,
+    transform 0.18s ease;
+
+  &:hover {
+    border-color: rgba(129, 140, 248, 0.6);
+    background: rgba(99, 102, 241, 0.16);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes orbitPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+}
+
+/* Responsive Tablet & Mobile */
+@media (max-width: 680px) {
+  .dome {
+    padding: 18px 18px 26px;
+    border-radius: 22px 22px 120px 120px / 22px 22px 64px 64px;
+  }
+
+  .rimArc {
+    opacity: 0.28;
+  }
+
+  .shortcutHint {
+    display: none;
+  }
+
+  .arcNav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 2px 0 10px;
+  }
+
+  .arcPill {
+    margin-top: 0;
+    justify-content: flex-start;
+    padding: 10px 13px;
+    font-size: 13px;
+  }
+
+  .previewWrap {
+    margin: 6px 0 16px;
+  }
+
+  .previewLine {
+    font-size: 10.5px;
+  }
+
+  .actionRow {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .dome {
+    width: calc(100vw - 16px);
+    padding: 16px 14px 22px;
+    border-radius: 20px 20px 92px 92px / 20px 20px 50px 50px;
+  }
+
+  .arcPill {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+}

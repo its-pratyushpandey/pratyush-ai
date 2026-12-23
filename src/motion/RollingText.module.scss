@@ -1,0 +1,81 @@
+.wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 1.18;
+  padding: 1px 0;
+}
+
+.inner {
+  display: inline-flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.primary,
+.secondary {
+  display: inline-block;
+  white-space: nowrap;
+  transition: opacity 0.28s ease;
+}
+
+.secondary {
+  position: absolute;
+  top: 112%;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+}
+
+.italic {
+  font-family: var(--font-serif-stack);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+
+:global(a):hover .inner,
+:global(button):hover .inner,
+.wrap:hover .inner {
+  transform: translate3d(0, -112%, 0);
+}
+
+:global(a):hover .primary,
+:global(button):hover .primary,
+.wrap:hover .primary {
+  opacity: 0;
+}
+
+:global(a):hover .secondary,
+:global(button):hover .secondary,
+.wrap:hover .secondary {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inner,
+  .primary,
+  .secondary {
+    transition: none;
+  }
+
+  :global(a):hover .inner,
+  :global(button):hover .inner,
+  .wrap:hover .inner {
+    transform: none;
+  }
+
+  :global(a):hover .primary,
+  :global(button):hover .primary,
+  .wrap:hover .primary {
+    opacity: 1;
+  }
+
+  :global(a):hover .secondary,
+  :global(button):hover .secondary,
+  .wrap:hover .secondary {
+    opacity: 0;
+  }
+}

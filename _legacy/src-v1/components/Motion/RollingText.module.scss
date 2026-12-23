@@ -1,0 +1,53 @@
+.rollWrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.rollInner {
+  display: inline-flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.rollPrimary,
+.rollSecondary {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.rollSecondary {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+}
+
+.rollItalic {
+  font-family: var(--font-serif-family);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Trigger roll when hovering parent link/button or the span itself */
+:global(a):hover .rollInner,
+:global(button):hover .rollInner,
+.rollWrap:hover .rollInner {
+  transform: translate3d(0, -100%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rollInner {
+    transition: none;
+  }
+
+  :global(a):hover .rollInner,
+  :global(button):hover .rollInner,
+  .rollWrap:hover .rollInner {
+    transform: none;
+  }
+}

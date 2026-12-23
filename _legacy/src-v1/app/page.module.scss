@@ -1,0 +1,226 @@
+/* ==========================================================================
+   Clean Portfolio Shell Stylesheet
+   Replaces 6,507 lines of legacy stacked styles with a lean, composable shell.
+   ========================================================================== */
+
+.site {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+  background-color: var(--bg-obsidian);
+}
+
+.siteLoading {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.scrollProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 80;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #80e8e0 0%, #818cf8 50%, #ff6848 100%);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.colorSnapZone {
+  position: relative;
+  width: 100%;
+  background-color: #050609;
+  --snap-canvas-bg: #050609;
+  transition: none;
+}
+
+/* Section wrappers */
+.workSection {
+  position: relative;
+  width: 100%;
+  background: transparent;
+  color: #f6f7fb;
+  overflow-x: clip;
+}
+
+.experienceSection {
+  position: relative;
+  width: 100%;
+  background: transparent;
+  color: #111322;
+}
+
+.credentialsSection {
+  position: relative;
+  width: 100%;
+  padding: clamp(80px, 10vw, 132px) clamp(16px, 5vw, 72px);
+  background: transparent;
+  color: #111322;
+  overflow-x: clip;
+}
+
+.credentialsInner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Transition bridge */
+.sectionTransitionBridge {
+  display: flex;
+  align-items: center;
+  max-width: 920px;
+  margin: 0 auto clamp(40px, 5.5vw, 72px);
+}
+
+.bridgeLineLeft,
+.bridgeLineRight {
+  flex: 1;
+  height: 1px;
+}
+
+.bridgeLineLeft {
+  background: linear-gradient(90deg, transparent, rgba(79, 70, 229, 0.35), #4f46e5);
+}
+
+.bridgeLineRight {
+  background: linear-gradient(90deg, #4f46e5, rgba(79, 70, 229, 0.35), transparent);
+}
+
+.bridgePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 14px;
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(79, 70, 229, 0.22);
+  font-family: var(--font-mono-family);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1e1b4b;
+  white-space: nowrap;
+}
+
+.bridgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4f46e5;
+}
+
+/* Editorial Header (Credentials & shared) */
+.editorialHeaderWrap {
+  position: relative;
+  margin-bottom: clamp(32px, 4.5vw, 52px);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sectionWatermark {
+  position: absolute;
+  top: -0.22em;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-display-family);
+  font-size: clamp(48px, 11.5vw, 176px);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+  color: rgba(17, 19, 34, 0.04);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  z-index: 0;
+}
+
+.editorialEyebrow {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.08);
+  border: 1px solid rgba(79, 70, 229, 0.18);
+  font-family: var(--font-mono-family);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4338ca;
+  margin-bottom: 18px;
+}
+
+.editorialEyebrowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4f46e5;
+}
+
+.editorialHeadline {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: clamp(34px, 5.4vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: #0f172a;
+}
+
+.editorialLineSans {
+  font-family: var(--font-display-family);
+  font-weight: 800;
+}
+
+.editorialLineSerif {
+  font-family: var(--font-serif-family);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  letter-spacing: -0.015em;
+  color: #4338ca;
+}
+
+.editorialIntro {
+  position: relative;
+  z-index: 1;
+  margin: 16px 0 0;
+  max-width: 580px;
+  font-size: clamp(14.5px, 1.2vw, 17px);
+  line-height: 1.65;
+  color: #475569;
+}
+
+/* Shared staggered word helpers kept for compatibility */
+.staggeredWordWrapper {
+  display: inline;
+}
+
+.wordMask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.wordInner {
+  display: inline-block;
+}
+
+@media (max-width: 520px) {
+  .bridgePill {
+    font-size: 9px;
+    padding: 5px 10px;
+    margin: 0 8px;
+  }
+}
