@@ -252,6 +252,20 @@ export default function ContactSection() {
             <p>
               Share context, timeline, or role details. I usually respond within 24 hours.
             </p>
+            <div className={styles.quickFacts}>
+              <div className={styles.factRow}>
+                <span>Response Time</span>
+                <strong>Within 24 Hours</strong>
+              </div>
+              <div className={styles.factRow}>
+                <span>Availability</span>
+                <strong>Full-Time · Internships · Collabs</strong>
+              </div>
+              <div className={styles.factRow}>
+                <span>Education</span>
+                <strong>B.Tech CSE · Class of 2027</strong>
+              </div>
+            </div>
             <a
               href={PROFILE.resume}
               target="_blank"

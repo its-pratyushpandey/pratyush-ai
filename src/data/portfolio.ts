@@ -63,6 +63,36 @@ export interface SkillDomain {
   };
 }
 
+export interface EcosystemSkillCard {
+  name: string;
+  tier: string;
+  description: string;
+  appliedIn: string;
+}
+
+export interface SkillEcosystemDomain {
+  id: string;
+  index: string;
+  shortTitle: string;
+  focus: string;
+  eyebrow: string;
+  title: string;
+  thesis: string;
+  appliedProjects: string[];
+  cards: EcosystemSkillCard[];
+}
+
+export interface PipelineStage {
+  id: string;
+  step: string;
+  title: string;
+  subtitle: string;
+  tags: string[];
+  roleDescription: string;
+  connectedChips: string[];
+  proof: string;
+}
+
 export interface ProjectItem {
   id: string;
   number: string;
@@ -512,6 +542,303 @@ public class DeliverableController {
       ],
     },
   },
+];
+
+export const SKILL_ECOSYSTEM_DOMAINS: SkillEcosystemDomain[] = [
+  {
+    id: 'ai-llm-systems',
+    index: '01',
+    shortTitle: 'AI & LLM Systems',
+    focus: 'RAG, Voice AI & Model Evaluation',
+    eyebrow: 'Pillar 01 // Applied Intelligence',
+    title: 'Generative AI, RAG & Evaluation',
+    thesis:
+      'Turning large language models into dependable product workflows through grounded retrieval, rubric-driven scoring, and post-training quality assurance.',
+    appliedProjects: ['Cogniview', 'Ethara AI', 'Calibo AI'],
+    cards: [
+      {
+        name: 'Generative AI & LLMs',
+        tier: 'Production',
+        description:
+          'Integrating LLM reasoning into user-facing products for automated interview scoring and contextual code assistance.',
+        appliedIn: 'Cogniview · CodeSync',
+      },
+      {
+        name: 'RAG & Semantic Search',
+        tier: 'Retrieval',
+        description:
+          'Vector similarity search and dynamic context injection cutting retrieval latency and grounding model responses.',
+        appliedIn: 'NextHire · Calibo AI',
+      },
+      {
+        name: 'LLM Evaluation & QA',
+        tier: 'Post-Training',
+        description:
+          'Rubric-based auditing of prompt-response pairs to catch factual errors, hallucinations, and missed instructions.',
+        appliedIn: 'Ethara AI Internship',
+      },
+      {
+        name: 'Prompt Engineering',
+        tier: 'Reliability',
+        description:
+          'Structured system instructions and deterministic output schemas ensuring consistent, role-tailored evaluations.',
+        appliedIn: 'Cogniview · Ethara AI',
+      },
+      {
+        name: 'Voice AI (Vapi)',
+        tier: 'Multimodal',
+        description:
+          'Real-time spoken mock interviews orchestrated with Vapi and Next.js for natural, low-latency candidate turns.',
+        appliedIn: 'Cogniview',
+      },
+      {
+        name: 'Pandas & NumPy',
+        tier: 'Data Prep',
+        description:
+          'Structured dataset cleaning, validation, and numerical analysis supporting model evaluation pipelines.',
+        appliedIn: 'AI Training & Analytics',
+      },
+    ],
+  },
+  {
+    id: 'fullstack-realtime',
+    index: '02',
+    shortTitle: 'Full-Stack & Realtime',
+    focus: 'Next.js, Node.js, Django & Sockets',
+    eyebrow: 'Pillar 02 // Web & Event Systems',
+    title: 'Full-Stack Platforms & Realtime Sync',
+    thesis:
+      'Engineering responsive TypeScript interfaces backed by modular Express.js, Django, and Spring Boot services with live bidirectional event streams.',
+    appliedProjects: ['Cogniview', 'NextHire', 'CodeSync'],
+    cards: [
+      {
+        name: 'React.js & Next.js',
+        tier: 'Frontend',
+        description:
+          'Responsive App Router and React interfaces designed for fast initial paint, clean state flow, and accessibility.',
+        appliedIn: 'Cogniview · NextHire',
+      },
+      {
+        name: 'TypeScript & JavaScript',
+        tier: 'Languages',
+        description:
+          'Strongly typed client and server modules enforcing predictable API contracts across complex product surfaces.',
+        appliedIn: 'Cogniview · Portfolio',
+      },
+      {
+        name: 'Node.js & Express.js',
+        tier: 'API Tier',
+        description:
+          'Decoupled REST services handling job postings, resume parsing, and recruiter-applicant workflows at scale.',
+        appliedIn: 'NextHire',
+      },
+      {
+        name: 'Python & Django',
+        tier: 'Backend',
+        description:
+          'Shared coding session orchestration and room persistence alongside Python tooling for AI and automation.',
+        appliedIn: 'CodeSync',
+      },
+      {
+        name: 'WebSockets & Socket.IO',
+        tier: 'Realtime',
+        description:
+          'Low-latency bidirectional channels powering live candidate-recruiter messaging and multi-browser code sync.',
+        appliedIn: 'NextHire · CodeSync',
+      },
+      {
+        name: 'Java & Spring Boot',
+        tier: 'Enterprise',
+        description:
+          'Object-oriented backend services with clean separation of concerns, caching tiers, and structured contracts.',
+        appliedIn: 'HackVega · Coursework',
+      },
+    ],
+  },
+  {
+    id: 'data-security-apis',
+    index: '03',
+    shortTitle: 'Data, Auth & APIs',
+    focus: 'MongoDB, SQL, JWT/RBAC & Contracts',
+    eyebrow: 'Pillar 03 // Persistence & Security',
+    title: 'Databases, Access Control & APIs',
+    thesis:
+      'Structuring indexed NoSQL and relational schemas paired with stateless JWT/RBAC authorization and verified API contracts.',
+    appliedProjects: ['NextHire', 'Cogniview', 'CodeSync'],
+    cards: [
+      {
+        name: 'MongoDB',
+        tier: 'Certified',
+        description:
+          'Aggregation pipelines, schema validation, and compound indexing — backed by MongoDB Node.js Associate.',
+        appliedIn: 'NextHire · CodeSync',
+      },
+      {
+        name: 'MySQL & SQL',
+        tier: 'Relational',
+        description:
+          'Normalized schemas, complex joins, and query optimization for high-integrity transactional workloads.',
+        appliedIn: 'HackVega · DBMS',
+      },
+      {
+        name: 'Firebase',
+        tier: 'Cloud BaaS',
+        description:
+          'Managed authentication and persistent session storage tracking candidate interview histories in real time.',
+        appliedIn: 'Cogniview',
+      },
+      {
+        name: 'JWT & RBAC',
+        tier: 'Security',
+        description:
+          'Stateless token verification and role-based access control isolating recruiter, applicant, and room permissions.',
+        appliedIn: 'NextHire · CodeSync',
+      },
+      {
+        name: 'RESTful APIs & Postman',
+        tier: 'Certified',
+        description:
+          'Clean resource modeling, payload validation, and automated API test collections prior to production release.',
+        appliedIn: 'Postman Student Expert',
+      },
+      {
+        name: 'GraphQL & Neo4j',
+        tier: 'Data Graphs',
+        description:
+          'Certified proficiency in Apollo GraphQL resolvers and Cypher-powered connected knowledge graph queries.',
+        appliedIn: 'Apollo · Neo4j Certified',
+      },
+    ],
+  },
+  {
+    id: 'cloud-devops-core',
+    index: '04',
+    shortTitle: 'Cloud, DevOps & Core',
+    focus: 'AWS, Docker, CI/CD & Algorithms',
+    eyebrow: 'Pillar 04 // Delivery & Craft',
+    title: 'Cloud Infrastructure, CI/CD & CS Core',
+    thesis:
+      'Shipping maintainable software backed by containerized environments, automated GitHub workflows, multicloud routing, and algorithmic rigor.',
+    appliedProjects: ['Vercel Live', 'GitHub Foundations', 'Hackathons'],
+    cards: [
+      {
+        name: 'AWS & Multicloud',
+        tier: 'Cloud',
+        description:
+          'High-availability hosting topologies, VPC transit networking, and well-architected cloud fundamentals.',
+        appliedIn: 'Aviatrix · AWS Sim',
+      },
+      {
+        name: 'Docker & Containers',
+        tier: 'Packaging',
+        description:
+          'Reproducible container builds keeping local development, CI runners, and production runtimes consistent.',
+        appliedIn: 'DevOps · Microservices',
+      },
+      {
+        name: 'Git, GitHub & CI/CD',
+        tier: 'Certified',
+        description:
+          'GitHub Foundations certified workflows, automated build/lint checks, and 1,200+ open-source contributions.',
+        appliedIn: 'GitHub Foundations',
+      },
+      {
+        name: 'Data Structures & OOPs',
+        tier: 'Core CS',
+        description:
+          'Graph traversal, dynamic programming, and clean object-oriented abstractions tuned for low-latency scale.',
+        appliedIn: 'LeetCode · Hackathons',
+      },
+      {
+        name: 'Chaos & Reliability QA',
+        tier: 'Certified',
+        description:
+          'Controlled fault-injection principles, blast-radius isolation, and SLA verification for resilient systems.',
+        appliedIn: 'Gremlin GCCEP',
+      },
+      {
+        name: 'Leadership & SDLC',
+        tier: 'Ownership',
+        description:
+          'Led a 5-person team organizing coding contests for 200+ participants; Calibo AI Hackathon Runner-Up.',
+        appliedIn: 'KLEF · Calibo AI',
+      },
+    ],
+  },
+];
+
+export const PIPELINE_STAGES: PipelineStage[] = [
+  {
+    id: 'interface',
+    step: '01',
+    title: 'Interface & Voice Intake',
+    subtitle: 'Next.js · React · Vapi',
+    tags: ['TypeScript', 'Vapi'],
+    roleDescription:
+      'Captures structured candidate profiles, live code edits, and real-time spoken interview turns inside responsive Next.js interfaces.',
+    connectedChips: ['Next.js', 'React.js', 'TypeScript', 'Vapi'],
+    proof: 'Cogniview · NextHire',
+  },
+  {
+    id: 'intelligence',
+    step: '02',
+    title: 'RAG & LLM Evaluation',
+    subtitle: 'Retrieval · Prompts · QA',
+    tags: ['Python', 'RAG'],
+    roleDescription:
+      'Parses resumes, retrieves grounded context via semantic search, and applies rubric-based LLM scoring for accurate, structured feedback.',
+    connectedChips: ['Python', 'Generative AI', 'RAG', 'Prompt Engineering', 'LLM Eval'],
+    proof: 'Ethara AI · Cogniview',
+  },
+  {
+    id: 'realtime-api',
+    step: '03',
+    title: 'API & Realtime Core',
+    subtitle: 'Express · Django · Sockets',
+    tags: ['REST APIs', 'Socket.IO'],
+    roleDescription:
+      'Enforces stateless JWT/RBAC authorization across Express.js and Django endpoints while synchronizing multi-peer rooms over WebSockets.',
+    connectedChips: ['Node.js', 'Express.js', 'Django', 'JWT / RBAC', 'WebSockets'],
+    proof: 'NextHire · CodeSync',
+  },
+  {
+    id: 'cloud-storage',
+    step: '04',
+    title: 'Persistence & Cloud Delivery',
+    subtitle: 'MongoDB · Docker · AWS',
+    tags: ['MongoDB', 'CI/CD'],
+    roleDescription:
+      'Stores indexed records in MongoDB, MySQL, and Firebase while shipping containerized builds through automated CI/CD gates to AWS and Vercel.',
+    connectedChips: ['MongoDB', 'MySQL', 'Firebase', 'Docker', 'AWS', 'CI/CD'],
+    proof: 'Production Deploys',
+  },
+];
+
+export const SKILL_MARQUEE_ITEMS: string[] = [
+  'Python',
+  'Java',
+  'TypeScript',
+  'JavaScript',
+  'SQL',
+  'React.js',
+  'Next.js',
+  'Node.js',
+  'Express.js',
+  'Django',
+  'Generative AI',
+  'RAG Pipelines',
+  'Prompt Engineering',
+  'LLM Evaluation',
+  'WebSockets',
+  'Socket.IO',
+  'MongoDB',
+  'MySQL',
+  'Firebase',
+  'JWT / RBAC',
+  'Docker',
+  'AWS',
+  'CI/CD',
+  'GitHub Foundations',
 ];
 
 export const PROJECTS: ProjectItem[] = [

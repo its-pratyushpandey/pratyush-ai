@@ -20,22 +20,22 @@ export const SPRING_TACTILE = {
 export const CHAPTERS = [
   { id: 'hero', code: '01', label: 'Intro', theme: 'dark' as const, bg: '#06070b' },
   { id: 'about', code: '02', label: 'About', theme: 'light' as const, bg: '#f6f1e7' },
-  { id: 'skills', code: '03', label: 'Skills', theme: 'light' as const, bg: '#ebf2f8' },
+  { id: 'skills', code: '03', label: 'Skills', theme: 'light' as const, bg: '#eef2ec' },
   { id: 'work', code: '04', label: 'Work', theme: 'dark' as const, bg: '#0e0f12' },
   { id: 'journey', code: '05', label: 'Journey', theme: 'light' as const, bg: '#f3ece2' },
   { id: 'credentials', code: '06', label: 'Credentials', theme: 'light' as const, bg: '#e4efea' },
-  { id: 'contact', code: '07', label: 'Contact', theme: 'dark' as const, bg: '#090a0f' },
+  { id: 'contact', code: '07', label: 'Contact', theme: 'light' as const, bg: '#eef1f6' },
 ];
 
 export const SECTION_COLORS = {
   hero: '#06070b',
   about: '#f6f1e7',
-  skills: '#ebf2f8',
+  skills: '#eef2ec',
   work: '#0e0f12',
   journey: '#f3ece2',
   credentials: '#e4efea',
   marquee: '#dfecfb',
-  contact: '#090a0f',
+  contact: '#eef1f6',
 } as const;
 
 export const JOURNEY_TINTS = [

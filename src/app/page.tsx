@@ -36,7 +36,7 @@ const ZONE_THEME: Record<ZoneKey, 'light' | 'dark'> = {
   journey: 'light',
   credentials: 'light',
   marquee: 'light',
-  contact: 'dark',
+  contact: 'light',
 };
 
 export default function PortfolioPage() {
