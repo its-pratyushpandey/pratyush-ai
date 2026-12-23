@@ -65,7 +65,12 @@
   font-style: italic;
   font-weight: 400;
   font-size: 1.12em;
+  background: linear-gradient(115deg, #c93b1b 0%, #eb5e38 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: var(--vermilion);
+  padding-right: 0.06em;
 }
 
 .intro {
@@ -191,7 +196,13 @@
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.76);
   border: 1px solid var(--rule-light);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--rule-light-strong);
+    box-shadow: 0 14px 32px rgba(17, 17, 15, 0.07);
+  }
 }
 
 .cardActive {
@@ -203,6 +214,18 @@
     background: var(--vermilion);
     border-color: var(--paper);
     transform: scale(1.25);
+    box-shadow: 0 0 0 5px rgba(212, 72, 39, 0.2);
+    animation: markerPulse 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes markerPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 5px rgba(212, 72, 39, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(212, 72, 39, 0.06);
   }
 }
 
@@ -275,6 +298,7 @@
     font-size: clamp(20px, 2.2vw, 26px);
     font-weight: 800;
     letter-spacing: -0.025em;
+    color: #11110f;
   }
 
   h4 {
@@ -282,15 +306,15 @@
     font-family: var(--font-serif-stack);
     font-style: italic;
     font-weight: 400;
-    font-size: 19px;
-    color: var(--vermilion);
+    font-size: 20px;
+    color: #c23b1c;
   }
 }
 
 .overview {
   margin: 0 0 12px;
   font-size: 14px;
-  line-height: 1.62;
+  line-height: 1.66;
   color: var(--ink-soft);
 }
 
@@ -324,9 +348,16 @@
     padding: 4px 10px;
     border-radius: 999px;
     background: var(--paper-warm);
+    border: 1px solid transparent;
     font-family: var(--font-mono-stack);
     font-size: 10px;
     color: var(--ink-soft);
+    transition: border-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      border-color: var(--vermilion);
+      color: #c23b1c;
+    }
   }
 }
 
@@ -454,6 +485,15 @@
 }
 
 @media (max-width: 640px) {
+  .card {
+    padding: 18px 16px;
+  }
+
+  .cardTop {
+    align-items: flex-start;
+    gap: 8px 10px;
+  }
+
   .cardBody {
     grid-template-columns: 1fr;
   }

@@ -9,6 +9,7 @@ import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import { FiCamera, FiMaximize2, FiX } from 'react-icons/fi';
 import { JOURNEY_MILESTONES, JourneyMilestone } from '@/data/portfolio';
 import { MOTION_EASE } from '@/motion/motionConfig';
+import EditorialReveal from '@/components/motion/EditorialReveal';
 import styles from './JourneySection.module.scss';
 
 if (typeof window !== 'undefined') {
@@ -116,13 +117,17 @@ export default function JourneySection({ onMilestoneChange }: JourneySectionProp
         <div className={styles.layout}>
           {/* Sticky Left Chapter Rail */}
           <div className={styles.rail}>
-            <h2 id="journey-heading" className={styles.headline}>
-              <span className={styles.sans}>Where I&apos;ve</span>{' '}
-              <em className={styles.serif}>learned &amp; built.</em>
-            </h2>
-            <p className={styles.intro}>
-              Six milestones spanning applied AI training, backend microservices, and national hackathons.
-            </p>
+            <EditorialReveal>
+              <h2 id="journey-heading" className={styles.headline}>
+                <span className={styles.sans}>Where I&apos;ve</span>{' '}
+                <em className={styles.serif}>learned &amp; built.</em>
+              </h2>
+            </EditorialReveal>
+            <EditorialReveal delay={0.08} y={20}>
+              <p className={styles.intro}>
+                Six milestones spanning applied AI training, backend microservices, and national hackathons.
+              </p>
+            </EditorialReveal>
 
             <div className={styles.counter}>
               <strong>0{activeIdx + 1}</strong>
@@ -178,7 +183,7 @@ export default function JourneySection({ onMilestoneChange }: JourneySectionProp
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.14 }}
-                    transition={{ duration: 0.52, ease: MOTION_EASE.editorial }}
+                    transition={{ duration: 0.48, ease: MOTION_EASE.editorial }}
                   >
                     <span className={styles.marker} aria-hidden="true" />
 
@@ -205,7 +210,7 @@ export default function JourneySection({ onMilestoneChange }: JourneySectionProp
                           ))}
                           {m.bullets.map((b) => (
                             <li key={b}>
-                              <span aria-hidden="true">·</span>
+                              <span aria-hidden="true">→</span>
                               <span>{b}</span>
                             </li>
                           ))}

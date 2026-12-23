@@ -70,3 +70,16 @@
   stroke: var(--vermilion);
   stroke-linecap: round;
 }
+
+@media (max-width: 640px) {
+  .btn {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 40px;
+    height: 40px;
+  }
+
+  .visible {
+    opacity: 0.88;
+  }
+}

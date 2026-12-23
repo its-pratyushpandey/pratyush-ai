@@ -443,34 +443,6 @@ export default function HeroSection({ ready }: HeroSectionProps) {
               <div className={styles.orbStage} data-cursor="drag">
                 <div className={styles.orbHalo} aria-hidden="true" />
 
-                {/* Corner Brackets */}
-                <span className={`${styles.tick} ${styles.tickTL}`} aria-hidden="true" />
-                <span className={`${styles.tick} ${styles.tickTR}`} aria-hidden="true" />
-                <span className={`${styles.tick} ${styles.tickBL}`} aria-hidden="true" />
-                <span className={`${styles.tick} ${styles.tickBR}`} aria-hidden="true" />
-
-                {/* Corner Telemetry Labels */}
-                <span className={styles.orbMetaTopLeft} aria-hidden="true">
-                  00 // NEURAL CORE
-                </span>
-                <span className={styles.orbMetaTopRight} aria-hidden="true">
-                  <span
-                    className={styles.liveDot}
-                    style={{
-                      background: modeAccent,
-                      boxShadow: `0 0 8px ${modeAccent}`,
-                    }}
-                  />
-                  MODE // {activeRole.code}
-                </span>
-                <span className={styles.orbMetaBottomLeft} aria-hidden="true">
-                  LAT {PROFILE.coords}
-                </span>
-                <span className={styles.orbMetaBottomRight} aria-hidden="true">
-                  <span className={styles.hintDesktop}>DRAG · CLICK TO PULSE</span>
-                  <span className={styles.hintMobile}>TAP TO PULSE</span>
-                </span>
-
                 <NeuralOrbCanvas
                   pointerRef={pointerRef}
                   pulseSignalRef={pulseSignalRef}

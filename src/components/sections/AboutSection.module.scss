@@ -57,7 +57,12 @@
   font-weight: 400;
   font-size: 1.12em;
   letter-spacing: -0.015em;
+  background: linear-gradient(115deg, #c93b1b 0%, #eb5e38 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: var(--vermilion);
+  padding-right: 0.06em;
 }
 
 .grid {
@@ -135,6 +140,13 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--rule-light-strong);
+    box-shadow: 0 12px 26px rgba(17, 17, 15, 0.07);
+  }
 
   small {
     font-family: var(--font-mono-stack);
@@ -184,8 +196,8 @@
 
   p {
     margin: 0;
-    font-size: 14.5px;
-    line-height: 1.72;
+    font-size: 15px;
+    line-height: 1.76;
     color: var(--ink-soft);
   }
 }
@@ -198,6 +210,8 @@
 }
 
 .statCell {
+  position: relative;
+  overflow: hidden;
   padding: clamp(18px, 2.4vw, 28px);
   border-right: 1px solid var(--rule-light-strong);
   border-bottom: 1px solid var(--rule-light-strong);
@@ -205,6 +219,28 @@
   flex-direction: column;
   gap: 8px;
   background: rgba(255, 255, 255, 0.72);
+  transition: background-color 0.24s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--vermilion), #eb5e38);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.94);
+
+    &::before {
+      transform: scaleX(1);
+    }
+  }
 }
 
 .statValue {
@@ -213,14 +249,19 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
-  color: var(--ink);
+  color: #11110f;
   font-variant-numeric: tabular-nums;
+  transition: color 0.24s ease;
+}
+
+.statCell:hover .statValue {
+  color: var(--vermilion);
 }
 
 .statLabel {
   font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--ink-muted);
+  line-height: 1.48;
+  color: #4b4942;
 }
 
 .highlights {
@@ -233,10 +274,18 @@
   padding: 7px 13px;
   border-radius: 999px;
   border: 1px solid var(--rule-light-strong);
-  background: transparent;
+  background: rgba(255, 255, 255, 0.58);
   font-family: var(--font-mono-stack);
   font-size: 10.5px;
   color: var(--ink-soft);
+  transition: transform 0.22s ease, border-color 0.22s ease, color 0.22s ease, background-color 0.22s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--vermilion);
+    color: var(--vermilion);
+    background: rgba(255, 255, 255, 0.92);
+  }
 }
 
 .actions {
@@ -294,6 +343,21 @@
 
   .bioBody {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .mediaCol {
+    max-width: 100%;
+  }
+
+  .portraitCard {
+    aspect-ratio: 4 / 4.2;
+  }
+
+  .btnDark,
+  .btnOutline {
+    min-height: 46px;
   }
 }
 

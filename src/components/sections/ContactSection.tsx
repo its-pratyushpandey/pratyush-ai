@@ -18,6 +18,7 @@ import { FOOTER_GROUPS, PROFILE } from '@/data/portfolio';
 import { scrollToChapter } from '@/motion/motionConfig';
 import Magnetic from '@/motion/Magnetic';
 import RollingText from '@/motion/RollingText';
+import EditorialReveal from '@/components/motion/EditorialReveal';
 import styles from './ContactSection.module.scss';
 
 if (typeof window !== 'undefined') {
@@ -156,13 +157,17 @@ export default function ContactSection() {
         </div>
 
         <div className={styles.headingBlock}>
-          <h2 id="contact-heading" className={styles.headline}>
-            <span className={styles.sans}>Have an idea?</span>
-            <em className={styles.serif}>Let&apos;s make it real.</em>
-          </h2>
-          <p className={styles.intro}>
-            Open to full-time roles, engineering collaborations, and conversations around AI systems and resilient web platforms.
-          </p>
+          <EditorialReveal>
+            <h2 id="contact-heading" className={styles.headline}>
+              <span className={styles.sans}>Have an idea?</span>
+              <em className={styles.serif}>Let&apos;s make it real.</em>
+            </h2>
+          </EditorialReveal>
+          <EditorialReveal delay={0.08} y={20}>
+            <p className={styles.intro}>
+              Open to full-time roles, engineering collaborations, and conversations around AI systems and resilient web platforms.
+            </p>
+          </EditorialReveal>
 
           <div className={styles.ctaRow}>
             <Magnetic>

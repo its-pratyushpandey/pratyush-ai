@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import { FiArrowUpRight, FiGithub, FiLock, FiTerminal } from 'react-icons/fi';
 import { PROJECTS, ProjectItem } from '@/data/portfolio';
 import RollingText from '@/motion/RollingText';
+import EditorialReveal from '@/components/motion/EditorialReveal';
 import styles from './WorkSection.module.scss';
 
 if (typeof window !== 'undefined') {
@@ -125,13 +126,17 @@ export default function WorkSection({ onOpenProject }: WorkSectionProps) {
         </div>
 
         <div className={styles.headerBlock}>
-          <h2 id="work-heading" className={styles.headline}>
-            <span className={styles.sans}>Selected</span>{' '}
-            <em className={styles.serif}>case studies.</em>
-          </h2>
-          <p className={styles.intro}>
-            Production platforms where applied AI, real-time systems, and deliberate interface engineering meet.
-          </p>
+          <EditorialReveal>
+            <h2 id="work-heading" className={styles.headline}>
+              <span className={styles.sans}>Selected</span>{' '}
+              <em className={styles.serif}>case studies.</em>
+            </h2>
+          </EditorialReveal>
+          <EditorialReveal delay={0.08} y={20}>
+            <p className={styles.intro}>
+              Production platforms where applied AI, real-time systems, and deliberate interface engineering meet.
+            </p>
+          </EditorialReveal>
         </div>
 
         {/* Signature Split-Title Editorial Index Ribbon */}
@@ -213,6 +218,10 @@ export default function WorkSection({ onOpenProject }: WorkSectionProps) {
                   </span>
                   <span className={styles.yearTag}>{p.year}</span>
                 </div>
+
+                <span className={styles.mediaArrowBadge} aria-hidden="true">
+                  <FiArrowUpRight />
+                </span>
 
                 {p.image ? (
                   <div className={styles.screenshotWrap}>

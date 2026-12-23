@@ -9,18 +9,38 @@ const LABELS: Record<CursorMode, string> = {
   default: '',
   pointer: '',
   view: 'VIEW',
-  case: 'DOSSIER',
-  arrow: '↗',
+  case: '',
+  arrow: '',
   copy: 'COPY',
   drag: 'DRAG',
 };
+
+function DiagonalArrow() {
+  return (
+    <svg
+      className={styles.arrowSvg}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M7 17L17 7" />
+      <path d="M8 7h9v9" />
+    </svg>
+  );
+}
 
 export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [pressed, setPressed] = useState(false);
   const [mode, setMode] = useState<CursorMode>('default');
+  const [modeTick, setModeTick] = useState(0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -39,8 +59,8 @@ export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
     let currentMode: CursorMode = 'default';
 
     const tick = () => {
-      rx += (tx - rx) * 0.22;
-      ry += (ty - ry) * 0.22;
+      rx += (tx - rx) * 0.28;
+      ry += (ty - ry) * 0.28;
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
       }
@@ -68,8 +88,23 @@ export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
       return 'default';
     };
 
+    const hide = () => {
+      isVis = false;
+      setVisible(false);
+      setPressed(false);
+      currentMode = 'default';
+      setMode('default');
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch') {
+        hide();
+        return;
+      }
       tx = e.clientX;
       ty = e.clientY;
       if (!isVis) {
@@ -82,33 +117,41 @@ export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
     };
 
     const onOver = (e: PointerEvent) => {
-      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'touch') {
+        hide();
+        return;
+      }
       const next = resolveMode(e.target);
       if (next !== currentMode) {
         currentMode = next;
         setMode(next);
+        if (next === 'case' || next === 'arrow') {
+          setModeTick((t) => t + 1);
+        }
       }
     };
 
-    const onLeave = () => {
-      isVis = false;
-      setVisible(false);
-      currentMode = 'default';
-      setMode('default');
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = 0;
-      }
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      setPressed(true);
     };
+
+    const onUp = () => setPressed(false);
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerover', onOver, { passive: true });
-    document.addEventListener('mouseleave', onLeave);
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerup', onUp, { passive: true });
+    window.addEventListener('touchstart', hide, { passive: true });
+    document.addEventListener('mouseleave', hide);
 
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerover', onOver);
-      document.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('touchstart', hide);
+      document.removeEventListener('mouseleave', hide);
       if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
@@ -116,6 +159,7 @@ export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
   if (!enabled) return null;
 
   const showDot = mode === 'default' || mode === 'pointer';
+  const showArrow = mode === 'case' || mode === 'arrow';
 
   return (
     <div
@@ -124,10 +168,30 @@ export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
       }`}
       aria-hidden="true"
     >
-      <div ref={dotRef} className={`${styles.dot} ${!showDot ? styles.hidden : ''}`} />
+      <div
+        ref={dotRef}
+        className={`${styles.dot} ${!showDot ? styles.hidden : ''} ${
+          pressed ? styles.dotPressed : ''
+        }`}
+      />
       <div ref={ringRef} className={styles.ringOuter}>
-        <div className={`${styles.ring} ${styles[`mode_${mode}`]}`}>
-          {LABELS[mode] && <span className={styles.label}>{LABELS[mode]}</span>}
+        <div
+          className={`${styles.ring} ${styles[`mode_${mode}`]} ${
+            pressed ? styles.pressed : ''
+          }`}
+        >
+          {showArrow ? (
+            <span key={modeTick} className={styles.arrowBox}>
+              <span className={styles.arrowGhost}>
+                <DiagonalArrow />
+              </span>
+              <span className={styles.arrowPrimary}>
+                <DiagonalArrow />
+              </span>
+            </span>
+          ) : (
+            LABELS[mode] && <span className={styles.label}>{LABELS[mode]}</span>
+          )}
         </div>
       </div>
     </div>

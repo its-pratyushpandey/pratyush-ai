@@ -10,6 +10,7 @@ import { ABOUT_HIGHLIGHTS, ABOUT_STATS, PROFILE } from '@/data/portfolio';
 import { scrollToChapter } from '@/motion/motionConfig';
 import Magnetic from '@/motion/Magnetic';
 import RollingText from '@/motion/RollingText';
+import EditorialReveal from '@/components/motion/EditorialReveal';
 import styles from './AboutSection.module.scss';
 
 if (typeof window !== 'undefined') {
@@ -127,10 +128,12 @@ export default function AboutSection() {
         </div>
 
         <div className={styles.headerBlock}>
-          <h2 id="about-heading" className={styles.headline}>
-            <span className={styles.sans}>Engineering with</span>{' '}
-            <em className={styles.serif}>deliberate intent.</em>
-          </h2>
+          <EditorialReveal>
+            <h2 id="about-heading" className={styles.headline}>
+              <span className={styles.sans}>Engineering with</span>{' '}
+              <em className={styles.serif}>deliberate intent.</em>
+            </h2>
+          </EditorialReveal>
         </div>
 
         <div className={styles.grid}>
@@ -187,14 +190,14 @@ export default function AboutSection() {
 
             {/* Verified Stats Grid */}
             <div className={styles.statsGrid}>
-              {ABOUT_STATS.map((stat) => (
+              {ABOUT_STATS.map((stat, idx) => (
                 <motion.div
                   key={stat.label}
                   className={styles.statCell}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.1 }}
-                  transition={{ duration: 0.5 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.5, delay: idx * 0.06 }}
                 >
                   <StatCounter
                     target={stat.target}

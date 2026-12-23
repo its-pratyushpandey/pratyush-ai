@@ -43,12 +43,12 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     if (!prefersReduced && !isCoarsePointer) {
       lenis = new Lenis({
-        duration: 1.05,
+        duration: 0.85,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: 'vertical',
         gestureOrientation: 'vertical',
         smoothWheel: true,
-        wheelMultiplier: 0.95,
+        wheelMultiplier: 1.12,
       });
 
       lenis.on('scroll', ScrollTrigger.update);
@@ -62,7 +62,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
       win.__lenis = lenis;
       win.__scrollToSection = (target, options = {}) => {
         if (target === 'hero' || target === '#hero' || target === 'home' || target === 0) {
-          lenis?.scrollTo(0, { duration: 1.1, ...options });
+          lenis?.scrollTo(0, { duration: 0.9, ...options });
           return;
         }
         const el =
@@ -70,7 +70,7 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
             ? document.getElementById(target.replace(/^#/, ''))
             : null;
         if (el) {
-          lenis?.scrollTo(el, { duration: 1.0, offset: 0, ...options });
+          lenis?.scrollTo(el, { duration: 0.85, offset: 0, ...options });
         }
       };
       win.__pauseScroll = (paused: boolean) => {

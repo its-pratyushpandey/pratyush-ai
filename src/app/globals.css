@@ -18,14 +18,15 @@
   --obsidian-elevated: #20201d;
 
   /* Typography Ink */
-  --ink: #131311;
-  --ink-soft: #3a3934;
-  --ink-muted: #69675f;
-  --ink-on-dark: #f4f1ea;
-  --ink-on-dark-muted: rgba(244, 241, 234, 0.72);
+  --ink: #11110f;
+  --ink-soft: #2c2b27;
+  --ink-muted: #525049;
+  --ink-on-dark: #f6f4ee;
+  --ink-on-dark-muted: rgba(244, 241, 234, 0.78);
 
   /* Precision Accents */
   --vermilion: #d44827;
+  --vermilion-bright: #f06a48;
   --vermilion-soft: rgba(212, 72, 39, 0.12);
   --sage: #2f6f5e;
   --sage-soft: rgba(47, 111, 94, 0.12);

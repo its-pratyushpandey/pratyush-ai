@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FiArrowUpRight, FiMenu, FiSearch, FiX } from 'react-icons/fi';
+import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi';
 import { CHAPTERS, MOTION_EASE, scrollToChapter } from '@/motion/motionConfig';
 import RollingText from '@/motion/RollingText';
 import { PROFILE } from '@/data/portfolio';
@@ -11,10 +11,16 @@ import styles from './HeaderNav.module.scss';
 interface HeaderNavProps {
   activeChapter: string;
   theme: 'light' | 'dark';
+  paletteOpen?: boolean;
   onOpenPalette: () => void;
 }
 
-export default function HeaderNav({ activeChapter, theme, onOpenPalette }: HeaderNavProps) {
+export default function HeaderNav({
+  activeChapter,
+  theme,
+  paletteOpen = false,
+  onOpenPalette,
+}: HeaderNavProps) {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -84,7 +90,7 @@ export default function HeaderNav({ activeChapter, theme, onOpenPalette }: Heade
       <header
         className={`${styles.header} ${theme === 'dark' ? styles.dark : styles.light} ${
           scrolled ? styles.scrolled : ''
-        } ${hidden && !drawerOpen ? styles.hidden : ''}`}
+        } ${hidden && !drawerOpen && !paletteOpen ? styles.hidden : ''}`}
       >
         <div className={styles.inner}>
           <a
@@ -117,16 +123,6 @@ export default function HeaderNav({ activeChapter, theme, onOpenPalette }: Heade
           </nav>
 
           <div className={styles.actions}>
-            <button
-              type="button"
-              onClick={onOpenPalette}
-              className={styles.cmdBtn}
-              aria-label="Open command palette"
-            >
-              <FiSearch aria-hidden="true" />
-              <kbd>⌘K</kbd>
-            </button>
-
             <a
               href={PROFILE.resume}
               target="_blank"
@@ -137,6 +133,22 @@ export default function HeaderNav({ activeChapter, theme, onOpenPalette }: Heade
               <RollingText>Résumé</RollingText>
               <FiArrowUpRight aria-hidden="true" />
             </a>
+
+            <button
+              type="button"
+              onClick={onOpenPalette}
+              className={`${styles.orbitBtn} ${paletteOpen ? styles.orbitBtnOpen : ''}`}
+              aria-label="Open command navigator"
+              aria-expanded={paletteOpen}
+              title="Open Orbit Navigator (⌘K)"
+            >
+              <span className={styles.nodeGrid} aria-hidden="true">
+                <i className={styles.nodeA} />
+                <i className={styles.nodeB} />
+                <i className={styles.nodeC} />
+                <i className={styles.nodeD} />
+              </span>
+            </button>
 
             <button
               type="button"
@@ -187,7 +199,11 @@ export default function HeaderNav({ activeChapter, theme, onOpenPalette }: Heade
                   }`}
                   initial={{ opacity: 0, y: 18 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.04 + idx * 0.04, duration: 0.32, ease: MOTION_EASE.editorial }}
+                  transition={{
+                    delay: 0.04 + idx * 0.04,
+                    duration: 0.32,
+                    ease: MOTION_EASE.editorial,
+                  }}
                 >
                   <span className={styles.drawerCode}>{ch.code}</span>
                   <span className={styles.drawerTitle}>{ch.label}</span>

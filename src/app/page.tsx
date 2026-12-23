@@ -102,30 +102,18 @@ export default function PortfolioPage() {
     setShowPreloader(false);
     setReady(true);
     document.body.classList.remove('is-locked');
-    try {
-      sessionStorage.setItem('pk_monograph_visited', 'true');
-    } catch {
-      /* noop */
-    }
   }, []);
 
   useEffect(() => {
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    let visited = false;
-    try {
-      visited = sessionStorage.getItem('pk_monograph_visited') === 'true';
-    } catch {
-      visited = false;
-    }
-
-    if (reduced || visited) {
+    if (reduced) {
       setShowPreloader(false);
       setReady(true);
       return undefined;
     }
 
     document.body.classList.add('is-locked');
-    const failsafe = window.setTimeout(handleCompletePreloader, 1800);
+    const failsafe = window.setTimeout(handleCompletePreloader, 5500);
     return () => {
       window.clearTimeout(failsafe);
       document.body.classList.remove('is-locked');
@@ -180,7 +168,7 @@ export default function PortfolioPage() {
       const skillsTop = skillsEl.getBoundingClientRect().top;
       const aboutTop = aboutEl.getBoundingClientRect().top;
 
-      if (contactTop <= vh * 0.56) {
+      if (contactTop <= vh * 0.82) {
         applyZoneColor('contact', animate);
       } else if (marqueeTop <= vh * 0.62) {
         applyZoneColor('marquee', animate);
@@ -189,7 +177,7 @@ export default function PortfolioPage() {
       } else if (journeyTop <= vh * 0.52) {
         const tint = JOURNEY_TINTS[journeyIdxRef.current % JOURNEY_TINTS.length];
         applyZoneColor('journey', animate, tint);
-      } else if (workTop <= vh * 0.56) {
+      } else if (workTop <= vh * 0.76) {
         applyZoneColor('work', animate);
       } else if (skillsTop <= vh * 0.52) {
         applyZoneColor('skills', animate);
@@ -227,7 +215,7 @@ export default function PortfolioPage() {
 
       ScrollTrigger.create({
         trigger: workEl,
-        start: 'top 56%',
+        start: 'top 76%',
         end: 'bottom 52%',
         refreshPriority: -1,
         invalidateOnRefresh: true,
@@ -282,7 +270,7 @@ export default function PortfolioPage() {
 
       ScrollTrigger.create({
         trigger: contactEl,
-        start: 'top 56%',
+        start: 'top 82%',
         end: 'bottom 50%',
         refreshPriority: -1,
         invalidateOnRefresh: true,
@@ -346,6 +334,7 @@ export default function PortfolioPage() {
       <HeaderNav
         activeChapter={activeChapter}
         theme={currentTheme}
+        paletteOpen={paletteOpen}
         onOpenPalette={() => setPaletteOpen(true)}
       />
 
@@ -368,6 +357,7 @@ export default function PortfolioPage() {
 
       <CommandPalette
         open={paletteOpen}
+        activeChapter={activeChapter}
         onClose={() => setPaletteOpen(false)}
         onOpenProject={setActiveProject}
       />

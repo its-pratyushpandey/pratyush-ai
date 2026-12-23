@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fi';
 import { CREDENTIAL_CATEGORIES, CREDENTIALS, CredentialItem } from '@/data/portfolio';
 import { MOTION_EASE, SPRING_TACTILE } from '@/motion/motionConfig';
+import EditorialReveal from '@/components/motion/EditorialReveal';
 import styles from './CredentialsSection.module.scss';
 
 const INITIAL_VISIBLE = 6;
@@ -59,13 +60,17 @@ export default function CredentialsSection() {
         </div>
 
         <div className={styles.headerBlock}>
-          <h2 id="credentials-heading" className={styles.headline}>
-            <span className={styles.sans}>Always learning,</span>{' '}
-            <em className={styles.serif}>always verified.</em>
-          </h2>
-          <p className={styles.intro}>
-            Industry certifications, cloud and database credentials, and engineering simulations — every item links directly to its issuer verification page.
-          </p>
+          <EditorialReveal>
+            <h2 id="credentials-heading" className={styles.headline}>
+              <span className={styles.sans}>Always learning,</span>{' '}
+              <em className={styles.serif}>always verified.</em>
+            </h2>
+          </EditorialReveal>
+          <EditorialReveal delay={0.08} y={20}>
+            <p className={styles.intro}>
+              Industry certifications, cloud and database credentials, and engineering simulations — every item links directly to its issuer verification page.
+            </p>
+          </EditorialReveal>
         </div>
 
         {/* Animated Category Filters */}
