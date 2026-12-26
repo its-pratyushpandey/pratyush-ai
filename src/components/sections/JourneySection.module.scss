@@ -486,6 +486,26 @@
 }
 
 @media (max-width: 640px) {
+  .layout {
+    gap: 26px;
+  }
+
+  .rail {
+    gap: 12px;
+  }
+
+  .counter {
+    padding: 10px 0;
+
+    strong {
+      font-size: 34px;
+    }
+  }
+
+  .cards {
+    gap: 18px;
+  }
+
   .card {
     padding: 18px 16px;
   }
@@ -504,10 +524,22 @@
   }
 
   .timeline {
-    padding-left: 24px;
+    padding-left: 20px;
+  }
+
+  .spineSvg {
+    left: 4px;
   }
 
   .marker {
-    left: -22px;
+    left: -20px;
+    top: 24px;
+    width: 10px;
+    height: 10px;
+  }
+
+  .modalClose {
+    width: 42px;
+    height: 42px;
   }
 }

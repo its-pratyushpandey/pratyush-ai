@@ -324,8 +324,16 @@
 /* Responsive Tablet & Mobile */
 @media (max-width: 680px) {
   .dome {
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     padding: 18px 18px 26px;
     border-radius: 22px 22px 120px 120px / 22px 22px 64px 64px;
+  }
+
+  .closeBtn {
+    width: 38px;
+    height: 38px;
   }
 
   .rimArc {
@@ -345,6 +353,7 @@
 
   .arcPill {
     margin-top: 0;
+    min-height: 44px;
     justify-content: flex-start;
     padding: 10px 13px;
     font-size: 13px;
@@ -361,6 +370,15 @@
   .actionRow {
     flex-direction: column;
     gap: 12px;
+  }
+
+  .actionBtn {
+    min-height: 40px;
+  }
+
+  .socialBtn {
+    width: 38px;
+    height: 38px;
   }
 }
 

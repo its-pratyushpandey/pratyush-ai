@@ -562,6 +562,34 @@
   }
 }
 
+@media (max-width: 768px) {
+  .container {
+    gap: 20px;
+  }
+
+  .metaStrip {
+    font-size: 9.5px;
+    padding-bottom: 10px;
+  }
+
+  .roleViewport {
+    min-height: 78px;
+  }
+
+  .bottomBar {
+    gap: 12px;
+  }
+
+  .keyStats {
+    gap: 8px 18px;
+    font-size: 10.5px;
+  }
+
+  .scrollCue {
+    min-height: 40px;
+  }
+}
+
 @media (max-width: 640px) {
   .roleTabs {
     gap: 8px;
@@ -613,7 +641,7 @@
   }
 
   .orbStage {
-    width: min(276px, 80vw);
+    width: min(260px, 74vw);
   }
 }
 

@@ -659,10 +659,56 @@
 }
 
 @media (max-width: 720px) {
+  .philosophy {
+    margin-bottom: 48px;
+  }
+
+  .quoteMark {
+    font-size: 48px;
+  }
+
+  .quoteText {
+    font-size: clamp(20px, 6vw, 28px);
+  }
+
+  .indexRibbon {
+    margin-bottom: 44px;
+  }
+
+  .indexRow {
+    min-height: 54px;
+  }
+
+  .rowName {
+    font-size: clamp(20px, 6vw, 28px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .rowTagline,
   .rowYear,
   .rowThumb {
     display: none;
+  }
+
+  .stages {
+    gap: 48px;
+  }
+
+  .stage {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .btnAccent,
+  .btnGhost {
+    min-height: 44px;
+  }
+
+  .btnIcon {
+    width: 44px;
+    height: 44px;
   }
 }
 

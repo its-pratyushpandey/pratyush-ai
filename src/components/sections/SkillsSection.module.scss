@@ -670,6 +670,17 @@
 }
 
 @media (max-width: 720px) {
+  .chapterRule {
+    margin-bottom: 22px;
+    font-size: 9.5px;
+  }
+
+  .introRow {
+    gap: 14px;
+    margin-top: 14px;
+    margin-bottom: 22px;
+  }
+
   .domainDock {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -678,6 +689,7 @@
   }
 
   .dockTab {
+    min-height: 42px;
     padding: 10px 12px;
     text-align: center;
   }
@@ -702,6 +714,24 @@
     padding: 18px;
   }
 
+  .panelHeader {
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+  }
+
+  .skillCard {
+    padding: 18px;
+  }
+
+  .specBar {
+    padding: 16px;
+  }
+
+  .marquee {
+    margin-top: 32px;
+    padding: 12px 0;
+  }
+
   .flowGrid {
     grid-template-columns: 1fr;
   }
@@ -711,7 +741,7 @@
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 350px) {
   .domainDock {
     grid-template-columns: 1fr;
   }

@@ -321,6 +321,29 @@
   text-align: right;
 }
 
+@media (max-width: 640px) {
+  .header {
+    padding: max(14px, env(safe-area-inset-top)) 18px 14px;
+  }
+
+  .footer {
+    padding: 12px 18px max(14px, env(safe-area-inset-bottom));
+  }
+
+  .metric {
+    padding: 12px;
+  }
+
+  .closeBtn {
+    width: 42px;
+    height: 42px;
+  }
+
+  .navBtn {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 600px) {
   .closeBtn {
     width: 40px;

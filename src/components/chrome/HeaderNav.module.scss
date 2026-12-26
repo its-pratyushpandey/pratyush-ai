@@ -423,6 +423,25 @@
   }
 }
 
+@media (max-width: 768px) {
+  .header {
+    padding: max(12px, env(safe-area-inset-top)) var(--gutter) 12px;
+  }
+
+  .drawerLinks {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .drawerLink {
+    min-height: 52px;
+  }
+
+  .drawerCta {
+    min-height: 48px;
+  }
+}
+
 @media (max-width: 480px) {
   .orbitBtn,
   .menuBtn,
