@@ -41,7 +41,7 @@ interface WorkSectionProps {
   onOpenProject: (project: ProjectItem) => void;
 }
 
-export default function WorkSection({ onOpenProject }: WorkSectionProps) {
+export default React.memo(function WorkSection({ onOpenProject }: WorkSectionProps) {
   const [hoverIdx, setHoverIdx] = useState<string | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const quoteRef = useRef<HTMLParagraphElement | null>(null);
@@ -230,6 +230,8 @@ export default function WorkSection({ onOpenProject }: WorkSectionProps) {
                       alt={`${p.name} — ${p.tagline}`}
                       width={1024}
                       height={560}
+                      sizes="(max-width: 960px) 92vw, 56vw"
+                      quality={80}
                       className={styles.screenshot}
                     />
                   </div>
@@ -327,4 +329,4 @@ export default function WorkSection({ onOpenProject }: WorkSectionProps) {
       </div>
     </section>
   );
-}
+});

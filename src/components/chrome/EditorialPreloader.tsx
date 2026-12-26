@@ -9,14 +9,14 @@ interface EditorialPreloaderProps {
 }
 
 const STEPS = [
-  { tag: 'WELCOME', word: 'Namaste', duration: 380 },
-  { tag: 'ARCHITECTURE', word: 'Code', duration: 300 },
-  { tag: 'FULL-STACK', word: 'Build', duration: 300 },
-  { tag: 'AI & AGENTS', word: 'Intelligence', duration: 340 },
-  { tag: 'INTERACTION', word: 'Design', duration: 300 },
-  { tag: 'CLOUD SCALE', word: 'Deploy', duration: 300 },
-  { tag: 'CRAFT', word: 'Innovate', duration: 300 },
-  { tag: "PORTFOLIO '26", word: 'Pratyush.', duration: 360 },
+  { tag: 'WELCOME', word: 'Namaste', duration: 260 },
+  { tag: 'ARCHITECTURE', word: 'Code', duration: 210 },
+  { tag: 'FULL-STACK', word: 'Build', duration: 210 },
+  { tag: 'AI & AGENTS', word: 'Intelligence', duration: 240 },
+  { tag: 'INTERACTION', word: 'Design', duration: 210 },
+  { tag: 'CLOUD SCALE', word: 'Deploy', duration: 210 },
+  { tag: 'CRAFT', word: 'Innovate', duration: 210 },
+  { tag: "PORTFOLIO '26", word: 'Pratyush.', duration: 250 },
 ] as const;
 
 const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
@@ -35,7 +35,7 @@ export default function EditorialPreloader({ onComplete }: EditorialPreloaderPro
     setExiting(true);
     exitTimerRef.current = window.setTimeout(() => {
       onComplete();
-    }, 1020);
+    }, 820);
   }, [onComplete]);
 
   // Track viewport size for curved SVG exit path

@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import {
   FiArrowUpRight,
   FiAward,
@@ -16,9 +18,13 @@ import { MOTION_EASE, SPRING_TACTILE } from '@/motion/motionConfig';
 import EditorialReveal from '@/components/motion/EditorialReveal';
 import styles from './CredentialsSection.module.scss';
 
-const INITIAL_VISIBLE = 6;
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
-export default function CredentialsSection() {
+const INITIAL_VISIBLE = 2;
+
+export default React.memo(function CredentialsSection() {
   const [category, setCategory] = useState<string>('all');
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState<CredentialItem | null>(null);
@@ -27,6 +33,14 @@ export default function CredentialsSection() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return undefined;
+    const t = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 340);
+    return () => window.clearTimeout(t);
+  }, [showAll, category, mounted]);
 
   useEffect(() => {
     if (!selected) return undefined;
@@ -110,7 +124,12 @@ export default function CredentialsSection() {
         </div>
 
         {/* Archival Credential Grid */}
-        <div className={styles.grid} role="list">
+        <div
+          className={`${styles.grid} ${
+            !showAll && visible.length <= 2 ? styles.gridFeatured : ''
+          }`}
+          role="list"
+        >
           <AnimatePresence mode="popLayout">
             {visible.map((cert) => (
               <motion.article
@@ -131,6 +150,7 @@ export default function CredentialsSection() {
                       alt={`${cert.issuer} logo`}
                       className={styles.logo}
                       loading="lazy"
+                      decoding="async"
                     />
                   </div>
                   <span className={styles.status}>
@@ -177,6 +197,9 @@ export default function CredentialsSection() {
 
         {filtered.length > INITIAL_VISIBLE && (
           <div className={styles.expandWrap}>
+            <span className={styles.expandMeta}>
+              Showing {visible.length} of {filtered.length} verified credentials
+            </span>
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
@@ -185,11 +208,17 @@ export default function CredentialsSection() {
             >
               <FiAward aria-hidden="true" />
               <span>
-                {showAll
-                  ? 'Show fewer credentials'
-                  : `View all ${filtered.length} credentials (+${filtered.length - INITIAL_VISIBLE})`}
+                {showAll ? 'Show fewer credentials' : 'View all credentials'}
               </span>
-              <FiChevronDown className={showAll ? styles.rotated : ''} aria-hidden="true" />
+              {!showAll && (
+                <span className={styles.expandCount}>
+                  +{filtered.length - INITIAL_VISIBLE}
+                </span>
+              )}
+              <FiChevronDown
+                className={`${styles.expandChevron} ${showAll ? styles.rotated : ''}`}
+                aria-hidden="true"
+              />
             </button>
           </div>
         )}
@@ -272,4 +301,4 @@ export default function CredentialsSection() {
         )}
     </section>
   );
-}
+});

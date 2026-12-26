@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/dist/ScrollTrigger';
 import { JOURNEY_TINTS, SECTION_COLORS } from '@/motion/motionConfig';
@@ -9,18 +10,24 @@ import Cursor from '@/motion/Cursor';
 import EditorialPreloader from '@/components/chrome/EditorialPreloader';
 import HeaderNav from '@/components/chrome/HeaderNav';
 import ArchitecturalSpine from '@/components/chrome/ArchitecturalSpine';
-import CommandPalette from '@/components/chrome/CommandPalette';
 import BackToTop from '@/components/chrome/BackToTop';
 import HeroSection from '@/components/sections/HeroSection';
 import AboutSection from '@/components/sections/AboutSection';
 import SkillsSection from '@/components/sections/SkillsSection';
 import WorkSection from '@/components/sections/WorkSection';
-import CaseStudyModal from '@/components/sections/CaseStudyModal';
 import JourneySection from '@/components/sections/JourneySection';
 import CredentialsSection from '@/components/sections/CredentialsSection';
 import KineticMarqueeBand from '@/components/motion/KineticMarqueeBand';
 import ContactSection from '@/components/sections/ContactSection';
 import { ProjectItem } from '@/data/portfolio';
+
+const CommandPalette = dynamic(() => import('@/components/chrome/CommandPalette'), {
+  ssr: false,
+});
+
+const CaseStudyModal = dynamic(() => import('@/components/sections/CaseStudyModal'), {
+  ssr: false,
+});
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
@@ -97,6 +104,10 @@ export default function PortfolioPage() {
     },
     [applyZoneColor]
   );
+
+  const handleOpenPalette = useCallback(() => setPaletteOpen(true), []);
+  const handleClosePalette = useCallback(() => setPaletteOpen(false), []);
+  const handleCloseProject = useCallback(() => setActiveProject(null), []);
 
   const handleCompletePreloader = useCallback(() => {
     setShowPreloader(false);
@@ -280,17 +291,8 @@ export default function PortfolioPage() {
       });
     }, snapZoneRef);
 
-    let raf = 0;
-    const onScrollSync = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        syncFromViewport(true);
-      });
-    };
     const onRefreshSync = () => syncFromViewport(false);
 
-    window.addEventListener('scroll', onScrollSync, { passive: true });
     ScrollTrigger.addEventListener('refresh', onRefreshSync);
 
     const sortRaf = requestAnimationFrame(() => {
@@ -300,8 +302,6 @@ export default function PortfolioPage() {
 
     return () => {
       cancelAnimationFrame(sortRaf);
-      if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', onScrollSync);
       ScrollTrigger.removeEventListener('refresh', onRefreshSync);
       ctx.revert();
     };
@@ -335,7 +335,7 @@ export default function PortfolioPage() {
         activeChapter={activeChapter}
         theme={currentTheme}
         paletteOpen={paletteOpen}
-        onOpenPalette={() => setPaletteOpen(true)}
+        onOpenPalette={handleOpenPalette}
       />
 
       <ArchitecturalSpine activeChapter={activeChapter} theme={currentTheme} />
@@ -358,13 +358,13 @@ export default function PortfolioPage() {
       <CommandPalette
         open={paletteOpen}
         activeChapter={activeChapter}
-        onClose={() => setPaletteOpen(false)}
+        onClose={handleClosePalette}
         onOpenProject={setActiveProject}
       />
 
       <CaseStudyModal
         project={activeProject}
-        onClose={() => setActiveProject(null)}
+        onClose={handleCloseProject}
         onSelect={setActiveProject}
       />
     </SmoothScrollProvider>

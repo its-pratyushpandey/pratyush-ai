@@ -50,26 +50,26 @@
 
 .headline {
   margin: 0;
-  font-size: clamp(32px, 4.4vw, 58px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  font-size: clamp(32px, 4.4vw, 56px);
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 
 .sans {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .serif {
   font-family: var(--font-serif-stack);
   font-style: italic;
   font-weight: 400;
-  font-size: 1.12em;
-  background: linear-gradient(115deg, #c93b1b 0%, #eb5e38 100%);
+  font-size: 1.1em;
+  background: linear-gradient(115deg, #1d4ed8 0%, #4f46e5 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: var(--vermilion);
+  color: var(--accent-deep);
   padding-right: 0.06em;
 }
 
@@ -196,25 +196,26 @@
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.76);
   border: 1px solid var(--rule-light);
+  box-shadow: var(--shadow-card);
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 
   &:hover {
     transform: translateY(-2px);
-    border-color: var(--rule-light-strong);
-    box-shadow: 0 14px 32px rgba(17, 17, 15, 0.07);
+    border-color: rgba(37, 99, 235, 0.28);
+    box-shadow: var(--shadow-card-hover);
   }
 }
 
 .cardActive {
   background: var(--paper-elevated);
-  border-color: var(--rule-light-strong);
-  box-shadow: 0 18px 44px rgba(19, 19, 17, 0.08);
+  border-color: rgba(37, 99, 235, 0.38);
+  box-shadow: var(--shadow-card-hover);
 
   .marker {
-    background: var(--vermilion);
+    background: var(--accent);
     border-color: var(--paper);
     transform: scale(1.25);
-    box-shadow: 0 0 0 5px rgba(212, 72, 39, 0.2);
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.22);
     animation: markerPulse 2.2s ease-in-out infinite;
   }
 }
@@ -222,10 +223,10 @@
 @keyframes markerPulse {
   0%,
   100% {
-    box-shadow: 0 0 0 5px rgba(212, 72, 39, 0.2);
+    box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.22);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(212, 72, 39, 0.06);
+    box-shadow: 0 0 0 8px rgba(37, 99, 235, 0.06);
   }
 }
 
@@ -296,9 +297,9 @@
     margin: 0;
     font-family: var(--font-display-stack);
     font-size: clamp(20px, 2.2vw, 26px);
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.025em;
-    color: #11110f;
+    color: var(--ink);
   }
 
   h4 {
@@ -307,7 +308,7 @@
     font-style: italic;
     font-weight: 400;
     font-size: 20px;
-    color: #c23b1c;
+    color: var(--accent-deep);
   }
 }
 
@@ -355,8 +356,8 @@
     transition: border-color 0.2s ease, color 0.2s ease;
 
     &:hover {
-      border-color: var(--vermilion);
-      color: #c23b1c;
+      border-color: var(--accent);
+      color: var(--accent-deep);
     }
   }
 }

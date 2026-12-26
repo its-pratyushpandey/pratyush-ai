@@ -43,12 +43,12 @@ export default function SmoothScrollProvider({ children }: { children: React.Rea
 
     if (!prefersReduced && !isCoarsePointer) {
       lenis = new Lenis({
-        duration: 0.85,
+        duration: 0.72,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: 'vertical',
         gestureOrientation: 'vertical',
         smoothWheel: true,
-        wheelMultiplier: 1.12,
+        wheelMultiplier: 1.15,
       });
 
       lenis.on('scroll', ScrollTrigger.update);

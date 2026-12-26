@@ -3,7 +3,7 @@
   padding: var(--section-pad) var(--gutter);
   background: transparent;
   color: var(--ink);
-  border-top: 1px solid rgba(19, 19, 17, 0.08);
+  border-top: 1px solid var(--rule-light);
 }
 
 .container {
@@ -40,28 +40,28 @@
 
 .headline {
   margin: 0;
-  font-size: clamp(34px, 5.8vw, 82px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  font-size: clamp(34px, 5.6vw, 78px);
+  line-height: 1;
+  letter-spacing: -0.035em;
   color: var(--ink);
 }
 
 .sans {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .serif {
   font-family: var(--font-serif-stack);
   font-style: italic;
   font-weight: 400;
-  font-size: 1.12em;
-  letter-spacing: -0.015em;
-  background: linear-gradient(115deg, #c93b1b 0%, #eb5e38 100%);
+  font-size: 1.1em;
+  letter-spacing: -0.02em;
+  background: linear-gradient(115deg, #1d4ed8 0%, #4f46e5 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: var(--vermilion);
+  color: var(--accent-deep);
   padding-right: 0.06em;
 }
 
@@ -133,10 +133,11 @@
 }
 
 .eduCard {
-  padding: 16px 18px;
-  border-radius: 12px;
+  padding: 18px 20px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.72);
   border: 1px solid var(--rule-light);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -144,15 +145,15 @@
 
   &:hover {
     transform: translateY(-2px);
-    border-color: var(--rule-light-strong);
-    box-shadow: 0 12px 26px rgba(17, 17, 15, 0.07);
+    border-color: rgba(37, 99, 235, 0.28);
+    box-shadow: var(--shadow-card-hover);
   }
 
   small {
     font-family: var(--font-mono-stack);
     font-size: 9.5px;
     letter-spacing: 0.14em;
-    color: var(--vermilion);
+    color: var(--accent-deep);
   }
 
   strong {
@@ -212,14 +213,14 @@
 .statCell {
   position: relative;
   overflow: hidden;
-  padding: clamp(18px, 2.4vw, 28px);
+  padding: clamp(20px, 2.5vw, 30px);
   border-right: 1px solid var(--rule-light-strong);
   border-bottom: 1px solid var(--rule-light-strong);
   display: flex;
   flex-direction: column;
   gap: 8px;
   background: rgba(255, 255, 255, 0.72);
-  transition: background-color 0.24s ease;
+  transition: background-color 0.24s ease, box-shadow 0.24s ease;
 
   &::before {
     content: '';
@@ -228,7 +229,7 @@
     left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(90deg, var(--vermilion), #eb5e38);
+    background: linear-gradient(90deg, #1d4ed8, #4f46e5);
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -246,22 +247,22 @@
 .statValue {
   font-family: var(--font-display-stack);
   font-size: clamp(30px, 3.6vw, 48px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.04em;
-  color: #11110f;
+  letter-spacing: -0.035em;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
   transition: color 0.24s ease;
 }
 
 .statCell:hover .statValue {
-  color: var(--vermilion);
+  color: var(--accent-deep);
 }
 
 .statLabel {
   font-size: 12.5px;
   line-height: 1.48;
-  color: #4b4942;
+  color: var(--ink-muted);
 }
 
 .highlights {

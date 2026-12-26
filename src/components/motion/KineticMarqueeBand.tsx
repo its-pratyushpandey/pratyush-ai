@@ -25,7 +25,7 @@ const ROWS: MarqueeRow[] = [
 
 const COPIES = [0, 1, 2, 3];
 
-export default function KineticMarqueeBand() {
+export default React.memo(function KineticMarqueeBand() {
   const bandRef = useRef<HTMLElement | null>(null);
   const trackRefs = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -104,4 +104,4 @@ export default function KineticMarqueeBand() {
       ))}
     </section>
   );
-}
+});

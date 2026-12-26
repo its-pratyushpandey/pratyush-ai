@@ -14,10 +14,10 @@
   right: 0;
   font-family: var(--font-display-stack);
   font-size: clamp(54px, 11vw, 152px);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
   line-height: 0.9;
-  color: rgba(16, 26, 20, 0.055);
+  color: rgba(15, 23, 42, 0.045);
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
@@ -69,7 +69,7 @@
 }
 
 .wordHovered {
-  filter: drop-shadow(0 14px 28px rgba(21, 128, 61, 0.24));
+  filter: drop-shadow(0 14px 28px rgba(37, 99, 235, 0.22));
   transform: translateY(-2px);
 
   .letterInner {
@@ -89,21 +89,21 @@
   display: inline-block;
   font-family: var(--font-display-stack);
   font-size: clamp(34px, min(5.4vw, 7.6vh), 86px);
-  font-weight: 800;
-  letter-spacing: -0.055em;
-  line-height: 0.9;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
   text-transform: uppercase;
   transform-origin: 50% 80%;
   will-change: transform;
 }
 
 .letterSolid {
-  color: #101a14;
-  -webkit-text-fill-color: #101a14;
+  color: #0b1120;
+  -webkit-text-fill-color: #0b1120;
 }
 
 .letterGradient {
-  background: linear-gradient(135deg, #15803d 0%, #166534 52%, #0f766e 100%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 54%, #0891b2 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -132,7 +132,7 @@
   gap: 12px;
   font-family: var(--font-mono-stack);
   font-size: 9.5px;
-  color: #166534;
+  color: #1d4ed8;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   margin-bottom: 18px;
@@ -149,16 +149,16 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #15803d;
-  box-shadow: 0 0 8px rgba(21, 128, 61, 0.65);
+  background: #2563eb;
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.65);
 }
 
 .shelfBadge {
-  background: rgba(21, 128, 61, 0.1);
-  border: 1px solid rgba(21, 128, 61, 0.24);
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.22);
   padding: 3px 8px;
   border-radius: 4px;
-  color: #166534;
+  color: #1d4ed8;
 }
 
 .shelfTracks {
@@ -180,7 +180,7 @@
   font-family: var(--font-mono-stack);
   font-size: 9px;
   letter-spacing: 0.12em;
-  color: rgba(22, 101, 52, 0.78);
+  color: rgba(29, 78, 216, 0.78);
   flex-shrink: 0;
   width: 26px;
 }
@@ -190,9 +190,9 @@
   height: 1px;
   background: linear-gradient(
     90deg,
-    rgba(21, 128, 61, 0.42) 0%,
-    rgba(15, 118, 110, 0.28) 55%,
-    rgba(21, 128, 61, 0.12) 100%
+    rgba(37, 99, 235, 0.38) 0%,
+    rgba(79, 70, 229, 0.24) 55%,
+    rgba(37, 99, 235, 0.08) 100%
   );
 }
 

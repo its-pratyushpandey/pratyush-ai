@@ -26,8 +26,18 @@
   margin-left: -3px;
   margin-top: -3px;
   border-radius: 50%;
-  background: var(--vermilion);
-  transition: opacity 0.18s ease, background-color 0.24s ease, scale 0.16s ease;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.38);
+  transition:
+    opacity 0.18s ease,
+    background-color 0.24s ease,
+    box-shadow 0.24s ease,
+    scale 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark .dot {
+  background: #60a5fa;
+  box-shadow: 0 0 12px rgba(96, 165, 250, 0.55);
 }
 
 .dotPressed {
@@ -51,22 +61,23 @@
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  border: 1.5px solid rgba(17, 17, 15, 0.36);
+  border: 1.25px solid rgba(11, 17, 32, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   transform: scale(0.3);
   transition:
-    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.22s ease,
-    border-color 0.22s ease,
-    box-shadow 0.24s ease;
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.26s ease,
+    backdrop-filter 0.24s ease;
   will-change: transform;
 }
 
 .dark .ring {
-  border-color: rgba(246, 244, 238, 0.42);
+  border-color: rgba(248, 250, 252, 0.36);
 }
 
 .pressed {
@@ -75,40 +86,57 @@
 
 .mode_pointer {
   transform: scale(0.46);
-  border-color: var(--vermilion);
-  background: rgba(212, 72, 39, 0.08);
+  border-color: var(--accent);
+  background: rgba(37, 99, 235, 0.08);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.18);
+}
+
+.dark .mode_pointer {
+  border-color: #60a5fa;
+  background: rgba(96, 165, 250, 0.12);
+  box-shadow: 0 0 20px rgba(96, 165, 250, 0.26);
 }
 
 .mode_view,
 .mode_copy,
 .mode_drag {
-  transform: scale(0.82);
-  background: var(--ink);
-  border-color: var(--ink);
+  transform: scale(0.8);
+  background: rgba(11, 17, 32, 0.92);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 12px 28px rgba(11, 17, 32, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 
   .label {
-    color: var(--paper);
+    color: #f8fafc;
   }
 }
 
 .dark .mode_view,
 .dark .mode_copy,
 .dark .mode_drag {
-  background: var(--paper);
-  border-color: var(--paper);
+  background: rgba(248, 250, 252, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.34),
+    0 0 20px rgba(96, 165, 250, 0.2);
 
   .label {
-    color: var(--ink);
+    color: #0b1120;
   }
 }
 
-/* Bespoke Animated Project Arrow Cursor (replaces DOSSIER text) */
+/* Executive Sovereign Cobalt-Indigo Medallion Cursor for Project Case Studies */
 .mode_case {
-  transform: scale(0.82);
-  background: linear-gradient(135deg, #d44827 0%, #f06a48 100%);
-  border-color: rgba(255, 255, 255, 0.34);
+  transform: scale(0.78);
+  background: linear-gradient(135deg, #1d4ed8 0%, #4f46e5 100%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   box-shadow:
-    0 12px 32px rgba(212, 72, 39, 0.44),
+    0 12px 30px rgba(37, 99, 235, 0.36),
     inset 0 1px 0 rgba(255, 255, 255, 0.32);
 
   &::after {
@@ -116,29 +144,40 @@
     position: absolute;
     inset: -7px;
     border-radius: 50%;
-    border: 1px solid rgba(240, 106, 72, 0.55);
+    border: 1px solid rgba(96, 165, 250, 0.5);
     pointer-events: none;
-    animation: cursorPulseRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation: cursorPulseRing 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 
   .arrowBox {
-    width: 34px;
-    height: 34px;
+    width: 26px;
+    height: 26px;
     color: #ffffff;
   }
 }
 
+/* Sleek Obsidian-Slate Arrow Badge (Cobalt-Indigo on Dark Sections) */
 .mode_arrow {
-  transform: scale(0.56);
-  background: linear-gradient(135deg, #d44827 0%, #f06a48 100%);
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 8px 22px rgba(212, 72, 39, 0.38);
+  transform: scale(0.54);
+  background: linear-gradient(135deg, #0b1120 0%, #1e293b 100%);
+  border: 1px solid rgba(96, 165, 250, 0.42);
+  box-shadow:
+    0 10px 24px rgba(11, 17, 32, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
 
   .arrowBox {
-    width: 34px;
-    height: 34px;
+    width: 24px;
+    height: 24px;
     color: #ffffff;
   }
+}
+
+.dark .mode_arrow {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 10px 24px rgba(37, 99, 235, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .arrowBox {
@@ -160,7 +199,7 @@
 
 .arrowPrimary {
   animation: arrowLaunch 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards,
-    arrowFloat 1.6s ease-in-out 0.4s infinite;
+    arrowFloat 1.8s ease-in-out 0.4s infinite;
 }
 
 .arrowGhost {
@@ -202,14 +241,14 @@
     transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translate3d(2.5px, -2.5px, 0);
+    transform: translate3d(2px, -2px, 0);
   }
 }
 
 @keyframes cursorPulseRing {
   0% {
     transform: scale(0.92);
-    opacity: 0.72;
+    opacity: 0.68;
   }
   70% {
     transform: scale(1.18);
@@ -224,8 +263,8 @@
 .label {
   font-family: var(--font-mono-stack);
   font-size: 9.5px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
 }

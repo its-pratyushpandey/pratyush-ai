@@ -139,6 +139,9 @@ export default function NeuralFieldCanvas({
     let height = 1;
     let stars: StarItem[] = [];
     let particles: NetworkNode[] = [];
+    let sxArr = new Float32Array(0);
+    let syArr = new Float32Array(0);
+    let boostArr = new Float32Array(0);
     let pulses: EdgePulse[] = [];
     let meteors: MeteorItem[] = [];
     let lastPulseTime = 0;
@@ -150,7 +153,7 @@ export default function NeuralFieldCanvas({
     const initSize = () => {
       const rect = canvas.getBoundingClientRect();
       const isMobile = window.innerWidth < 768;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const nextW = Math.max(1, Math.round(rect.width));
       const nextH = Math.max(1, Math.round(rect.height));
 
@@ -161,6 +164,9 @@ export default function NeuralFieldCanvas({
       if (particles.length === 0 || isMobile !== prevIsMobile) {
         stars = createStars(isMobile ? 56 : 116, nextW, nextH);
         particles = createNetworkNodes(isMobile ? 22 : 46, nextW, nextH);
+        sxArr = new Float32Array(particles.length);
+        syArr = new Float32Array(particles.length);
+        boostArr = new Float32Array(particles.length);
         pulses = [];
         meteors = [];
         prevIsMobile = isMobile;
@@ -208,7 +214,8 @@ export default function NeuralFieldCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Twinkling starfield
+      // 1. Twinkling starfield (non-bright dots batched into 3 alpha buckets)
+      const starBuckets: [number, number, number][][] = [[], [], []];
       for (let i = 0; i < stars.length; i += 1) {
         const s = stars[i];
         const par = (s.depth + 1) * 3.0;
@@ -228,11 +235,31 @@ export default function NeuralFieldCanvas({
           ctx.moveTo(sx, sy - gl);
           ctx.lineTo(sx, sy + gl);
           ctx.stroke();
-        }
 
-        ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.radius, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const bIdx = alpha < 0.28 ? 0 : alpha < 0.55 ? 1 : 2;
+          starBuckets[bIdx].push([sx, sy, s.radius]);
+        }
+      }
+      const bucketStyles = [
+        'rgba(255, 255, 255, 0.2)',
+        'rgba(255, 255, 255, 0.42)',
+        'rgba(255, 255, 255, 0.72)',
+      ];
+      for (let b = 0; b < 3; b += 1) {
+        const list = starBuckets[b];
+        if (!list.length) continue;
+        ctx.fillStyle = bucketStyles[b];
         ctx.beginPath();
-        ctx.arc(sx, sy, s.radius, 0, Math.PI * 2);
+        for (let i = 0; i < list.length; i += 1) {
+          const [sx, sy, r] = list[i];
+          ctx.moveTo(sx + r, sy);
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        }
         ctx.fill();
       }
 
@@ -301,10 +328,6 @@ export default function NeuralFieldCanvas({
           else if (p.y > height + 30) p.y = -30;
         }
       }
-
-      const sxArr = new Float32Array(particles.length);
-      const syArr = new Float32Array(particles.length);
-      const boostArr = new Float32Array(particles.length);
 
       for (let i = 0; i < particles.length; i += 1) {
         const p = particles[i];

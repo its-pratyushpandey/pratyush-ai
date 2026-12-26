@@ -20,7 +20,7 @@ interface JourneySectionProps {
   onMilestoneChange?: (idx: number) => void;
 }
 
-export default function JourneySection({ onMilestoneChange }: JourneySectionProps) {
+export default React.memo(function JourneySection({ onMilestoneChange }: JourneySectionProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [photoModal, setPhotoModal] = useState<JourneyMilestone | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -314,4 +314,4 @@ export default function JourneySection({ onMilestoneChange }: JourneySectionProp
         )}
     </section>
   );
-}
+});

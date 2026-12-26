@@ -1,20 +1,20 @@
 .contact {
   --cnt-bg: #eef1f6;
-  --cnt-fg: #0f172a;
-  --cnt-muted: #475569;
-  --cnt-accent: #1d4ed8;
-  --cnt-accent-bright: #2563eb;
-  --cnt-indigo: #4f46e5;
+  --cnt-fg: var(--ink);
+  --cnt-muted: var(--ink-muted);
+  --cnt-accent: var(--accent-deep);
+  --cnt-accent-bright: var(--accent);
+  --cnt-indigo: var(--accent-indigo);
   --cnt-surface: #ffffff;
   --cnt-input-bg: #f8fafc;
-  --cnt-border: rgba(15, 23, 42, 0.12);
-  --cnt-border-strong: rgba(15, 23, 42, 0.2);
+  --cnt-border: var(--rule-light);
+  --cnt-border-strong: var(--rule-light-strong);
 
   position: relative;
   padding: clamp(88px, 11vw, 148px) var(--gutter) 0;
   background: transparent;
   color: var(--cnt-fg);
-  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  border-top: 1px solid var(--rule-light);
   overflow: hidden;
 }
 
@@ -60,9 +60,9 @@
 
 .sans {
   font-family: var(--font-display-stack);
-  font-size: clamp(42px, 7.6vw, 116px);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-size: clamp(42px, 7.2vw, 112px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
   color: var(--cnt-fg);
 }
 
@@ -286,7 +286,7 @@
     margin: 0;
     font-family: var(--font-display-stack);
     font-size: clamp(24px, 3vw, 36px);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.08;
     letter-spacing: -0.03em;
     color: var(--cnt-fg);
@@ -644,8 +644,8 @@
   span {
     font-family: var(--font-display-stack);
     font-size: clamp(34px, 9.2vw, 152px);
-    font-weight: 800;
-    letter-spacing: -0.045em;
+    font-weight: 700;
+    letter-spacing: -0.035em;
     color: rgba(15, 23, 42, 0.075);
   }
 

@@ -37,7 +37,6 @@
     rgba(255, 255, 255, 0.018) 36%,
     transparent 68%
   );
-  filter: blur(80px);
 }
 
 .gridOverlay {
@@ -186,11 +185,11 @@
   display: inline-block;
   font-family: var(--font-display-stack);
   font-size: clamp(32px, 6.4vw, 78px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  letter-spacing: -0.032em;
   line-height: 1.05;
-  color: #ffffff;
-  text-shadow: 0 0 36px rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  text-shadow: 0 0 36px rgba(96, 165, 250, 0.22);
 }
 
 .bottomBar {

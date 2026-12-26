@@ -8,18 +8,29 @@ import styles from './BackToTop.module.scss';
 const R = 19;
 const CIRC = 2 * Math.PI * R;
 
-export default function BackToTop({ theme }: { theme: 'light' | 'dark' }) {
+export default React.memo(function BackToTop({ theme }: { theme: 'light' | 'dark' }) {
   const [visible, setVisible] = useState(false);
+  const visibleRef = useRef(false);
   const circleRef = useRef<SVGCircleElement | null>(null);
 
   useEffect(() => {
     let raf = 0;
+    let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const measure = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
     const update = () => {
       raf = 0;
       const y = window.scrollY;
-      setVisible(y > 420);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      const nextVisible = y > 420;
+      if (nextVisible !== visibleRef.current) {
+        visibleRef.current = nextVisible;
+        setVisible(nextVisible);
+      }
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
       if (circleRef.current) {
         circleRef.current.style.strokeDashoffset = (CIRC * (1 - ratio)).toFixed(2);
       }
@@ -27,13 +38,18 @@ export default function BackToTop({ theme }: { theme: 'light' | 'dark' }) {
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
     };
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(document.body);
+
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      ro?.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', measure);
     };
   }, []);
 
@@ -62,4 +78,4 @@ export default function BackToTop({ theme }: { theme: 'light' | 'dark' }) {
       <FiArrowUp aria-hidden="true" />
     </button>
   );
-}
+});

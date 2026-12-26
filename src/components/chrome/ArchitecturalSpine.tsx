@@ -15,15 +15,21 @@ interface ArchitecturalSpineProps {
  * traverse chapters 01–07, morphing the active coordinate marker and inverting
  * polarity seamlessly between archival paper and obsidian gallery sections.
  */
-export default function ArchitecturalSpine({ activeChapter, theme }: ArchitecturalSpineProps) {
+export default React.memo(function ArchitecturalSpine({ activeChapter, theme }: ArchitecturalSpineProps) {
   const fillLineRef = useRef<SVGLineElement | null>(null);
 
   useEffect(() => {
     let raf = 0;
+    let maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+
+    const measure = () => {
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
     const update = () => {
       raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
       if (fillLineRef.current) {
         fillLineRef.current.setAttribute('y2', (ratio * 240).toFixed(2));
       }
@@ -33,13 +39,17 @@ export default function ArchitecturalSpine({ activeChapter, theme }: Architectur
       if (!raf) raf = requestAnimationFrame(update);
     };
 
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    ro?.observe(document.body);
+
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      ro?.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', measure);
     };
   }, []);
 
@@ -94,4 +104,4 @@ export default function ArchitecturalSpine({ activeChapter, theme }: Architectur
       <div className={styles.activeLabel}>{current.label}</div>
     </aside>
   );
-}
+});

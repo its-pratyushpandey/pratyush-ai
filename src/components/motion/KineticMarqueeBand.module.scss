@@ -40,21 +40,21 @@
 
 .word {
   font-family: var(--font-display-stack);
-  font-size: clamp(36px, 6vw, 88px);
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 1.02;
-  color: rgba(21, 26, 45, 0.9);
+  font-size: clamp(36px, 5.8vw, 84px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  color: #0b1120;
   white-space: nowrap;
 }
 
 .outline {
   color: transparent;
-  -webkit-text-stroke: 1.4px rgba(21, 26, 45, 0.28);
+  -webkit-text-stroke: 1.4px rgba(15, 23, 42, 0.24);
 }
 
 .accent_indigo {
-  background: linear-gradient(120deg, #4338ca 0%, #6366f1 100%);
+  background: linear-gradient(120deg, #1d4ed8 0%, #4f46e5 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -62,7 +62,7 @@
 }
 
 .accent_coral {
-  background: linear-gradient(120deg, #d44827 0%, #f97316 100%);
+  background: linear-gradient(120deg, #2563eb 0%, #0891b2 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -70,7 +70,7 @@
 }
 
 .accent_emerald {
-  background: linear-gradient(120deg, #1f6e5a 0%, #10b981 100%);
+  background: linear-gradient(120deg, #4338ca 0%, #2563eb 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -83,12 +83,12 @@
   border-radius: 50%;
   margin: 0 clamp(18px, 2.8vw, 42px);
   flex-shrink: 0;
-  opacity: 0.72;
+  opacity: 0.78;
 }
 
 .dot_indigo { background: #4f46e5; }
-.dot_coral { background: #d44827; }
-.dot_emerald { background: #1f6e5a; }
+.dot_coral { background: #2563eb; }
+.dot_emerald { background: #0891b2; }
 
 @media (max-width: 640px) {
   .band {

@@ -21,7 +21,7 @@ interface HeroSectionProps {
   ready: boolean;
 }
 
-const MODE_ACCENTS = ['#818cf8', '#5eead4', '#f97316'] as const;
+const MODE_ACCENTS = ['#60a5fa', '#38bdf8', '#818cf8'] as const;
 
 const LiveClock = React.memo(function LiveClock({ paused }: { paused: boolean }) {
   const [time, setTime] = useState('');
@@ -54,7 +54,7 @@ const LiveClock = React.memo(function LiveClock({ paused }: { paused: boolean })
   );
 });
 
-export default function HeroSection({ ready }: HeroSectionProps) {
+export default React.memo(function HeroSection({ ready }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const copyColRef = useRef<HTMLDivElement | null>(null);
@@ -269,7 +269,7 @@ export default function HeroSection({ ready }: HeroSectionProps) {
         <NeuralFieldCanvas
           pointerRef={pointerRef}
           ripplesRef={ripplesRef}
-          paused={!isInView}
+          paused={!isInView || !ready}
           reducedMotion={reducedMotion}
           className={styles.fieldCanvas}
         />
@@ -446,7 +446,7 @@ export default function HeroSection({ ready }: HeroSectionProps) {
                 <NeuralOrbCanvas
                   pointerRef={pointerRef}
                   pulseSignalRef={pulseSignalRef}
-                  paused={!isInView}
+                  paused={!isInView || !ready}
                   reducedMotion={reducedMotion}
                   className={styles.orbCanvas}
                 />
@@ -487,4 +487,4 @@ export default function HeroSection({ ready }: HeroSectionProps) {
       </div>
     </section>
   );
-}
+});

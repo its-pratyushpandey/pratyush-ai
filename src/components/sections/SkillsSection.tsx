@@ -12,7 +12,7 @@ import { MOTION_EASE, SPRING_TACTILE } from '@/motion/motionConfig';
 import KineticDropHeadline from '@/components/motion/KineticDropHeadline';
 import styles from './SkillsSection.module.scss';
 
-export default function SkillsSection() {
+export default React.memo(function SkillsSection() {
   const [domainIdx, setDomainIdx] = useState(0);
   const [stageIdx, setStageIdx] = useState(0);
   const kineticIntroRef = useRef<HTMLDivElement | null>(null);
@@ -262,4 +262,4 @@ export default function SkillsSection() {
       </div>
     </section>
   );
-}
+});

@@ -1,18 +1,18 @@
 .skills {
   --eco-bg: #eef2ec;
-  --eco-fg: #101a14;
-  --eco-muted: #334439;
-  --eco-accent: #15803d;
-  --eco-accent-deep: #166534;
-  --eco-mint: #86efac;
+  --eco-fg: #0b1120;
+  --eco-muted: #475569;
+  --eco-accent: #2563eb;
+  --eco-accent-deep: #1d4ed8;
+  --eco-mint: #93c5fd;
   --eco-surface: #e1e9de;
-  --eco-border: rgba(16, 26, 20, 0.18);
+  --eco-border: rgba(15, 23, 42, 0.12);
 
   position: relative;
   padding: clamp(76px, 8.5vw, 128px) var(--gutter);
   background: transparent;
   color: var(--eco-fg);
-  border-top: 1px solid rgba(16, 26, 20, 0.08);
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
   overflow-x: clip;
   scroll-margin-top: 84px;
 }
@@ -78,7 +78,7 @@
 
 .subSans {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .subSerif {
@@ -162,8 +162,8 @@
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  background: linear-gradient(135deg, #15803d 0%, #166534 100%);
-  box-shadow: 0 10px 22px -12px rgba(21, 128, 61, 0.65);
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  box-shadow: 0 10px 22px -12px rgba(37, 99, 235, 0.65);
 }
 
 .dockTabContent {
@@ -222,7 +222,7 @@
   margin: 7px 0 0;
   font-family: var(--font-display-stack);
   font-size: clamp(22px, 2.5vw, 31px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.15;
   color: var(--eco-fg);
@@ -259,8 +259,8 @@
 
 .appliedChip {
   border-radius: 9999px;
-  border: 1px solid rgba(21, 128, 61, 0.24);
-  background-color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(37, 99, 235, 0.24);
+  background-color: rgba(255, 255, 255, 0.9);
   padding: 3px 9px;
   font-family: var(--font-mono-stack);
   font-size: 10px;
@@ -301,7 +301,7 @@
     left: 0;
     right: 0;
     height: 2.5px;
-    background: linear-gradient(90deg, #15803d 0%, #0f766e 100%);
+    background: linear-gradient(90deg, #2563eb 0%, #4f46e5 100%);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -309,8 +309,8 @@
 
   &:hover {
     transform: translateY(-2px);
-    border-color: rgba(21, 128, 61, 0.52);
-    box-shadow: 0 14px 28px -18px rgba(16, 26, 20, 0.28);
+    border-color: rgba(37, 99, 235, 0.48);
+    box-shadow: var(--shadow-card-hover);
 
     &::after {
       transform: scaleX(1);
@@ -339,7 +339,7 @@
   flex-shrink: 0;
   border-radius: 9999px;
   padding: 3px 10px;
-  background-color: rgba(21, 128, 61, 0.12);
+  background-color: rgba(37, 99, 235, 0.1);
   color: var(--eco-accent-deep);
   font-family: var(--font-mono-stack);
   font-size: 10px;
@@ -431,7 +431,7 @@
   &:hover {
     border-color: var(--eco-accent);
     transform: translateY(-2px);
-    box-shadow: 0 12px 24px -16px rgba(16, 26, 20, 0.24);
+    box-shadow: var(--shadow-card-hover);
   }
 }
 
@@ -454,7 +454,7 @@
 .flowArrow {
   width: 14px;
   height: 14px;
-  color: #4b5e52;
+  color: var(--eco-muted);
   transition: transform 0.2s ease;
 }
 
@@ -486,7 +486,7 @@
 
 .flowTag {
   border-radius: 5px;
-  border: 1px solid rgba(16, 26, 20, 0.16);
+  border: 1px solid rgba(15, 23, 42, 0.14);
   padding: 2px 7px;
   font-family: var(--font-mono-stack);
   font-size: 10px;
@@ -497,8 +497,8 @@
 .flowCardActive {
   background-color: var(--eco-fg);
   border-color: var(--eco-accent);
-  color: #faf8f5;
-  box-shadow: 0 18px 34px -18px rgba(16, 26, 20, 0.55);
+  color: #f8fafc;
+  box-shadow: 0 18px 34px -18px rgba(15, 23, 42, 0.55);
 
   &:hover {
     transform: translateY(0);
@@ -510,12 +510,12 @@
   }
 
   .flowCardSub {
-    color: #d1dcd4;
+    color: #cbd5e1;
   }
 
   .flowTag {
-    border-color: rgba(255, 255, 255, 0.22);
-    color: #ecfdf5;
+    border-color: rgba(147, 197, 253, 0.28);
+    color: #eff6ff;
   }
 }
 
@@ -559,7 +559,7 @@
   align-items: center;
   gap: 5px;
   border-radius: 9999px;
-  background-color: rgba(21, 128, 61, 0.1);
+  background-color: rgba(37, 99, 235, 0.1);
   padding: 2px 9px;
   font-family: var(--font-mono-stack);
   font-size: 10px;

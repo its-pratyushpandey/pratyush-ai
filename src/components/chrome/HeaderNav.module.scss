@@ -19,16 +19,18 @@
 
 .scrolled.light {
   background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom-color: var(--rule-light);
+  box-shadow: 0 4px 20px -12px rgba(15, 23, 42, 0.12);
 }
 
 .scrolled.dark {
   background: rgba(8, 9, 13, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
   border-bottom-color: var(--rule-dark);
+  box-shadow: 0 4px 24px -12px rgba(0, 0, 0, 0.5);
 }
 
 .light {
@@ -58,9 +60,9 @@
 .monogram {
   font-family: var(--font-display-stack);
   font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.05em;
-  color: var(--vermilion);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--accent);
 }
 
 .dark .monogram {
@@ -96,23 +98,56 @@
 }
 
 .navLink {
+  position: relative;
   font-family: var(--font-mono-stack);
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
+  padding-bottom: 4px;
   opacity: 0.78;
   transition: opacity 0.2s ease, color 0.2s ease;
 
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    border-radius: 999px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   &:hover {
     opacity: 1;
-    color: var(--vermilion);
+    color: var(--accent);
+
+    &::after {
+      transform: scaleX(1);
+    }
   }
 }
 
 .active {
   opacity: 1;
-  color: var(--vermilion);
+  color: var(--accent);
+
+  &::after {
+    transform: scaleX(1);
+  }
+}
+
+.dark .navLink:hover,
+.dark .active {
+  color: var(--accent-bright);
+
+  &::after {
+    background: var(--accent-bright);
+  }
 }
 
 .actions {

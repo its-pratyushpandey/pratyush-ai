@@ -42,12 +42,12 @@
   font-family: var(--font-serif-stack);
   font-style: italic;
   font-weight: 400;
-  font-size: 1.15em;
-  background: linear-gradient(115deg, #f39d86 0%, #fde0c6 100%);
+  font-size: 1.14em;
+  background: linear-gradient(115deg, #93c5fd 0%, #e0f2fe 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: #f39d86;
+  color: #93c5fd;
   padding-right: 0.05em;
 }
 
@@ -80,26 +80,26 @@
 
 .headline {
   margin: 0;
-  font-size: clamp(36px, 6vw, 84px);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+  font-size: clamp(36px, 5.8vw, 80px);
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 
 .sans {
   font-family: var(--font-display-stack);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .serif {
   font-family: var(--font-serif-stack);
   font-style: italic;
   font-weight: 400;
-  font-size: 1.12em;
-  background: linear-gradient(115deg, #f06a48 0%, #f8a287 100%);
+  font-size: 1.1em;
+  background: linear-gradient(115deg, #60a5fa 0%, #a5b4fc 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  color: var(--vermilion-bright);
+  color: var(--accent-bright);
   padding-right: 0.06em;
 }
 
@@ -156,8 +156,8 @@
 .rowName {
   font-family: var(--font-display-stack);
   font-size: clamp(22px, 3.6vw, 46px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  letter-spacing: -0.032em;
   white-space: nowrap;
 }
 
@@ -442,7 +442,7 @@
   font-family: var(--font-mono-stack);
   font-size: 11px;
   line-height: 1.65;
-  color: #e6e2d8;
+  color: #e2e8f0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
@@ -534,8 +534,8 @@
 .stageName {
   font-family: var(--font-display-stack);
   font-size: clamp(30px, 3.8vw, 52px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  font-weight: 700;
+  letter-spacing: -0.032em;
 }
 
 .stageTagline {

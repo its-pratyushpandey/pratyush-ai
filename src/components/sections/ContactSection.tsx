@@ -51,7 +51,7 @@ const FooterClock = React.memo(function FooterClock() {
   return <span suppressHydrationWarning>{time || '--:--'} IST</span>;
 });
 
-export default function ContactSection() {
+export default React.memo(function ContactSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const sigRef = useRef<HTMLDivElement | null>(null);
 
@@ -405,4 +405,4 @@ export default function ContactSection() {
       </div>
     </section>
   );
-}
+});

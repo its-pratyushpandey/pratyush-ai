@@ -233,6 +233,8 @@ export default function NeuralOrbCanvas({
     let isTabHidden = document.hidden;
     let width = 1;
     let height = 1;
+    let dpr = 1;
+    let staticSphereCache: HTMLCanvasElement | null = null;
     let rafId = 0;
     let yaw = 0.44;
     let pitch = 0.26;
@@ -256,15 +258,86 @@ export default function NeuralOrbCanvas({
     const order = new Int32Array(NODE_COUNT);
     for (let i = 0; i < NODE_COUNT; i += 1) order[i] = i;
 
+    const buildStaticSphereCache = () => {
+      const off = document.createElement('canvas');
+      off.width = Math.round(width * dpr);
+      off.height = Math.round(height * dpr);
+      const octx = off.getContext('2d');
+      if (!octx) return null;
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const midX = width / 2;
+      const midY = height / 2;
+      const baseR = Math.min(width, height) * 0.34;
+      const sphereR = baseR * 1.01;
+
+      // Idle outer corona
+      const corona = octx.createRadialGradient(midX, midY, baseR * 0.85, midX, midY, baseR * 1.28);
+      corona.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+      corona.addColorStop(0.38, 'rgba(255, 255, 255, 0.05)');
+      corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      octx.fillStyle = corona;
+      octx.beginPath();
+      octx.arc(midX, midY, baseR * 1.28, 0, Math.PI * 2);
+      octx.fill();
+
+      // Solid 3D volumetric sphere body
+      octx.fillStyle = 'rgba(4, 5, 8, 0.96)';
+      octx.beginPath();
+      octx.arc(midX, midY, sphereR, 0, Math.PI * 2);
+      octx.fill();
+
+      const specGrad = octx.createRadialGradient(
+        midX - sphereR * 0.36,
+        midY - sphereR * 0.36,
+        0,
+        midX - sphereR * 0.18,
+        midY - sphereR * 0.18,
+        sphereR * 0.98
+      );
+      specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+      specGrad.addColorStop(0.42, 'rgba(255, 255, 255, 0.05)');
+      specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      octx.save();
+      octx.beginPath();
+      octx.arc(midX, midY, sphereR, 0, Math.PI * 2);
+      octx.clip();
+      octx.fillStyle = specGrad;
+      octx.fillRect(midX - sphereR, midY - sphereR, sphereR * 2, sphereR * 2);
+
+      const rimGrad = octx.createRadialGradient(midX, midY, sphereR * 0.68, midX, midY, sphereR);
+      rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      rimGrad.addColorStop(0.82, 'rgba(255, 255, 255, 0.04)');
+      rimGrad.addColorStop(1, 'rgba(255, 255, 255, 0.16)');
+      octx.fillStyle = rimGrad;
+      octx.fillRect(midX - sphereR, midY - sphereR, sphereR * 2, sphereR * 2);
+      octx.restore();
+
+      // Crisp 360° Fresnel rim stroke + specular highlight arc
+      octx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+      octx.lineWidth = 1;
+      octx.beginPath();
+      octx.arc(midX, midY, sphereR, 0, Math.PI * 2);
+      octx.stroke();
+
+      octx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+      octx.lineWidth = 1.4;
+      octx.beginPath();
+      octx.arc(midX, midY, sphereR + 0.5, Math.PI * 0.95, Math.PI * 1.58);
+      octx.stroke();
+
+      return off;
+    };
+
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const isMobile = window.innerWidth < 768;
-      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, Math.round(rect.width));
       height = Math.max(1, Math.round(rect.height));
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      staticSphereCache = buildStaticSphereCache();
     };
 
     const drawGlow = (
@@ -334,7 +407,7 @@ export default function NeuralOrbCanvas({
 
     const { nodes, latticeEdges, latRings, lonRings, arcs } = SPHERE_DATA;
 
-    const drawWireRing = (
+    const drawWireRingBatched = (
       pts: Vec3[],
       cy: number,
       sy: number,
@@ -344,8 +417,8 @@ export default function NeuralOrbCanvas({
       midY: number,
       baseR: number,
       perspective: number,
-      baseFrontA: number,
-      backA: number
+      frontPath: Path2D,
+      backPath: Path2D
     ) => {
       for (let s = 0; s < pts.length - 1; s += 1) {
         const p0 = pts[s];
@@ -361,16 +434,11 @@ export default function NeuralOrbCanvas({
         const y2b = p1[1] * cx - z1b * sx;
         const z2b = p1[1] * sx + z1b * cx;
 
-        const zAvg = (z2a + z2b) * 0.5;
         const pa = perspective / (perspective - z2a * 0.78);
         const pb = perspective / (perspective - z2b * 0.78);
-
-        const alpha = zAvg > 0 ? baseFrontA * (0.4 + Math.min(1, zAvg) * 0.6) : backA;
-        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(midX + x1a * baseR * pa, midY + y2a * baseR * pa);
-        ctx.lineTo(midX + x1b * baseR * pb, midY + y2b * baseR * pb);
-        ctx.stroke();
+        const target = z2a + z2b > 0 ? frontPath : backPath;
+        target.moveTo(midX + x1a * baseR * pa, midY + y2a * baseR * pa);
+        target.lineTo(midX + x1b * baseR * pb, midY + y2b * baseR * pb);
       }
     };
 
@@ -413,23 +481,37 @@ export default function NeuralOrbCanvas({
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Soft atmospheric outer corona glow
-      const corona = ctx.createRadialGradient(midX, midY, baseR * 0.85, midX, midY, baseR * 1.28);
-      if (waveActive) {
-        const pulseA = Math.sin(waveAge * Math.PI) * 0.14;
-        corona.addColorStop(0, `rgba(180, 245, 240, ${(0.14 + pulseA).toFixed(3)})`);
-        corona.addColorStop(0.38, `rgba(128, 232, 224, ${(0.05 + pulseA * 0.5).toFixed(3)})`);
-      } else {
-        corona.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-        corona.addColorStop(0.38, 'rgba(255, 255, 255, 0.05)');
-      }
-      corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = corona;
-      ctx.beginPath();
-      ctx.arc(midX, midY, baseR * 1.28, 0, Math.PI * 2);
-      ctx.fill();
+      const sphereR = baseR * 1.01;
 
-      // 2. Calibrated outer gyroscopic compass ring (36 ticks)
+      // 1-4. Draw cached idle corona + sphere body + specular + Fresnel rim in one blit
+      if (staticSphereCache && !waveActive) {
+        ctx.drawImage(staticSphereCache, 0, 0, width, height);
+      } else {
+        if (staticSphereCache) {
+          ctx.drawImage(staticSphereCache, 0, 0, width, height);
+        }
+        if (waveActive) {
+          const pulseA = Math.sin(waveAge * Math.PI) * 0.16;
+          const corona = ctx.createRadialGradient(midX, midY, baseR * 0.85, midX, midY, baseR * 1.28);
+          corona.addColorStop(0, `rgba(180, 245, 240, ${pulseA.toFixed(3)})`);
+          corona.addColorStop(0.38, `rgba(128, 232, 224, ${(pulseA * 0.5).toFixed(3)})`);
+          corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = corona;
+          ctx.beginPath();
+          ctx.arc(midX, midY, baseR * 1.28, 0, Math.PI * 2);
+          ctx.fill();
+
+          const ringR = sphereR * (0.28 + waveAge * 1.18);
+          const ringA = Math.sin(waveAge * Math.PI) * 0.48;
+          ctx.strokeStyle = `rgba(128, 232, 224, ${ringA.toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(midX, midY, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // 2. Calibrated outer gyroscopic compass ring (36 ticks, batched)
       const compassR = baseR * 1.24;
       const compassRot = reducedMotion ? 0 : -t * 0.06;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
@@ -438,6 +520,8 @@ export default function NeuralOrbCanvas({
       ctx.arc(midX, midY, compassR, 0, Math.PI * 2);
       ctx.stroke();
 
+      const minorTicks = new Path2D();
+      const majorTicks = new Path2D();
       for (let k = 0; k < COMPASS_TICKS; k += 1) {
         const a = (k / COMPASS_TICKS) * Math.PI * 2 + compassRot;
         const isMajor = k % 9 === 0;
@@ -445,77 +529,23 @@ export default function NeuralOrbCanvas({
         const outer = compassR + (isMajor ? 3 : 0);
         const ca = Math.cos(a);
         const sa = Math.sin(a);
-        ctx.strokeStyle = isMajor ? 'rgba(255, 255, 255, 0.42)' : 'rgba(255, 255, 255, 0.18)';
-        ctx.lineWidth = isMajor ? 1 : 0.65;
-        ctx.beginPath();
-        ctx.moveTo(midX + ca * inner, midY + sa * inner);
-        ctx.lineTo(midX + ca * outer, midY + sa * outer);
-        ctx.stroke();
+        const target = isMajor ? majorTicks : minorTicks;
+        target.moveTo(midX + ca * inner, midY + sa * inner);
+        target.lineTo(midX + ca * outer, midY + sa * outer);
       }
-
-      // 3. Solid 3D volumetric sphere body
-      const sphereR = baseR * 1.01;
-      ctx.fillStyle = 'rgba(4, 5, 8, 0.96)';
-      ctx.beginPath();
-      ctx.arc(midX, midY, sphereR, 0, Math.PI * 2);
-      ctx.fill();
-
-      const specGrad = ctx.createRadialGradient(
-        midX - sphereR * 0.36,
-        midY - sphereR * 0.36,
-        0,
-        midX - sphereR * 0.18,
-        midY - sphereR * 0.18,
-        sphereR * 0.98
-      );
-      specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-      specGrad.addColorStop(0.42, 'rgba(255, 255, 255, 0.05)');
-      specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(midX, midY, sphereR, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.fillStyle = specGrad;
-      ctx.fillRect(midX - sphereR, midY - sphereR, sphereR * 2, sphereR * 2);
-
-      const rimGrad = ctx.createRadialGradient(midX, midY, sphereR * 0.68, midX, midY, sphereR);
-      rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
-      rimGrad.addColorStop(0.82, 'rgba(255, 255, 255, 0.04)');
-      rimGrad.addColorStop(1, waveActive ? 'rgba(128, 232, 224, 0.24)' : 'rgba(255, 255, 255, 0.16)');
-      ctx.fillStyle = rimGrad;
-      ctx.fillRect(midX - sphereR, midY - sphereR, sphereR * 2, sphereR * 2);
-      ctx.restore();
-
-      // Expanding pulse ring overlay on click / mode switch
-      if (waveActive) {
-        const ringR = sphereR * (0.28 + waveAge * 1.18);
-        const ringA = Math.sin(waveAge * Math.PI) * 0.48;
-        ctx.strokeStyle = `rgba(128, 232, 224, ${ringA.toFixed(3)})`;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(midX, midY, ringR, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // 4. Crisp 360° Fresnel rim stroke + specular highlight arc
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(midX, midY, sphereR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(midX, midY, sphereR + 0.5, Math.PI * 0.95, Math.PI * 1.58);
-      ctx.stroke();
-
-      // 5. Depth-occluded 3D latitude & longitude wireframe
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
       ctx.lineWidth = 0.65;
+      ctx.stroke(minorTicks);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.stroke(majorTicks);
+
+      // 5. Depth-occluded 3D latitude & longitude wireframe (2 batched strokes total)
+      const wireFront = new Path2D();
+      const wireBack = new Path2D();
       for (let i = 0; i < latRings.length; i += 1) {
-        const ring = latRings[i];
-        drawWireRing(
-          ring.pts,
+        drawWireRingBatched(
+          latRings[i].pts,
           cy,
           sy,
           cx,
@@ -524,13 +554,30 @@ export default function NeuralOrbCanvas({
           midY,
           baseR,
           perspective,
-          ring.isEquator ? 0.24 : 0.14,
-          ring.isEquator ? 0.045 : 0.025
+          wireFront,
+          wireBack
         );
       }
       for (let i = 0; i < lonRings.length; i += 1) {
-        drawWireRing(lonRings[i], cy, sy, cx, sx, midX, midY, baseR, perspective, 0.14, 0.025);
+        drawWireRingBatched(
+          lonRings[i],
+          cy,
+          sy,
+          cx,
+          sx,
+          midX,
+          midY,
+          baseR,
+          perspective,
+          wireFront,
+          wireBack
+        );
       }
+      ctx.lineWidth = 0.65;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+      ctx.stroke(wireBack);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+      ctx.stroke(wireFront);
 
       // 6. Three tilted orbital rings + satellite beacons
       const ringSegs = 68;
@@ -624,8 +671,11 @@ export default function NeuralOrbCanvas({
         projZ[i] = z2;
       }
 
-      // 8. Front-hemisphere neural lattice chords (tinted luminous cyan during pulse wave)
-      ctx.lineWidth = 0.65;
+      // 8. Front-hemisphere neural lattice chords (batched into 2 alpha buckets + wave tint)
+      const latticeLow = new Path2D();
+      const latticeHigh = new Path2D();
+      const latticeWave = new Path2D();
+      let hasWaveEdges = false;
       for (let e = 0; e < latticeEdges.length; e += 1) {
         const i = latticeEdges[e][0];
         const j = latticeEdges[e][1];
@@ -633,16 +683,26 @@ export default function NeuralOrbCanvas({
         if (zMid <= 0.08) continue;
 
         const wb = Math.max(waveBoost[i], waveBoost[j]);
-        const alpha = Math.min(0.68, ((zMid - 0.08) / 0.92) * 0.22 + wb * 0.42);
         if (wb > 0.14) {
-          ctx.strokeStyle = `rgba(128, 232, 224, ${alpha.toFixed(3)})`;
+          hasWaveEdges = true;
+          latticeWave.moveTo(projX[i], projY[i]);
+          latticeWave.lineTo(projX[j], projY[j]);
+        } else if (zMid > 0.54) {
+          latticeHigh.moveTo(projX[i], projY[i]);
+          latticeHigh.lineTo(projX[j], projY[j]);
         } else {
-          ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+          latticeLow.moveTo(projX[i], projY[i]);
+          latticeLow.lineTo(projX[j], projY[j]);
         }
-        ctx.beginPath();
-        ctx.moveTo(projX[i], projY[i]);
-        ctx.lineTo(projX[j], projY[j]);
-        ctx.stroke();
+      }
+      ctx.lineWidth = 0.65;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+      ctx.stroke(latticeLow);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.19)';
+      ctx.stroke(latticeHigh);
+      if (hasWaveEdges) {
+        ctx.strokeStyle = 'rgba(128, 232, 224, 0.44)';
+        ctx.stroke(latticeWave);
       }
 
       // 9. Great-circle synaptic arcs with travelling beads

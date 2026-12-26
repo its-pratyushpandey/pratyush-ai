@@ -59,7 +59,7 @@ function StatCounter({ target, suffix, decimals, formatComma }: { target: number
   );
 }
 
-export default function AboutSection() {
+export default React.memo(function AboutSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
   const thesisRef = useRef<HTMLParagraphElement | null>(null);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -252,4 +252,4 @@ export default function AboutSection() {
       </div>
     </section>
   );
-}
+});

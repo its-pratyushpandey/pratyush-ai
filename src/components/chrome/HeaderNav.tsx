@@ -15,7 +15,7 @@ interface HeaderNavProps {
   onOpenPalette: () => void;
 }
 
-export default function HeaderNav({
+export default React.memo(function HeaderNav({
   activeChapter,
   theme,
   paletteOpen = false,
@@ -25,6 +25,8 @@ export default function HeaderNav({
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const lastYRef = useRef(0);
+  const scrolledRef = useRef(false);
+  const hiddenRef = useRef(false);
 
   useEffect(() => {
     lastYRef.current = window.scrollY;
@@ -36,21 +38,34 @@ export default function HeaderNav({
         raf = 0;
         const y = window.scrollY;
         const delta = y - lastYRef.current;
-        setScrolled(y > 32);
 
-        if (y < 120) {
-          setHidden(false);
-        } else if (delta > 12) {
-          setHidden(true);
-        } else if (delta < -8) {
-          setHidden(false);
+        const nextScrolled = y > 32;
+        if (nextScrolled !== scrolledRef.current) {
+          scrolledRef.current = nextScrolled;
+          setScrolled(nextScrolled);
         }
+
+        let nextHidden = hiddenRef.current;
+        if (y < 120) {
+          nextHidden = false;
+        } else if (delta > 12) {
+          nextHidden = true;
+        } else if (delta < -8) {
+          nextHidden = false;
+        }
+        if (nextHidden !== hiddenRef.current) {
+          hiddenRef.current = nextHidden;
+          setHidden(nextHidden);
+        }
+
         lastYRef.current = y;
       });
     };
 
     const onTopHover = (e: PointerEvent) => {
+      if (!hiddenRef.current) return;
       if (e.pointerType !== 'touch' && e.clientY <= 48) {
+        hiddenRef.current = false;
         setHidden(false);
       }
     };
@@ -230,4 +245,4 @@ export default function HeaderNav({
       </AnimatePresence>
     </>
   );
-}
+});

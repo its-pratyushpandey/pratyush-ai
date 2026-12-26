@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Design System Tokens — Architectural Editorial Monograph
-   Warm archival bone, deep graphite ink, precision vermilion, obsidian gallery
+   Design System Tokens — Executive Architectural Engineering Monograph
+   Alabaster porcelain, obsidian slate, sovereign cobalt & indigo accents
    ========================================================================== */
 
 :root {
@@ -18,36 +18,49 @@
   --obsidian-elevated: #20201d;
 
   /* Typography Ink */
-  --ink: #11110f;
-  --ink-soft: #2c2b27;
-  --ink-muted: #525049;
-  --ink-on-dark: #f6f4ee;
-  --ink-on-dark-muted: rgba(244, 241, 234, 0.78);
+  --ink: #0b1120;
+  --ink-soft: #334155;
+  --ink-muted: #64748b;
+  --ink-on-dark: #f8fafc;
+  --ink-on-dark-muted: rgba(203, 213, 225, 0.82);
 
-  /* Precision Accents */
-  --vermilion: #d44827;
-  --vermilion-bright: #f06a48;
-  --vermilion-soft: rgba(212, 72, 39, 0.12);
-  --sage: #2f6f5e;
-  --sage-soft: rgba(47, 111, 94, 0.12);
-  --amber: #c27820;
+  /* Unified Precision Accents */
+  --accent: #2563eb;
+  --accent-deep: #1d4ed8;
+  --accent-bright: #60a5fa;
+  --accent-indigo: #4f46e5;
+  --accent-cyan: #0891b2;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+
+  /* Legacy alias bindings for chrome unity */
+  --vermilion: var(--accent);
+  --vermilion-bright: var(--accent-bright);
+  --vermilion-soft: var(--accent-soft);
+
+  --sage: #059669;
+  --sage-soft: rgba(5, 150, 105, 0.1);
+  --amber: #d97706;
 
   /* Structural Hairlines */
-  --rule-light: rgba(19, 19, 17, 0.12);
-  --rule-light-strong: rgba(19, 19, 17, 0.24);
-  --rule-dark: rgba(244, 241, 234, 0.12);
-  --rule-dark-strong: rgba(244, 241, 234, 0.24);
+  --rule-light: rgba(15, 23, 42, 0.09);
+  --rule-light-strong: rgba(15, 23, 42, 0.18);
+  --rule-dark: rgba(148, 163, 184, 0.14);
+  --rule-dark-strong: rgba(148, 163, 184, 0.26);
+
+  /* Elevation Tokens */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -16px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 20px 44px -18px rgba(37, 99, 235, 0.16);
 
   /* Font Stacks */
-  --font-display-stack: var(--font-display), 'Syne', sans-serif;
-  --font-serif-stack: var(--font-serif), 'Instrument Serif', Georgia, serif;
-  --font-sans-stack: var(--font-sans), 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display-stack: var(--font-display), 'Space Grotesk', -apple-system, sans-serif;
+  --font-serif-stack: var(--font-serif), 'Newsreader', Georgia, serif;
+  --font-sans-stack: var(--font-sans), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono-stack: var(--font-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   /* Layout Rhythm */
-  --container-max: 1320px;
-  --gutter: clamp(18px, 4.5vw, 64px);
-  --section-pad: clamp(76px, 9.5vw, 136px);
+  --container-max: 1280px;
+  --gutter: clamp(18px, 4.5vw, 60px);
+  --section-pad: clamp(72px, 8.5vw, 128px);
 }
 
 *,
@@ -68,6 +81,8 @@ body {
   background-color: #06070b;
   color: var(--ink);
   font-family: var(--font-sans-stack);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  text-rendering: optimizeLegibility;
   line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
@@ -85,19 +100,19 @@ body.is-locked {
   overflow: hidden;
 }
 
-/* Tactile static archival paper grain (zero animation cost) */
+/* Tactile static archival grain (zero animation cost) */
 .archival-grain {
   position: fixed;
   inset: 0;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.03;
+  opacity: 0.024;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
 }
 
 ::selection {
-  background: var(--vermilion);
+  background: var(--accent);
   color: #ffffff;
 }
 
@@ -110,12 +125,12 @@ body.is-locked {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(19, 19, 17, 0.22);
+  background: rgba(15, 23, 42, 0.22);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--vermilion);
+  background: var(--accent);
 }
 
 a {

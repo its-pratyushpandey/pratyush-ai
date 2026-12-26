@@ -22,7 +22,7 @@ function DiagonalArrow() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.2"
+      strokeWidth="1.9"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -33,7 +33,7 @@ function DiagonalArrow() {
   );
 }
 
-export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
+export default React.memo(function Cursor({ theme }: { theme: 'light' | 'dark' }) {
   const dotRef = useRef<HTMLDivElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
   const [enabled, setEnabled] = useState(false);
@@ -59,8 +59,8 @@ export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
     let currentMode: CursorMode = 'default';
 
     const tick = () => {
-      rx += (tx - rx) * 0.28;
-      ry += (ty - ry) * 0.28;
+      rx += (tx - rx) * 0.22;
+      ry += (ty - ry) * 0.22;
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
       }
@@ -196,4 +196,4 @@ export default function Cursor({ theme }: { theme: 'light' | 'dark' }) {
       </div>
     </div>
   );
-}
+});
